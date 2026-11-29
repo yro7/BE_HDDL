@@ -9,6 +9,20 @@ import os
 import subprocess
 from pathlib import Path
 
+import yaml
+
+
+def load_config(path) -> dict:
+    """Lit un YAML. Une clé `base: autre.yaml` hérite de ce fichier : seules les différences sont écrites."""
+    cfg = yaml.safe_load(open(path))
+    base = cfg.pop("base", None)
+    return merge(load_config(Path(path).parent / base), cfg) if base else cfg
+
+
+def merge(a: dict, b: dict) -> dict:
+    return {k: merge(a[k], b[k]) if isinstance(a.get(k), dict) and isinstance(b.get(k), dict) else b.get(k, a.get(k))
+            for k in {**a, **b}}
+
 
 def run_dir(name: str) -> Path:
     d = Path(os.environ["HDDL_RUNS"]) / name

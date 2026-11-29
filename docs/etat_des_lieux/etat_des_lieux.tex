@@ -166,7 +166,7 @@ Dépôt \texttt{BE\_HDDL}, branche \texttt{ijepa}, package \texttt{src/ijepa\_ki
 \item \texttt{vendor/} : le code de Meta (\texttt{vision\_transformer.py}, \texttt{multiblock.py}, \texttt{tensors.py}, \texttt{schedulers.py}) à l'identique, sauf les imports relatifs. Dépôt officiel \texttt{facebookresearch/ijepa}, commit \texttt{52c1ae9}, licence \textbf{CC BY-NC 4.0} (usage non commercial, attribution indiquée dans \texttt{vendor/NOTICE.md}).
 \item \texttt{module.py} : \texttt{IJEPAModule} (LightningModule). Le learning rate, le weight decay et l'EMA changent à \emph{chaque pas} comme dans le code officiel. AdamW avec les groupes de paramètres officiels (pas de decay sur les biais).
 \item \texttt{callbacks.py} : \texttt{RunMonitor}, qui écrit à chaque epoch une ligne JSON (perte, temps de l'epoch, images par seconde, mémoire GPU, lr, wd, EMA) et, toutes les 10 epochs, le kNN et le RankMe.
-\item \texttt{data.py}, \texttt{corrupt.py}, \texttt{features.py}, \texttt{metrics/} (kNN, sonde linéaire, RankMe, robustesse), \texttt{viz.py}.
+\item \texttt{data.py}, \texttt{corrupt.py}, \texttt{features.py}, \texttt{metrics/} (kNN, sonde linéaire, RankMe, robustesse).
 \item Scripts : \texttt{train.py}, \texttt{eval\_ckpt.py}, \texttt{make\_noisy\_train.py}, \texttt{robustness\_table.py}, \texttt{report\_figures.py}.
 \end{itemize}
 Précision \texttt{bf16-mixed}, un GPU par run. Un test unitaire (\texttt{tests/test\_basic.py}) vérifie les masques et les formes ; il passe.
