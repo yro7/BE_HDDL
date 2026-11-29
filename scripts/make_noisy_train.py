@@ -8,7 +8,7 @@ import argparse
 import numpy as np
 
 from ijepa_kit import data as D
-from ijepa_kit.corrupt import CORRUPTIONS, SEVERITIES, corrupt_images
+from ijepa_kit.corrupt import CORRUPTIONS, corrupt_images, param_of
 from ijepa_kit.runs import write_json
 
 
@@ -18,18 +18,19 @@ def main():
     ap.add_argument("--severity", type=int, required=True, choices=[1, 2, 3, 4, 5])
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--p", type=float, default=1.0)
+    ap.add_argument("--workers", type=int, default=16)
     args = ap.parse_args()
 
     name = f"cifar10_{args.corruption}_s{args.severity}_seed{args.seed}" + (f"_p{args.p:g}" if args.p < 1.0 else "")
     out = D.data_root() / name
     out.mkdir(parents=True, exist_ok=True)
     d = D.load_cifar10()
-    x, idx = corrupt_images(d["x_train"], args.corruption, args.severity, args.seed, args.p)
+    x, idx = corrupt_images(d["x_train"], args.corruption, args.severity, args.seed, args.p, args.workers)
     np.save(out / "x_train.npy", x)
     for k in ("y_train", "x_test", "y_test"):
         np.save(out / f"{k}.npy", d[k])
     write_json(out / "meta.json", {"source": "cifar10", "corruption": args.corruption, "severity": args.severity,
-                                   "param": SEVERITIES[args.corruption][args.severity - 1], "seed": args.seed,
+                                   "param": param_of(args.corruption, args.severity), "seed": args.seed,
                                    "p": args.p, "n_corrupted": len(idx), "corrupted_idx": idx.tolist()})
     print(out, "images corrompues", len(idx))
 
