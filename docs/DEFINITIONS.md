@@ -2,7 +2,7 @@
 
 Ce fichier fixe le vocabulaire et les métriques. Chaque choix est marqué :
 - **[papier]** : repris de Hendrycks & Dietterich 2019 (arXiv:1903.12261) ou de son code `make_cifar_c.py`
-- **[choix]** : choix de l'équipe ou proposé par un agent, à valider (voir DECISIONS.md)
+- **[choix]** : choix de l'équipe, à valider
 
 ## 1. Corruption
 
@@ -46,7 +46,7 @@ Soit `E(f, c, s)` l'erreur de classification du modèle `f` sous la corruption `
 5. **mCE et Relative mCE [papier]** : moyenne des CE et des Relative CE sur les corruptions. On les rapporte **séparément** pour les corruptions vues (bruit gaussien) et non vues (les autres), jamais mélangées.
 6. **Mécanisme dans l'espace latent [choix]** :
    - similarité cosinus `cos(f(x), f(x'))` entre image propre et image bruitée ;
-   - rang effectif (RankMe), pour repérer un effondrement ;
+   - rang effectif (RankMe, Garrido et al. 2023, arXiv:2210.02885 : exp de l'entropie des valeurs singulières normalisées des features), pour repérer un effondrement ;
    - sonde « propre ou bruité » : une sonde linéaire gelée prédit si l'image était bruitée. Si elle y arrive, les features encodent le bruit.
 7. **Prédictions qui changent [papier, adapté]** : le papier définit un flip rate sur des séquences (ImageNet-P). Nous reprenons l'idée simple : part des images dont la classe prédite change entre propre et bruité.
 

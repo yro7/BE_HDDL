@@ -6,7 +6,7 @@ Idée:
 Prendre les corruptions de https://arxiv.org/pdf/1903.12261
 (Benchmarking Neural Network Robustness to Common Corruptions and Perturbations)
 
-Entraîner un I-JEPA (code officiel de Meta, pilotage Lightning) from scratch sur le dataset retenu (cf docs/DECISIONS.md), avec une fraction p des images d'entraînement corrompues.
+Entraîner un I-JEPA (code officiel de Meta, pilotage Lightning) from scratch sur le dataset retenu, avec une fraction p des images d'entraînement corrompues.
 On corrompt le dataset de base une fois pour toutes, sans toucher à la pipeline d'entraînement (augmentations, masquage, loss).
 C'est le même cadre que pour les attaques plus tard : l'attaquant modifie les données, pas l'entraînement.
 
@@ -65,6 +65,6 @@ Résultats attendus:
 
 Questions ouvertes:
 
-- dataset et taille de patch (CIFAR-10 demande de réadapter le masquage d'I-JEPA, cf docs/DECISIONS.md)
+- dataset et taille de patch (CIFAR-10 demande de réadapter le masquage d'I-JEPA)
 - tirage au hasard parmi les 15 corruptions, ou une seule corruption par run ? (une seule c'est plus lisible, mais beaucoup plus de runs)
 - est-ce que les valeurs de p sont les bonnes ? à revoir après les premiers runs, on rajoutera peut-être des petites valeurs (0.01, 0.05) pour l'adversarial
