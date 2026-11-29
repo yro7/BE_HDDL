@@ -1,7 +1,7 @@
 IDEAS.md
 
-# LeJEPA : Immunité sur label flipping
- L'entraînement initial (pré-entraînement) d'un LeJEPA strictement auto-supervisé (sans étiquettes humaines).
+# I-JEPA : Immunité sur label flipping
+ L'entraînement initial (pré-entraînement) d'un I-JEPA strictement auto-supervisé (sans étiquettes humaines).
  Conséquence : Les attaques classiques par inversion d'étiquettes (label flipping) sont totalement inopérantes lors du pré-entraînement. 
  
  ⟶ L'attaquant doit agir directement sur la structure physique ou sémantique des données brutes (images, vidéos).   
@@ -9,7 +9,7 @@ IDEAS.md
 # StoP : bruit sur les positions
 [arXiv:2308.00566](https://arxiv.org/abs/2308.00566) · code : https://github.com/amirbar/StoP
 
-- **Idée** : dans LeJEPA, bruit gaussien sur les positional embeddings des tokens masqués (dans le prédicteur, pas sur l'image).
+- **Idée** : dans I-JEPA, bruit gaussien sur les positional embeddings des tokens masqués (dans le prédicteur, pas sur l'image).
 - **Résultat** : +1.7 pt en linear probe. Pas de test sur des images corrompues.
 - **Pour nous** : tester si ça rend aussi robuste aux corruptions (CIFAR-10-C).
 
@@ -32,12 +32,12 @@ IDEAS.md
 [arXiv:1903.12261](https://arxiv.org/abs/1903.12261) (version publiée de 1807.01697) · données : https://zenodo.org/record/2535967
 
 - 15 corruptions × 5 sévérités, plus 4 corruptions de validation.
-- Métriques : mCE et Relative mCE, normalisés par notre baseline LeJEPA propre.
+- Métriques : mCE et Relative mCE. Le papier normalise par AlexNet ; nous normalisons par notre I-JEPA propre (définitions dans docs/DEFINITIONS.md).
 - Le papier conclut que la robustesse vient surtout d'une meilleure accuracy, donc il faut regarder le Relative mCE.
 
 # Plan d'expérience
 Même ViT, plusieurs seeds, évaluation sur CIFAR-10-C :
-1. LeJEPA propre (baseline)
-2. LeJEPA bruité (exp 1)
+1. I-JEPA propre (baseline)
+2. I-JEPA bruité (exp 1)
 3. PhiJEPA
 4. StoP (avec ou sans loss de cohérence)
