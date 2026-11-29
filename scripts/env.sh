@@ -6,10 +6,15 @@
 #   - $HDDL_RUNS (checkpoints entraînés)    : ne se retélécharge PAS, à rapatrier si utile
 #   - $HDDL_RESULTS (dans le dépôt)         : CSV, configs, figures PNG, à commiter
 # Sans /scratch, tout va dans .scratch/ à la racine du dépôt (ignoré par git).
+#
+# Machine sans /scratch (ex. gpu2, dont / est quasi plein) : créer scripts/env.local.sh
+# (ignoré par git) avec par ex. : export HDDL_SCRATCH=/chemin/vers/stockage/hddl
 
 if [ -n "${BASH_SOURCE:-}" ]; then _hddl_self="${BASH_SOURCE[0]}"; else _hddl_self="$0"; fi
 HDDL_ROOT="$(cd "$(dirname "$_hddl_self")/.." && pwd)"
 unset _hddl_self
+
+[ -f "$HDDL_ROOT/scripts/env.local.sh" ] && . "$HDDL_ROOT/scripts/env.local.sh"
 
 if [ -z "${HDDL_SCRATCH:-}" ]; then
     if [ -d /scratch ] && [ -w /scratch ]; then
