@@ -14,7 +14,7 @@ import yaml
 from ijepa_kit import data as D
 from ijepa_kit.callbacks import RunMonitor
 from ijepa_kit.module import IJEPAModule
-from ijepa_kit.runs import git_state, is_done, results_dir, run_dir, write_json
+from ijepa_kit.runs import git_state, is_done, load_config, results_dir, run_dir, write_json
 from ijepa_kit.vendor.multiblock import MaskCollator
 
 
@@ -28,7 +28,7 @@ def main():
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
 
-    cfg = yaml.safe_load(open(args.config))
+    cfg = load_config(args.config)
     if args.seed is not None:
         cfg["seed"] = args.seed
     if args.epochs is not None:
@@ -52,10 +52,10 @@ def main():
         jsonl.write_text("".join(r + "\n" for r in rows))
     else:
         jsonl.unlink(missing_ok=True)
-    shutil.copy(args.config, outdir / "config.yaml")
+    yaml.safe_dump(cfg, open(outdir / "config.yaml", "w"))
 
     d = D.load_cifar10()
-    x_train = D.load_cifar10(cfg["data"]["name"])["x_train"] if cfg["data"]["name"] != "cifar10" else d["x_train"]
+    x_train = D.load_cifar10(cfg["data"]["name"])["x_train"]
     bank_idx, query_idx = D.holdout_split()
     m = cfg["mask"]
     collator = MaskCollator(

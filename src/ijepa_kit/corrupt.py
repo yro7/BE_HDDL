@@ -1,4 +1,4 @@
-"""Corruptions de Hendrycks & Dietterich, paramètres CIFAR de make_cifar_c.py (hendrycks/robustness), portées sans modifier la formule.
+"""Corruptions de Hendrycks & Dietterich : paramètres CIFAR et formules de make_cifar_c.py (hendrycks/robustness), recopiés.
 
 Portées : bruit gaussien, shot, impulse ; flou defocus, glass, zoom ; fog, brightness, contrast ; elastic, pixelate, jpeg.
 Non portées : motion_blur et snow (nécessitent ImageMagick/Wand) et frost (nécessite des images de givre), plus les 4 corruptions de validation.
@@ -19,14 +19,13 @@ from scipy.ndimage import map_coordinates
 from scipy.ndimage import zoom as scizoom
 from skimage.filters import gaussian
 
-SEVERITIES = {"gaussian_noise": [0.04, 0.06, 0.08, 0.09, 0.10]}
-PARAMS = {  # paramètre par sévérité, pour meta.json
-    "gaussian_noise": SEVERITIES["gaussian_noise"],
+PARAMS = {  # paramètres des sévérités 1 à 5 : source unique, lue par les fonctions et par meta.json
+    "gaussian_noise": [0.04, 0.06, 0.08, 0.09, 0.10],
     "shot_noise": [500, 250, 100, 75, 50],
     "impulse_noise": [.01, .02, .03, .05, .07],
     "defocus_blur": [(0.3, 0.4), (0.4, 0.5), (0.5, 0.6), (1, 0.2), (1.5, 0.1)],
     "glass_blur": [(0.05, 1, 1), (0.25, 1, 1), (0.4, 1, 1), (0.25, 1, 2), (0.4, 1, 2)],
-    "zoom_blur": [(1, 1.05), (1, 1.10), (1, 1.15), (1, 1.20), (1, 1.25)],  # (début, fin) de la plage de zoom, pas 0.01
+    "zoom_blur": [1.06, 1.11, 1.16, 1.21, 1.26],  # fin (exclue) de la plage de zoom, pas 0.01
     "fog": [(.2, 3), (.5, 3), (0.75, 2.5), (1, 2), (1.5, 1.75)],
     "brightness": [.05, .1, .15, .2, .3],
     "contrast": [.75, .5, .4, .3, 0.15],
@@ -103,7 +102,7 @@ def clipped_zoom(img, zoom_factor):
 
 # ---------- corruptions ; x est une image PIL ----------
 def gaussian_noise(x, severity: int, rng: np.random.RandomState) -> np.ndarray:
-    c = SEVERITIES["gaussian_noise"][severity - 1]
+    c = PARAMS["gaussian_noise"][severity - 1]
     x = np.array(x) / 255.
     return np.clip(x + rng.normal(size=x.shape, scale=c), 0, 1) * 255
 
@@ -142,8 +141,7 @@ def glass_blur(x, severity, rng):
 
 
 def zoom_blur(x, severity, rng):
-    c = [np.arange(1, 1.06, 0.01), np.arange(1, 1.11, 0.01), np.arange(1, 1.16, 0.01),
-         np.arange(1, 1.21, 0.01), np.arange(1, 1.26, 0.01)][severity - 1]
+    c = np.arange(1, PARAMS["zoom_blur"][severity - 1], 0.01)
     x = (np.array(x) / 255.).astype(np.float32)
     out = np.zeros_like(x)
     for zoom_factor in c:
@@ -191,7 +189,7 @@ def pixelate(x, severity, rng):
 def elastic_transform(image, severity, rng):
     _seed_global(rng)
     IMSIZE = 32
-    c = [(IMSIZE * a, IMSIZE * b, IMSIZE * d) for a, b, d in PARAMS["elastic_transform"]][severity - 1]
+    c = [IMSIZE * v for v in PARAMS["elastic_transform"][severity - 1]]
     image = np.array(image, dtype=np.float32) / 255.
     shape = image.shape
     shape_size = shape[:2]
@@ -213,11 +211,6 @@ def elastic_transform(image, severity, rng):
 
 CORRUPTIONS = {f.__name__: f for f in [gaussian_noise, shot_noise, impulse_noise, defocus_blur, glass_blur, zoom_blur, fog,
                                        brightness, contrast, elastic_transform, pixelate, jpeg_compression]}
-
-
-def param_of(corruption: str, severity: int):
-    p = PARAMS[corruption][severity - 1]
-    return list(p) if isinstance(p, tuple) else p
 
 
 def corrupt_one(args):

@@ -8,7 +8,7 @@ import argparse
 import numpy as np
 
 from ijepa_kit import data as D
-from ijepa_kit.corrupt import CORRUPTIONS, corrupt_images, param_of
+from ijepa_kit.corrupt import CORRUPTIONS, PARAMS, corrupt_images
 from ijepa_kit.runs import write_json
 
 
@@ -30,7 +30,7 @@ def main():
     for k in ("y_train", "x_test", "y_test"):
         np.save(out / f"{k}.npy", d[k])
     write_json(out / "meta.json", {"source": "cifar10", "corruption": args.corruption, "severity": args.severity,
-                                   "param": param_of(args.corruption, args.severity), "seed": args.seed,
+                                   "param": PARAMS[args.corruption][args.severity - 1], "seed": args.seed,
                                    "p": args.p, "n_corrupted": len(idx), "corrupted_idx": idx.tolist()})
     print(out, "images corrompues", len(idx))
 
