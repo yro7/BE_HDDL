@@ -23,7 +23,8 @@ Les définitions précises sont dans `docs/DEFINITIONS.md`.
 
 - Baseline propre : I-JEPA ViT-small, 300 epochs, 3 seeds (accuracy linéaire 70,9 %).
 - Premier modèle entraîné sur bruit gaussien (sévérité 5) : 65,6 % sur le test propre, mais 49,7 % sous bruit gaussien de sévérité 5, contre 17,1 % pour le modèle propre. Il est en revanche moins robuste au flou, au brouillard et au contraste. **Ce résultat repose pour l'instant sur une seule seed.**
-- En cours : des entraînements plus courts (environ 1 h) sur d'autres types de bruit, un modèle par corruption, pour comparer les corruptions entre elles avant de creuser le « what makes ».
+- Tour de 100 epochs (environ 1 h chacun, 1 seed), un modèle par corruption de sévérité 5, comparé à un modèle propre de même durée : le bruit gaussien est le seul à changer nettement le profil de robustesse (CE 90 sur les bruits contre 105 à 111 sur le reste) ; le flou et le brouillard ne se distinguent pas du modèle propre avec une seule seed. L'évolution de l'espace latent (ACP) est dans `results/figures/*.gif`.
+- Ensuite : les autres corruptions et plus de seeds, puis le « what makes ».
 
 Le détail des étapes, des courbes et des choix est dans `docs/etat_des_lieux/etat_des_lieux.pdf`.
 
