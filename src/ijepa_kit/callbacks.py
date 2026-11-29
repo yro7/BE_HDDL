@@ -1,4 +1,6 @@
-"""Suivi d'un run : temps par epoch et total, débit, kNN sur hold-out, RankMe, une ligne JSONL par epoch."""
+"""Suivi d'un run : temps par epoch et total, débit, kNN sur hold-out, RankMe, une ligne JSONL par epoch.
+
+À chaque suivi (et avant l'entraînement), les features des images de requête sont gardées dans <run>/latent/ pour le GIF de l'espace latent (scripts/latent_gif.py)."""
 import time
 
 import lightning as L
@@ -22,6 +24,8 @@ class RunMonitor(L.Callback):
         self.imgs_epoch = 0
 
     def on_train_start(self, trainer, pl_module):
+        if trainer.current_epoch == 0:
+            self._save_latent(pl_module, 0)  # encodeur non entraîné
         self.t_fit = time.perf_counter()
 
     def on_train_epoch_start(self, trainer, pl_module):
@@ -33,6 +37,12 @@ class RunMonitor(L.Callback):
         if batch_idx == trainer.num_training_batches - 1:
             torch.cuda.synchronize()
             self.t_last_batch = time.perf_counter()
+
+    def _save_latent(self, pl_module, epoch):
+        """Features de l'encodeur cible sur les images de requête (toujours les mêmes) : une image du GIF."""
+        f = extract_features(pl_module.target_encoder, self.xq, pl_module.device)
+        (self.path.parent / "latent").mkdir(exist_ok=True)
+        np.save(self.path.parent / "latent" / f"ep{epoch}.npy", f.numpy().astype(np.float16))
 
     def _knn(self, pl_module, encoder, device):
         fb = extract_features(encoder, self.xb, device).to(device)
@@ -55,6 +65,7 @@ class RunMonitor(L.Callback):
             dev = pl_module.device
             t0 = time.perf_counter()
             row["knn_target"], row["rankme_target"], row["rankme_c_target"] = self._knn(pl_module, pl_module.target_encoder, dev)
+            self._save_latent(pl_module, epoch)
             row["knn_context"], row["rankme_context"], row["rankme_c_context"] = self._knn(pl_module, pl_module.encoder, dev)
             row["monitor_time_s"] = time.perf_counter() - t0
         append_jsonl(self.path, row)
