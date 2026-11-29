@@ -1,11 +1,8 @@
 """GIF de l'évolution de l'espace latent pendant l'entraînement, un panneau par run.
 
-Points : les 5000 images de requête du hold-out du train (toujours les mêmes), features de l'encodeur cible, colorées par classe.
-Frames : l'encodeur non entraîné, puis un suivi toutes les 10 epochs. Chaque frame est une ACP en 2D, tournée (ou retournée) pour
-coller à la frame précédente (Procrustes) : un signe d'axe arbitraire ne se voit pas comme un mouvement.
+Frames : l'encodeur non entraîné, puis un suivi toutes les 10 epochs (ACP : voir ijepa_kit/latent.py).
 Usage : bash scripts/py.sh scripts/latent_gif.py sortie.gif run1 [run2 ...]
 """
-import json
 import sys
 
 import matplotlib
@@ -13,30 +10,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
-from scipy.linalg import orthogonal_procrustes
-from sklearn.decomposition import PCA
 
-from ijepa_kit import data as D
-from ijepa_kit.runs import run_dir
+from ijepa_kit.latent import CLASSES, frames_of, query_labels
 
-CLASSES = ["airplane", "automobile", "bird", "cat", "deer", "dog", "frog", "horse", "ship", "truck"]
 out, names = sys.argv[1], sys.argv[2:]
-labels = D.load_cifar10()["y_train"][D.holdout_split()[1]]
-
-
-def frames_of(run):
-    """Projections ACP alignées d'un run : [(epoch, points 2D)] et son journal de métriques."""
-    files = sorted((run_dir(run) / "latent").glob("ep*.npy"), key=lambda f: int(f.stem[2:]))
-    frames, previous = [], None
-    for f in files:
-        xy = PCA(n_components=2).fit_transform(np.load(f).astype(np.float32))
-        xy = (xy - xy.mean(0)) / np.abs(xy - xy.mean(0)).max()
-        if previous is not None:
-            xy = xy @ orthogonal_procrustes(xy, previous)[0]
-        frames.append((int(f.stem[2:]), xy))
-        previous = xy
-    log = {r["epoch"]: r for r in map(json.loads, (run_dir(run) / "metrics.jsonl").read_text().splitlines()) if "knn_target" in r}
-    return frames, log
+labels = query_labels()
 
 
 runs = {n: frames_of(n) for n in names}

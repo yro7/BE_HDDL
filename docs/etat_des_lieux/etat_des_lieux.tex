@@ -60,6 +60,7 @@ S'entraîner sur du bruit gaussien rend donc nettement plus robuste \emph{à ce 
 \item Un réglage du learning rate sur CIFAR-10, nécessaire car la valeur officielle n'apprenait pas (section~\ref{sec:lr}).
 \item 4 entraînements de 300 epochs, 3\,h\,08 chacun sur un GPU H100 : 3 baselines propres (3 seeds) et 1 modèle entraîné sur images bruitées (section~\ref{sec:runs}).
 \item L'évaluation de chaque modèle sur le test propre et sur CIFAR-10-C, avec CE, Relative CE, mCE et Relative mCE (sections~\ref{sec:eval} et~\ref{sec:res}).
+\item 12 corruptions de CIFAR-10-C portées en Python et validées contre les fichiers officiels, puis un \textbf{tour de 4 entraînements de 100 epochs} (environ 1\,h chacun) : un modèle propre et trois modèles entraînés sur une corruption différente (bruit gaussien, flou de mise au point, brouillard), avec leurs courbes, leurs CE et l'évolution de leur espace latent (sections~\ref{sec:corr} et~\ref{sec:e100}).
 \end{itemize}
 
 \textbf{Résultat principal.}
@@ -70,7 +71,7 @@ S'entraîner sur du bruit gaussien rend donc nettement plus robuste \emph{à ce 
 \item Ce résultat repose sur \textbf{un seul} modèle bruité. Il faut d'autres seeds avant de l'affirmer.
 \end{itemize}
 
-\textbf{Ce qui n'est pas fait.} Les seeds supplémentaires du modèle bruité, les autres types de bruit d'entraînement, le facteur secondaire pour répondre à « qu'est-ce qui rend robuste », le cosinus propre/bruité et la sonde « propre ou bruité ».
+\textbf{Ce qui n'est pas fait.} Les seeds supplémentaires (modèle bruité à 300 epochs, et tour de 100 epochs : une seule seed), les 9 autres corruptions d'entraînement, le facteur secondaire pour répondre à « qu'est-ce qui rend robuste », le cosinus propre/bruité et la sonde « propre ou bruité ».
 
 %==================================================================
 \section{Le sujet et la stratégie}
@@ -157,6 +158,23 @@ Ces valeurs sont propres à CIFAR-10-C (celles d'ImageNet-C vont de 0,08 à 0,38
 Trois cas à ne pas confondre : (1) \emph{statique}, bruit tiré une fois et identique à chaque epoch ; (2) \emph{à la volée}, retiré à chaque passage ; (3) \emph{au test seulement}.
 \textbf{Ce qu'on a fait} : cas (1). Un prétraitement (\texttt{scripts/make\_noisy\_train.py}) génère une fois une copie bruitée du train complet (50\,000 images, $\sigma=0{,}10$, seed~0), lue ensuite comme n'importe quel dataset. Le test et le suivi kNN restent propres.
 \textbf{Point à connaître} : l'augmentation d'I-JEPA fait un recadrage puis un redimensionnement \emph{après} le bruit statique, ce qui lisse un peu le bruit. Un bruit « à la volée » (cas 2) sera un contrôle séparé, non fait.
+
+\subsection{Les corruptions portées et le tour de 100 epochs}\label{sec:corr}
+\textbf{D'où ça vient.} Le papier de Hendrycks \& Dietterich fournit CIFAR-10-C sous forme de fichiers de test, et le script \texttt{make\_cifar\_c.py} qui les génère. Pour \emph{entraîner} sur une corruption, il faut pouvoir l'appliquer à notre propre train : nous avons donc porté ce script (\texttt{src/ijepa\_kit/corrupt.py}, une table \texttt{PARAMS} des paramètres par sévérité et une fonction par corruption). 12 des 15 corruptions de benchmark sont portées : bruit (gaussian, shot, impulse), flou (defocus, glass, zoom), météo (fog, brightness), numérique (contrast, elastic, pixelate, jpeg). Motion blur, snow et frost, qui exigent des bibliothèques ou des images externes, ne sont pas portés. \textbf{Validation} : on applique notre code aux 1\,000 premières images du test (sévérité~5) et on compare au fichier CIFAR-10-C officiel : écart moyen de pixel pour les corruptions déterministes, écart-type du résidu (image corrompue moins image propre) pour les corruptions aléatoires, qui ne peuvent pas être identiques pixel à pixel. Un écart de 7 à 10~\% sur le flou « glass » a été trouvé et corrigé en recopiant exactement le comportement du script officiel (copie de pixel au lieu d'échange).
+
+\textbf{Ce qu'on a changé dans le dataset.} Pour chaque corruption retenue, nous remplaçons \emph{tout} le train (50\,000 images) par sa version corrompue à la sévérité~5, tirée une seule fois (seed~0) et sauvegardée. Les étiquettes, le test, le hold-out et le suivi kNN restent propres. Les trois corruptions retenues viennent de trois familles du papier ; elles n'ont pas le même effet sur les pixels (mesuré sur le train, 0 à 255) :
+\begin{center}\small\begin{tabular}{lcccc}\toprule
+Train utilisé & paramètre (sév.~5) & PSNR vs propre & écart-type des pixels & variation locale\textsuperscript{*}\\\midrule
+propre & -- & -- & 64,2 & 13,8\\
+bruit gaussien & $\sigma=0{,}10$ & 20,3~dB & 67,3 & \textbf{32,2} (+)\\
+flou defocus & rayon 1,5, alias 0,1 & 25,0~dB & 60,0 & \textbf{8,0} ($-$)\\
+brouillard fog & intensité 1,5, déclin 1,75 & 14,5~dB & \textbf{39,1} ($-$) & 7,4\\\bottomrule\end{tabular}\end{center}
+{\footnotesize \textsuperscript{*}écart moyen absolu entre pixels voisins : mesure de la quantité de détail fin.}
+
+\emph{Lecture.} Le bruit gaussien \textbf{ajoute des hautes fréquences} (la variation locale est multipliée par 2,3). Le flou fait l'inverse : il \textbf{retire les hautes fréquences} (variation locale divisée par 1,7). Le brouillard \textbf{écrase le contraste} (l'écart-type des pixels tombe de 64 à 39) et lisse aussi le détail. C'est ce qui motive le choix : un bruit haute fréquence, un flou basse fréquence, une perte de contraste. Cela suit l'idée de l'énoncé (hautes et basses fréquences) et les familles du papier.
+
+\begin{figure}[h]\centering\includegraphics[width=0.85\linewidth]{figures/e100_train_sets.pdf}
+\caption{Les 8 premières images du train : propre, puis bruit gaussien, flou defocus et brouillard à la sévérité~5. Ce sont ces trois jeux que les modèles bruités voient à chaque epoch.}\end{figure}
 
 %==================================================================
 \section{Implémentation}\label{sec:impl}
@@ -327,6 +345,57 @@ jpeg compression & 100 & \textbf{92,8} & & &\\
 \end{itemize}
 
 %==================================================================
+\section{Le tour de 100 epochs : un modèle par corruption}\label{sec:e100}
+\subsection{Ce qu'on a fait, et pourquoi}
+Le 300 epochs coûte 3\,h par modèle : trop pour comparer plusieurs corruptions. Nous avons donc lancé 4 entraînements de \textbf{100 epochs} (environ 1\,h chacun, une seed, un GPU H100 par run) : un modèle propre, qui sert de \textbf{référence}, et un modèle par corruption (bruit gaussien, flou defocus, brouillard), toutes à la sévérité~5. Les 4 runs tournaient en parallèle sur 4 GPU.
+\textbf{Ce qui diffère de la baseline à 300 epochs} : le nombre d'epochs (100 au lieu de 300) et le warmup (13 epochs au lieu de 40, soit la même fraction). Tout le reste est identique : ViT-small, patch 2, prédicteur 6 couches, batch 512, learning rate $2{,}5\cdot10^{-4}$, masquage officiel, EMA, bf16. \textbf{Entre les 4 runs, une seule chose change : le jeu d'entraînement} (section~\ref{sec:corr}). La sonde linéaire est entraînée une fois sur le train propre du modèle évalué, puis appliquée au test propre et à CIFAR-10-C.
+
+Le tour a été relancé une fois : on a ajouté l'enregistrement de l'espace latent (5\,000 images de requête, toutes les 10 epochs, plus l'encodeur non entraîné). Les chiffres ci-dessous sont ceux du second lancement.
+
+\subsection{Courbes d'entraînement}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/e100_curves.pdf}
+\caption{Perte, kNN du hold-out et RankMe, pour les 4 runs de 100 epochs. Pointillé : plancher d'un encodeur non entraîné (0,30).}\end{figure}
+\begin{center}\small\begin{tabular}{lcccc}\toprule
+Run (epoch 100) & perte & kNN hold-out & RankMe & durée\\\midrule
+propre & 0,142 & 0,517 & 105 & 0,98~h\\
+bruit gaussien & 0,154 & 0,480 & 95 & 0,97~h\\
+flou defocus & 0,115 & 0,484 & 119 & 0,97~h\\
+brouillard fog & 0,151 & 0,502 & 86 & 0,97~h\\\bottomrule\end{tabular}\end{center}
+Aucun effondrement : le RankMe est de 86 à 119 (maximum 384, encodeur non entraîné 2). La perte n'est pas comparable d'un jeu à l'autre : une image floue est plus facile à prédire, donc la perte du modèle defocus est plus basse sans que son encodeur soit meilleur. C'est pourquoi on juge sur le kNN et la sonde.
+
+\subsection{Résultats d'évaluation}
+CE et Relative CE sont calculés avec notre modèle propre de 100 epochs comme référence (100 = autant d'erreur que lui, moins de 100 = plus robuste). « Vu » est la corruption d'entraînement du run ; « non vu » les 14 autres de benchmark.
+\begin{center}\footnotesize\begin{tabular}{lcccccc}\toprule
+Modèle & acc. propre & chute rel. gaussien s5 & mCE vu & mCE non vu & RelmCE non vu & mCE valid.\\\midrule
+propre & 59,3 & 37,2~\% & -- & 100 & 100 & 100\\
+bruit gaussien & 54,9 & \textbf{17,1~\%} & \textbf{90,1} & 106,2 & 83,4 & 103,2\\
+flou defocus & 59,6 & 31,5~\% & 101,8 & 99,4 & 105,7 & 99,6\\
+brouillard fog & 60,0 & 33,0~\% & 96,1 & 99,9 & 120,5 & 99,2\\\bottomrule\end{tabular}\end{center}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/e100_ce.pdf}
+\caption{CE de chaque modèle entraîné sur une corruption, pour les 19 corruptions de CIFAR-10-C (15 de benchmark, 4 de validation). Sous 100 (ligne bleue) : plus robuste que le modèle propre.}\end{figure}
+
+\textbf{Ce que montrent ces chiffres.}
+\begin{itemize}
+\item \textbf{Bruit gaussien} : même comportement qu'à 300 epochs, en plus petit. Il garde 45,6~\% sous bruit gaussien s5 contre 37,3~\% pour le propre (la chute relative est de 17~\% au lieu de 37~\%), CE de 90 à 94 sur les quatre bruits (gaussien, shot, impulse, speckle), mais CE de 104 à 111 sur flou, météo, contraste et numérique. Il perd 4,4 points d'accuracy propre.
+\item \textbf{Flou defocus} : pas d'effet net. Ses CE sont entre 94 et 104, sa chute sous bruit gaussien est de 31~\% contre 37~\%. Il ne s'améliore pas même sur le flou defocus (CE 101,8), ce qui est inattendu : hypothèse non testée, la sonde est entraînée sur des features propres et ne profite pas de ce que l'encodeur a appris sur des images floues.
+\item \textbf{Brouillard} : 60,0~\% sur le test propre (comme le propre, à la précision de ces mesures), CE un peu sous 100 sur le contraste (96,6), la luminosité (97,6) et la saturation (95,1), c'est-à-dire sur les corruptions qui touchent aux niveaux de gris. Il est aussi plus robuste sur le bruit impulsif (CE 85,9), sans explication évidente. Il est moins robuste au flou (CE 104 à 107).
+\item Le gain du modèle gaussien est \textbf{spécifique à la famille de la corruption d'entraînement} (le bruit), et se paie sur les autres. Aucun des trois modèles n'est meilleur partout.
+\end{itemize}
+\textbf{Précaution.} Une seule seed par run. À 300 epochs, l'écart-type de la baseline entre seeds est de 0,7 point d'accuracy propre et de 0,8 point de mCE non vu : des écarts de 1 à 3 points de CE, comme ceux des modèles defocus et fog, sont donc dans le bruit probable. L'effet du bruit gaussien (CE 90 contre 105 à 111 ailleurs, chute 17~\% contre 31 à 37~\%) est bien plus grand que cela.
+
+\subsection{L'espace latent}
+Pour voir ce que chaque modèle apprend, nous avons enregistré les features de l'encodeur cible pour 5\,000 images fixes du hold-out, au début (encodeur non entraîné) puis toutes les 10 epochs. Chaque image est projetée en 2D par une ACP (analyse en composantes principales) ; les projections successives sont tournées (Procrustes) pour que le seul mouvement visible soit un vrai changement, pas un changement de signe d'axe. Les points sont colorés par classe. Les GIF animés sont dans \texttt{results/figures/} (\texttt{latent\_e100\_all.gif} pour les 4 modèles, \texttt{latent\_e100\_clean\_vs\_gaussian.gif} pour la comparaison principale).
+\begin{figure}[h]\centering\includegraphics[width=0.95\linewidth]{figures/e100_latent_pca.pdf}
+\caption{ACP 2D de l'espace latent à l'epoch 0 (non entraîné), 10, 30 et 100, pour les 4 modèles (une ligne par modèle).}\end{figure}
+\textbf{Ce qu'on observe} (descriptif, sans conclusion causale) :
+\begin{itemize}
+\item À l'epoch 0, les quatre encodeurs donnent le même nuage allongé : l'initialisation est commune.
+\item À l'epoch 10, les modèles propre et brouillard dessinent un \textbf{arc ou un anneau} très fin, alors que les modèles gaussien et defocus ont déjà un nuage large : les features des deux premiers sont alors presque sur une courbe. À l'epoch 30 l'arc est encore visible pour le propre et le brouillard ; le modèle gaussien est un disque plein.
+\item À l'epoch 100, les quatre nuages ont une forme voisine (un nuage épais), et les classes ne sont séparées que partiellement dans le plan des deux premières composantes (kNN de 0,48 à 0,52 en dimension 384 : une ACP 2D n'en montre qu'une petite part).
+\item La forme de l'espace latent pendant l'entraînement n'est pas la même selon le jeu d'entraînement, mais à la fin elle ne distingue pas à l'œil les modèles robustes des autres. Les mesures chiffrées (RankMe, kNN) y sont plus utiles que l'image.
+\end{itemize}
+
+%==================================================================
 \section{Limites et points d'attention}
 \begin{itemize}
 \item \textbf{Accuracy absolue modeste.} 71~\% de sonde linéaire sur CIFAR-10 est loin d'un modèle supervisé. Aucune référence de la littérature n'existe pour I-JEPA sur CIFAR-10 ; nous n'en utilisons ni n'en inventons. La baseline est jugée par le plancher non entraîné (0,30), la stabilité du RankMe et la montée du kNN.
@@ -346,7 +415,7 @@ Ce sont des options, pas des décisions.
 \item \textbf{Consolider} : 2 seeds de plus du modèle bruité (environ 3~h en parallèle). Indispensable avant d'affirmer quoi que ce soit.
 \item \textbf{Séparer features et tête} : ré-entraîner la sonde sur du bruité (régimes (b) et (c)) pour savoir si la fragilité de la baseline vient de la tête ou du backbone.
 \item \textbf{Ce que l'encodeur garde du bruit} : cosinus entre image propre et bruitée, sonde « propre ou bruité » sur les features (défini dans DEFINITIONS.md, non calculé).
-\item \textbf{Autres bruits d'entraînement} : un par famille, bruit mélangé de plusieurs sévérités, bruit à la volée.
+\item \textbf{Autres bruits d'entraînement} : les 9 corruptions portées restantes (shot, impulse, glass, zoom, brightness, contrast, elastic, pixelate, jpeg) sur le même format de 100 epochs, plus des seeds supplémentaires pour les trois déjà faits ; bruit mélangé de plusieurs sévérités, bruit à la volée.
 \item \textbf{« Qu'est-ce qui rend robuste ? »} : choisir un facteur à faire varier un à la fois : taille des blocs de masquage, durée d'entraînement, taille du modèle, EMA. Candidat le plus naturel : le masquage.
 \item \textbf{Fiabiliser la baseline} : tester d'autres tailles de prédicteur, de batch, plus d'epochs, avec le kNN du hold-out uniquement.
 \item \textbf{Rendu} : \texttt{Executive\_Summary.pdf} (2 pages) et le dépôt sur \texttt{main}, au plus tard le 7 décembre 2026 à 12\,h ; soutenance le 10 décembre (12 min + 8 min de questions).

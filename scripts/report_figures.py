@@ -13,6 +13,7 @@ import numpy as np
 import torch
 
 from ijepa_kit import data as D
+from ijepa_kit.latent import CLASSES, frames_of, query_labels
 from ijepa_kit.metrics.robustness import BENCHMARK, VALIDATION
 from ijepa_kit.vendor.multiblock import MaskCollator
 
@@ -28,6 +29,58 @@ def rows(path):
 def col(r, k):
     p = [(x["epoch"], x[k]) for x in r if k in x]
     return np.array([a for a, _ in p]), np.array([b for _, b in p])
+
+
+E100 = {"e100_clean_s0": ("propre", CLEAN), "e100_gaussian_noise_s5_s0": ("gaussien", NOISY),
+        "e100_defocus_blur_s5_s0": ("defocus", "#2a9d8f"), "e100_fog_s5_s0": ("fog", "#7b6fb0")}
+
+
+def figures_e100(res, out):
+    """Tour de 4 runs de 100 epochs : jeux d'entraînement, courbes, CE par corruption, ACP de l'espace latent."""
+    # jeux d'entraînement : les 8 premières images du train, propre puis chaque corruption (sévérité 5)
+    fig, ax = plt.subplots(4, 8, figsize=(8, 4.3))
+    for i, (name, lab) in enumerate([("cifar10", "propre"), ("cifar10_gaussian_noise_s5_seed0", "gaussien"),
+                                     ("cifar10_defocus_blur_s5_seed0", "defocus"), ("cifar10_fog_s5_seed0", "fog")]):
+        x = D.load_cifar10(name)["x_train"][:8]
+        for j in range(8):
+            ax[i, j].imshow(x[j]); ax[i, j].set_xticks([]); ax[i, j].set_yticks([])
+        ax[i, 0].set_ylabel(lab, fontsize=8)
+    fig.tight_layout(); fig.savefig(out / "e100_train_sets.pdf"); plt.close(fig)
+
+    # courbes
+    M = {n: rows(res / n / "metrics.jsonl") for n in E100}
+    fig, ax = plt.subplots(1, 3, figsize=(10, 2.9))
+    for n, r in M.items():
+        for a, k, t in zip(ax, ["loss", "knn_target", "rankme_target"], ["perte I-JEPA", "kNN hold-out", "RankMe"]):
+            e, v = col(r, k)
+            a.plot(e, v, color=E100[n][1], lw=1.2, label=E100[n][0]); a.set_title(t); a.set_xlabel("epoch")
+    ax[1].axhline(0.3006, color="gray", ls="--", lw=0.8)
+    ax[0].legend(fontsize=7)
+    fig.tight_layout(); fig.savefig(out / "e100_curves.pdf"); plt.close(fig)
+
+    # CE par corruption des trois modèles entraînés sur du bruit
+    G = json.load(open(res / "robustness_e100.json"))["groups"]
+    names = BENCHMARK + VALIDATION
+    fig, ax = plt.subplots(figsize=(9.5, 3.4))
+    for k, g in enumerate(["gaussian", "defocus", "fog"]):
+        pc = G[g][0]["per_corruption"]
+        ax.bar(np.arange(len(names)) + (k - 1) * 0.27, [100 * pc[c]["ce"] for c in names], 0.27, color=list(E100.values())[k + 1][1], label=g)
+    ax.axhline(100, color=CLEAN, lw=1)
+    ax.set_xticks(range(len(names))); ax.set_xticklabels([c.replace("_", " ") for c in names], rotation=60, ha="right", fontsize=7)
+    ax.set_ylim(80, 115); ax.set_ylabel("CE (%), propre = 100"); ax.legend(fontsize=7, ncol=3)
+    fig.tight_layout(); fig.savefig(out / "e100_ce.pdf"); plt.close(fig)
+
+    # ACP de l'espace latent : une ligne par run, quelques epochs
+    labels, shown = query_labels(), [0, 10, 30, 100]
+    fig, ax = plt.subplots(4, 4, figsize=(8.6, 8.6))
+    for i, n in enumerate(E100):
+        frames, log = frames_of(n)
+        for j, (ep, xy) in enumerate(f for f in frames if f[0] in shown):
+            ax[i, j].scatter(*xy.T, c=labels, cmap="tab10", s=1.2, linewidths=0)
+            ax[i, j].set_xlim(-1.1, 1.1); ax[i, j].set_ylim(-1.1, 1.1); ax[i, j].set_xticks([]); ax[i, j].set_yticks([])
+            ax[i, j].set_title(f"{E100[n][0]}, epoch {ep}" + (f" (kNN {log[ep]['knn_target']:.2f})" if ep in log else " (non entraîné)"), fontsize=7.5)
+    ax[0, 0].legend(handles=[plt.Line2D([], [], marker="o", ls="", color=plt.cm.tab10(k), label=c) for k, c in enumerate(CLASSES)], fontsize=5, loc="lower left")
+    fig.tight_layout(); fig.savefig(out / "e100_latent_pca.pdf"); plt.close(fig)
 
 
 def main():
@@ -130,7 +183,7 @@ def main():
     ax.set_ylabel("CE du modèle bruité (%)"); ax.text(len(names) - 0.5, 102, "référence propre = 100", ha="right", fontsize=7, color=CLEAN)
     fig.tight_layout(); fig.savefig(out / "ce_per_corruption.pdf"); plt.close(fig)
 
-    # 6. cosinus propre / bruité n'est pas calculé : voir le rapport
+    figures_e100(res, out)
     print("figures:", sorted(p.name for p in out.glob("*.pdf")))
 
 
