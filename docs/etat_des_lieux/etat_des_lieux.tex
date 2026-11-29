@@ -1,0 +1,372 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,amssymb,xcolor,array,longtable,caption,fancyhdr,tikz,microtype}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!50!black,citecolor=black]{hyperref}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{1.2em}\setlength{\parskip}{0.3em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{I-JEPA et bruit gaussien -- état des lieux}\fancyhead[R]{Marin, Matthias \& Mehdi}\fancyfoot[C]{\thepage}
+\renewcommand{\arraystretch}{1.12}
+
+\begin{document}
+\begin{titlepage}
+\centering
+\includegraphics[height=1.5cm]{figures/logo_enseirb.png}\hfill\includegraphics[height=1.5cm]{figures/insa_logo.png}\\[3.5cm]
+{\Large\bfseries Qu'est-ce qui rend un réseau de neurones\\ robuste aux images corrompues ?\par}\vspace{0.6cm}
+{\large\itshape Étude d'I-JEPA sous bruit gaussien sur CIFAR-10\par}\vspace{0.4cm}
+High-Dimensional Data \& Deep Learning -- sujet IMG1\\[0.6cm]
+{\Large\bfseries Rapport d'état des lieux (document de travail interne)\par}\vspace{3cm}
+\begin{tabular}{c@{\hspace{3cm}}c}
+\textbf{Réalisé par} & \textbf{Encadré par}\\[2pt]
+Marin & Juliette Chevallier\\ Matthias & Valentin Mercier\\ Mehdi & Joseba Dalmau
+\end{tabular}\vfill
+Version du 29 novembre 2026
+\end{titlepage}
+
+\tableofcontents\newpage
+
+%==================================================================
+\section{L'histoire en cinq minutes}
+\begin{enumerate}
+\item \textbf{On entraîne I-JEPA sur un dataset sain} (CIFAR-10). I-JEPA n'a pas de décodeur de pixels : il apprend un \emph{espace latent}, un vecteur par image, sans utiliser les étiquettes.
+\item \textbf{On pose une petite tête sur l'encodeur gelé} pour une tâche précise : classer les 10 classes. C'est notre « décodeur » : une couche linéaire (sonde) et un kNN. L'encodeur n'est plus modifié.
+\item \textbf{On refait la même chose sur des datasets bruités.} Chaque type de bruit (celui du papier CIFAR-10-C : bruit gaussien, flou, brouillard, etc.) donne un nouveau modèle : même architecture, mêmes hyperparamètres, même tête. \textbf{Seul le dataset d'entraînement change.}
+\item \textbf{On compare les modèles} sur des images propres et sur des images corrompues : lequel reste le meilleur quand les images sont abîmées ?
+\item \textbf{On cherche pourquoi} (« what makes ») : si s'entraîner sur du bruit rend plus robuste, quels ingrédients en sont la cause (hyperparamètres comme le masquage ou la durée d'entraînement, forme de l'espace latent, littérature) ?
+\end{enumerate}
+\textbf{Ce qui est fait.} Les étapes 1 à 4 pour un seul bruit, le bruit gaussien : un modèle sain (3 seeds) et un modèle bruité (1 seed). \textbf{Ce qui est en cours} : les mêmes entraînements, plus courts (100 epochs, environ 1 h), pour d'autres types de bruit. \textbf{Ce qui reste} : l'étape 5.
+
+\textbf{Le résultat n'est pas « quel modèle est le meilleur » : cela dépend du test.}
+\begin{center}\begin{tabular}{lcc}\toprule
+Accuracy (sonde linéaire) & modèle sain & modèle entraîné sur bruit gaussien\\\midrule
+test propre & \textbf{70,9~\%} & 65,6~\%\\
+bruit gaussien, sévérité 5 & 17,1~\% & \textbf{49,7~\%}\\
+brouillard, sévérité 5 (CE ; 100 = référence saine) & \textbf{100} & 127\\\bottomrule\end{tabular}\end{center}
+S'entraîner sur du bruit gaussien rend donc nettement plus robuste \emph{à ce bruit et à des bruits proches}, au prix de quelques points sur le test propre et d'une fragilité plus grande au flou, au brouillard et au contraste. Cela reste à confirmer avec plus de seeds ; c'est la raison des entraînements en cours.
+
+%==================================================================
+\section{Où on en est, en une page}
+\textbf{Question du sujet.} Qu'est-ce qui rend un réseau robuste à des images corrompues ? Nous avons choisi d'étudier \textbf{I-JEPA} (code officiel de Meta) sur \textbf{CIFAR-10}, avec le \textbf{bruit gaussien} comme corruption principale et CIFAR-10-C pour tester.
+
+\textbf{Ce qui est fait.}
+\begin{itemize}
+\item Le code d'entraînement d'I-JEPA sous PyTorch Lightning, avec le code de Meta repris tel quel pour le modèle et les masques, et le suivi du temps par epoch, du kNN et du RankMe (section~\ref{sec:impl}).
+\item Les données : CIFAR-10, CIFAR-10-C (19 corruptions, vérifié par md5), et un train bruité fixe (bruit gaussien $\sigma=0{,}10$, sévérité 5) (section~\ref{sec:data}).
+\item Un réglage du learning rate sur CIFAR-10, nécessaire car la valeur officielle n'apprenait pas (section~\ref{sec:lr}).
+\item 4 entraînements de 300 epochs, 3\,h\,08 chacun sur un GPU H100 : 3 baselines propres (3 seeds) et 1 modèle entraîné sur images bruitées (section~\ref{sec:runs}).
+\item L'évaluation de chaque modèle sur le test propre et sur CIFAR-10-C, avec CE, Relative CE, mCE et Relative mCE (sections~\ref{sec:eval} et~\ref{sec:res}).
+\end{itemize}
+
+\textbf{Résultat principal.}
+\begin{itemize}
+\item Une I-JEPA entraînée sur images propres \textbf{s'effondre sous bruit gaussien} : de 70,9~\% d'accuracy propre à 17,1~\% à la sévérité~5 (hasard : 10~\%).
+\item Entraînée sur images bruitées, elle garde \textbf{49,7~\%} à la sévérité~5, y compris sur des bruits qu'elle n'a pas vus (shot, speckle, impulse). Elle perd environ 5 points sur le test propre.
+\item Elle devient \textbf{plus fragile} au flou, au brouillard, au contraste et aux autres familles hors bruit (CE entre 108 et 127 contre 100 pour la référence).
+\item Ce résultat repose sur \textbf{un seul} modèle bruité. Il faut d'autres seeds avant de l'affirmer.
+\end{itemize}
+
+\textbf{Ce qui n'est pas fait.} Les seeds supplémentaires du modèle bruité, les autres types de bruit d'entraînement, le facteur secondaire pour répondre à « qu'est-ce qui rend robuste », le cosinus propre/bruité et la sonde « propre ou bruité ».
+
+%==================================================================
+\section{Le sujet et la stratégie}
+\subsection{Ce qu'on veut répondre}
+Le sujet IMG1 demande ce qui rend un modèle robuste au bruit. Le sujet écrit parlait de LeJEPA. Mehdi a décidé d'étudier \textbf{I-JEPA} avec le code officiel de Meta.
+
+\subsection{La stratégie}
+\begin{enumerate}
+\item Entraîner I-JEPA sur CIFAR-10 propre : la \emph{baseline}.
+\item Entraîner la même I-JEPA sur CIFAR-10 corrompu par du bruit gaussien, et comparer.
+\item Si I-JEPA n'est pas robuste, étudier le rôle des hyperparamètres et la bibliographie pour voir sur quoi jouer.
+\item Se demander si le modèle entraîné sur bruit « sait » que les images sont bruitées (ce qu'il encode du bruit).
+\end{enumerate}
+Premier objectif demandé : une baseline solide, puis lancer baseline et bruité en parallèle.
+
+\subsection{Définitions retenues}
+Le détail est dans \texttt{docs/DEFINITIONS.md}. En résumé :
+\begin{itemize}
+\item \textbf{Corruption} : transformation de l'image qui ne change pas sa classe. On corrompt les entrées, pas les étiquettes.
+\item \textbf{Robuste} : performance qui se dégrade peu quand la corruption augmente. On la mesure par l'accuracy en fonction de la sévérité, la dégradation relative, et le CE (section~\ref{sec:eval}).
+\item \textbf{Vue / non vue} : le bruit gaussien est « vu » (on s'entraîne dessus, volontairement, c'est le sujet). Les autres corruptions de CIFAR-10-C sont « non vues ». Le papier de CIFAR-10-C décourage d'entraîner sur ses corruptions et demande de le déclarer \cite{hendrycks2019}.
+\end{itemize}
+
+%==================================================================
+\section{I-JEPA : principe et ce qu'on évalue}
+\subsection{Principe}
+I-JEPA (Assran et al., 2023 \cite{assran2023}) apprend des représentations sans étiquettes et \emph{sans reconstruire les pixels}. À partir d'une image découpée en patchs :
+\begin{enumerate}
+\item un \textbf{bloc de contexte} (grand, 85 à 100~\% de l'image) est encodé par l'\emph{encodeur de contexte} ;
+\item 4 \textbf{blocs cibles} (15 à 20~\% de l'image chacun) sont encodés par l'\emph{encodeur cible}, qui est une \textbf{moyenne mobile exponentielle} (EMA) de l'encodeur de contexte, sans gradient ;
+\item un \textbf{prédicteur} reçoit la sortie du contexte et la position des cibles, et prédit les représentations des blocs cibles ;
+\item la perte est une smooth L1 entre la prédiction et la sortie de l'encodeur cible (normalisée par LayerNorm). Elle se calcule dans l'espace des représentations.
+\end{enumerate}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[node distance=7mm and 9mm, box/.style={draw,rounded corners,align=center,minimum height=9mm,inner sep=4pt,font=\small}, >=Stealth]
+\node[box] (img) {Image\\$32\times32$};
+\node[box,right=of img,yshift=14mm] (ctx) {Bloc de\\contexte};
+\node[box,right=of img,yshift=-14mm] (tgt) {4 blocs\\cibles};
+\node[box,fill=blue!8,right=of ctx] (ec) {Encodeur\\de contexte\\(ViT-small)};
+\node[box,fill=orange!10,right=of tgt] (et) {Encodeur cible\\(EMA, sans gradient)};
+\node[box,fill=blue!8,right=of ec] (pred) {Prédicteur\\(ViT, 6 couches)};
+\node[box,right=14mm of pred,yshift=-14mm] (loss) {Perte\\smooth L1};
+\draw[->] (img) -- (ctx); \draw[->] (img) -- (tgt);
+\draw[->] (ctx) -- (ec); \draw[->] (tgt) -- (et);
+\draw[->] (ec) -- (pred);
+\draw[->] (pred) -- (loss); \draw[->] (et) -| node[pos=0.25,above,font=\scriptsize]{LayerNorm} (loss);
+\draw[->,dashed] (ec.south) -- node[right,font=\scriptsize]{EMA ($0{,}996\to1$)} (et.north);
+\end{tikzpicture}
+\caption{Schéma d'I-JEPA. Seul l'encodeur de contexte reçoit des gradients (via le prédicteur) ; l'encodeur cible en est la moyenne mobile. Le prédicteur est jeté après l'entraînement.}
+\end{figure}
+
+\subsection{Question qu'on s'est posée : où est le décodeur ?}
+Il n'y en a pas. I-JEPA ne reconstruit pas de pixels. Le papier entraîne un décodeur de pixels (cadre RCDM) uniquement pour \emph{visualiser} ce que le prédicteur représente (section~8 du papier), pas pour entraîner ni pour une évaluation chiffrée. L'objet utile est donc \textbf{l'encodeur}, et la « tâche » se définit par une tête légère posée dessus.
+
+\subsection{Ce qu'on évalue}
+L'\textbf{encodeur cible gelé}, en moyennant les tokens de patch (papier, annexe A.1 : « we use the target-encoder for evaluation and average pool its output »). Pas de token CLS. Deux têtes :
+\begin{itemize}
+\item un \textbf{kNN} sur les features (pas d'entraînement) ;
+\item une \textbf{sonde linéaire} entraînée \emph{une fois} sur le train propre, puis appliquée à tous les jeux de test.
+\end{itemize}
+Trois régimes d'entraînement de la tête existent dans la feuille de route : (a) bruit seulement pour le backbone, tête entraînée sur propre ; (b) backbone propre, tête entraînée sur bruité ; (c) bruit pour les deux. \textbf{Seul le régime (a) a été fait à ce jour.}
+
+%==================================================================
+\section{Les données}\label{sec:data}
+\subsection{CIFAR-10 et pourquoi}
+60\,000 images couleur $32\times32$ en 10 classes (50\,000 train, 10\,000 test). Choix retenu : petit, rapide, permet plusieurs seeds, et CIFAR-10-C existe pour tester. Limite : I-JEPA est réglé pour des images de 224~px ; à 32~px il a fallu adapter la taille de patch (section~\ref{sec:impl}). Alternatives non retenues : Tiny-ImageNet (64~px), STL-10 (96~px).
+
+\subsection{CIFAR-10-C}
+Hendrycks \& Dietterich \cite{hendrycks2019} : 15 corruptions de benchmark en 4 familles (bruit, flou, météo, numérique), plus 4 corruptions de validation (speckle noise, gaussian blur, spatter, saturate). Chaque corruption a 5 sévérités. 19 fichiers $(50\,000,32,32,3)$ en uint8, 5 sévérités empilées par blocs de 10\,000, plus \texttt{labels.npy}. Le téléchargement a été fait depuis le poste local (Zenodo refusait la machine d'entraînement avec un 403), puis transféré. L'archive a été vérifiée par md5.
+
+\subsection{Le bruit gaussien}
+Reprise exacte du script \texttt{make\_cifar\_c.py} de Hendrycks :
+\[x' = \mathrm{clip}\big(x/255 + \sigma\,\varepsilon,\,0,\,1\big)\times 255,\qquad \varepsilon\sim\mathcal N(0,I)\ \text{par pixel et par canal},\]
+converti en uint8 \emph{par troncature}. Les écarts-types de CIFAR-10-C pour les sévérités 1 à 5 sont :
+\begin{center}\begin{tabular}{c|ccccc}
+sévérité & 1 & 2 & 3 & 4 & 5\\\hline $\sigma$ & 0,04 & 0,06 & 0,08 & 0,09 & 0,10\end{tabular}\end{center}
+Ces valeurs sont propres à CIFAR-10-C (celles d'ImageNet-C vont de 0,08 à 0,38 : ne pas les mélanger).
+
+\begin{figure}[h]\centering\includegraphics[width=0.62\linewidth]{figures/noise_examples.pdf}
+\caption{Six images du test CIFAR-10 : propre, puis bruit gaussien de sévérité 1 à 5 (vrai fichier CIFAR-10-C).}\end{figure}
+
+\subsection{Où et comment le bruit est appliqué à l'entraînement}
+Trois cas à ne pas confondre : (1) \emph{statique}, bruit tiré une fois et identique à chaque epoch ; (2) \emph{à la volée}, retiré à chaque passage ; (3) \emph{au test seulement}.
+\textbf{Ce qu'on a fait} : cas (1). Un prétraitement (\texttt{scripts/make\_noisy\_train.py}) génère une fois une copie bruitée du train complet (50\,000 images, $\sigma=0{,}10$, seed~0), lue ensuite comme n'importe quel dataset. Le test et le suivi kNN restent propres.
+\textbf{Point à connaître} : l'augmentation d'I-JEPA fait un recadrage puis un redimensionnement \emph{après} le bruit statique, ce qui lisse un peu le bruit. Un bruit « à la volée » (cas 2) sera un contrôle séparé, non fait.
+
+%==================================================================
+\section{Implémentation}\label{sec:impl}
+\subsection{Code}
+Dépôt \texttt{BE\_HDDL}, branche \texttt{ijepa}, package \texttt{src/ijepa\_kit/}.
+\begin{itemize}
+\item \texttt{vendor/} : le code de Meta (\texttt{vision\_transformer.py}, \texttt{multiblock.py}, \texttt{tensors.py}, \texttt{schedulers.py}) à l'identique, sauf les imports relatifs. Dépôt officiel \texttt{facebookresearch/ijepa}, commit \texttt{52c1ae9}, licence \textbf{CC BY-NC 4.0} (usage non commercial, attribution indiquée dans \texttt{vendor/NOTICE.md}).
+\item \texttt{module.py} : \texttt{IJEPAModule} (LightningModule). Le learning rate, le weight decay et l'EMA changent à \emph{chaque pas} comme dans le code officiel. AdamW avec les groupes de paramètres officiels (pas de decay sur les biais).
+\item \texttt{callbacks.py} : \texttt{RunMonitor}, qui écrit à chaque epoch une ligne JSON (perte, temps de l'epoch, images par seconde, mémoire GPU, lr, wd, EMA) et, toutes les 10 epochs, le kNN et le RankMe.
+\item \texttt{data.py}, \texttt{corrupt.py}, \texttt{features.py}, \texttt{metrics/} (kNN, sonde linéaire, RankMe, robustesse), \texttt{viz.py}.
+\item Scripts : \texttt{train.py}, \texttt{eval\_ckpt.py}, \texttt{make\_noisy\_train.py}, \texttt{robustness\_table.py}, \texttt{report\_figures.py}.
+\end{itemize}
+Précision \texttt{bf16-mixed}, un GPU par run. Un test unitaire (\texttt{tests/test\_basic.py}) vérifie les masques et les formes ; il passe.
+
+\subsection{Architecture utilisée}
+\begin{center}\begin{tabular}{lll}\toprule
+ & Choix ici & Officiel (ImageNet)\\\midrule
+Encodeur & ViT-small, 384 dim, 12 couches, 6 têtes, \textbf{21,4\,M} paramètres & ViT-huge\\
+Prédicteur & 6 couches, largeur 384, \textbf{11,0\,M} paramètres & 12 couches, largeur 384\\
+Taille de patch & \textbf{2} (grille $16\times16$ = 256 tokens) & 14 sur 224~px (grille $16\times16$)\\
+Entrée & $32\times32$, sans agrandissement & $224\times224$\\\bottomrule\end{tabular}\end{center}
+\textbf{Pourquoi patch 2.} Avec patch 4 la grille serait $8\times8$ et le paramètre officiel \texttt{min\_keep=10} fait boucler le générateur de masques. Patch 2 redonne la grille d'ImageNet, donc les échelles de masquage officielles s'appliquent telles quelles. Coût : 35~s par epoch, 37~Go de mémoire GPU.
+
+\subsection{Masques}
+Blocs cibles : 4, échelle 0,15 à 0,2, rapport 0,75 à 1,5. Bloc de contexte : 1, échelle 0,85 à 1,0. \texttt{min\_keep}~=~10, pas de chevauchement contexte/cibles. Mesuré avec le vrai code : 45 à 85 tokens de contexte par exemple, 35 à 54 tokens par bloc cible.
+\begin{figure}[h]\centering\includegraphics[width=0.95\linewidth]{figures/masks.pdf}
+\caption{Quatre tirages de masques du collateur utilisé à l'entraînement (une couleur par bloc cible ; la zone voilée de blanc est cachée à l'encodeur de contexte). Les cibles peuvent se chevaucher entre elles, mais pas avec le contexte.}\end{figure}
+
+\subsection{Hyperparamètres de la baseline}
+Source : \textbf{officiel} = config \texttt{in1k\_vith14\_ep300} de Meta ; \textbf{adapté} = valeur officielle modifiée pour CIFAR-10 ; \textbf{choix} = décidé par l'équipe, sans référence. Le papier I-JEPA ne donne aucun réglage ni résultat pour CIFAR-10 : \emph{toutes} les valeurs « officiel » viennent d'ImageNet à 224~px.
+\begin{center}\small\begin{tabular}{lll}\toprule
+Paramètre & Valeur & Source\\\midrule
+Recadrage aléatoire & échelle 0,3 à 1,0, sortie 32~px & officiel\\
+Flip, couleur, flou & désactivés & officiel\\
+Normalisation & moyenne/écart-type de CIFAR-10 & choix\\
+Batch & 512 & adapté (officiel 2048)\\
+Learning rate & $5\!\cdot\!10^{-5}\to2{,}5\!\cdot\!10^{-4}$ (warmup 40 epochs), cosinus vers $10^{-6}$ & adapté, criblé (sect.~\ref{sec:lr})\\
+Weight decay & 0,04 $\to$ 0,4 (cosinus) & officiel\\
+EMA de l'encodeur cible & 0,996 $\to$ 1,0 (linéaire) & officiel\\
+Epochs & 300 (soit 97 pas/epoch, environ 29\,000 pas ; l'officiel en fait environ 187\,000) & officiel\\
+Optimiseur / précision & AdamW / bf16 & officiel\\
+Perte & smooth L1 sur sorties normalisées & officiel\\\bottomrule\end{tabular}\end{center}
+La seed pilote aussi les masques : le compteur de masques est initialisé avec la seed, car le code officiel donne la même suite de tailles de blocs à toutes les seeds, ce qui sous-estimerait la variance entre seeds.
+
+%==================================================================
+\section{Infrastructure et suivi}
+Entraînements sur 4 GPU H100 PCIe partagés avec d'autres utilisateurs (on vérifie \texttt{nvidia-smi} avant chaque lancement, et on ne tue jamais un processus d'autrui). Le stockage est un montage NFS car le disque système est plein à 97~\%. Le dépôt est copié par rsync, sans \texttt{.git} ; chaque run enregistre donc le hash de commit et l'état modifié. Un run produit : un fichier \texttt{metrics.jsonl} (une ligne par epoch), un \texttt{result.json} (configuration, temps total, GPU, version de torch), des checkpoints tous les 5 epochs et un \texttt{encoder\_final.pt}.
+\begin{center}\begin{tabular}{lc}\toprule
+Temps par epoch & environ 35~s (1\,400 images/s)\\
+Temps total d'un run de 300 epochs & 3,14~h (3,13 à 3,16 selon le run)\\
+Mémoire GPU & environ 37~Go\\
+Parallélisme & 4 runs en même temps, un par GPU\\\bottomrule\end{tabular}\end{center}
+
+%==================================================================
+\section{Mise au point de la baseline}\label{sec:lr}
+\subsection{Ce qui s'est passé}
+Premier lancement avec les valeurs officielles ($\mathrm{lr}=10^{-3}$, prévu pour un batch de 2048) : à 10 epochs, le kNN du hold-out était à 0,27, \emph{sous} le plancher d'un encodeur non entraîné (0,30, RankMe 2,05). À l'epoch 70 il n'était qu'à 0,32 : le modèle n'apprenait pas. Cause probable : learning rate trop grand pour un batch quatre fois plus petit.
+
+\subsection{Le criblage}
+Critère : kNN du \emph{hold-out du train} (45\,000 images de banque, 5\,000 images de requête, tirées du train avec la seed~0), \emph{jamais le test}. Résultats à l'epoch 60 :
+\begin{center}\begin{tabular}{lcc}\toprule
+Configuration & kNN & RankMe\\\midrule
+lr $10^{-3}$ (officiel, non mis à l'échelle) & 0,306 (0,321 à l'epoch 70) & 21 (23 à l'epoch 70)\\
+lr $5\cdot10^{-4}$ & 0,412 & 56\\
+lr $2{,}5\cdot10^{-4}$, prédicteur 12 couches & 0,367 à l'epoch 40, 53~s par epoch & 61 à l'epoch 40\\
+\textbf{lr $2{,}5\cdot10^{-4}$, prédicteur 6 couches} & \textbf{0,521} & \textbf{109}\\\bottomrule\end{tabular}\end{center}
+$2{,}5\cdot10^{-4}$ est aussi la mise à l'échelle linéaire de $10^{-3}$ de 2048 vers 512. Il a été \textbf{retenu}. La seed~0 de la baseline est ce run de criblage, qui a la configuration finale : cela évite de refaire 3~h d'entraînement.
+\begin{figure}[h]\centering\includegraphics[width=0.85\linewidth]{figures/lr_screening.pdf}
+\caption{Criblage du learning rate : kNN du hold-out et RankMe pendant les 100 premières epochs. Pointillé : plancher d'un encodeur non entraîné (0,30).}\label{fig:lr}\end{figure}
+\textbf{À savoir.} Seul le learning rate a été réglé. Le batch, la taille du prédicteur et les échelles de masquage restent des points de départ non validés. Les trois runs perdants ont été arrêtés par nous (par motif de nom de processus, ce qui avait aussi coupé notre session SSH ; désormais par PID exact).
+
+%==================================================================
+\section{Les 4 entraînements}\label{sec:runs}
+\begin{center}\small\begin{tabular}{lcccc}\toprule
+Run & Données d'entraînement & Seed & Durée & GPU\\\midrule
+\texttt{baseline\_clean\_s0} & CIFAR-10 propre & 0 & 3,14~h & H100\\
+\texttt{baseline\_clean\_s1} & CIFAR-10 propre & 1 & 3,16~h & H100\\
+\texttt{baseline\_clean\_s2} & CIFAR-10 propre & 2 & 3,13~h & H100\\
+\texttt{noisy\_gaussian\_s5\_s0} & CIFAR-10, bruit gaussien $\sigma=0{,}10$ sur tout le train & 0 & 3,14~h & H100\\\bottomrule\end{tabular}\end{center}
+Tous les hyperparamètres sont identiques entre baseline et bruité ; seules les données changent.
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/training_curves.pdf}
+\caption{Courbes d'entraînement des 4 runs (bleu : propre, trois seeds ; orange : bruité). La perte monte après le début : c'est normal pour I-JEPA, car la cible (encodeur EMA) se met à bouger et devient plus riche ; ce n'est pas un signal d'échec en soi, on juge sur kNN et RankMe. Le temps par epoch est stable. L'EMA et le learning rate suivent les schedules officiels.}\label{fig:train}\end{figure}
+
+\begin{center}\small\begin{tabular}{lccc}\toprule
+Run (epoch 300) & kNN hold-out & RankMe & Temps total\\\midrule
+baseline s0 / s1 / s2 & 0,633 / 0,615 / 0,630 & 180 / 185 / 179 & 3,14 / 3,16 / 3,13~h\\
+bruité s0 & 0,600 & 136 & 3,14~h\\\bottomrule\end{tabular}\end{center}
+Pas d'effondrement : le RankMe monte et reste autour de 180 pour la baseline (maximum possible : 384). Le modèle bruité plafonne à 136 : ses features occupent moins de directions.
+
+%==================================================================
+\section{Comment on mesure la robustesse}\label{sec:eval}
+\subsection{Les outils}
+\begin{itemize}
+\item \textbf{kNN} : on transforme chaque image en son vecteur de features (encodeur gelé). Pour une requête, les 20 images les plus proches de la banque (similarité cosinus) votent pour la classe, avec un poids $\exp(\mathrm{sim}/0{,}07)$. Le score est l'accuracy. Pas de tête à entraîner. \emph{Hold-out} : les requêtes viennent du train mais ne sont pas dans la banque ; le test n'est jamais utilisé pour le suivi.
+\item \textbf{RankMe} (Garrido et al., ICML 2023 \cite{garrido2023}) : rang effectif de la matrice des features, c'est-à-dire l'exponentielle de l'entropie des valeurs singulières normalisées ($p_k=\sigma_k/\sum_j\sigma_j$, $\mathrm{RankMe}=\exp(-\sum_k p_k\log p_k)$). Il compte combien de directions indépendantes l'encodeur utilise réellement : proche de 1 si tout s'effondre sur le même vecteur (\emph{effondrement dimensionnel}), au plus 384 ici (la dimension des features). Son intérêt, selon le papier : il se calcule \emph{sans étiquettes} et il est corrélé à la performance en aval pour les méthodes auto-supervisées à plongement joint, ce qui permet de suivre l'apprentissage et de comparer des réglages sans entraîner de tête. Nous l'utilisons surtout comme alarme d'effondrement et comme indicateur de richesse des features ; le papier ne teste pas I-JEPA, et un RankMe plus haut ne garantit pas une meilleure accuracy.
+\item \textbf{Sonde linéaire} : AdamW, lr $10^{-3}$, weight decay $10^{-4}$, 100 epochs, batch 1024, features standardisées. \textbf{Entraînée une seule fois sur le train propre}, puis appliquée à tous les jeux de test. Le papier I-JEPA utilise LARS, batch 16\,384, 50 epochs et balaie lr et weight decay sur ImageNet ; nous fixons une recette unique (choix).
+\end{itemize}
+
+\subsection{Corruption Error}
+Soit $E(f,c,s)$ l'erreur ($=1-$ accuracy de la sonde) du modèle $f$ sous la corruption $c$, sévérité $s$, et $E_{\mathrm{clean}}(f)$ son erreur propre.
+\[\mathrm{CE}(f,c)=\frac{\sum_{s=1}^{5}E(f,c,s)}{\sum_{s=1}^{5}E(\mathrm{ref},c,s)},\qquad
+\mathrm{RelCE}(f,c)=\frac{\sum_{s}\big(E(f,c,s)-E_{\mathrm{clean}}(f)\big)}{\sum_{s}\big(E(\mathrm{ref},c,s)-E_{\mathrm{clean}}(\mathrm{ref})\big)}.\]
+mCE et Relative mCE sont les moyennes sur les corruptions. \textbf{Écart avec le papier} : il prend AlexNet comme référence. Nous prenons \textbf{notre I-JEPA propre} (moyenne des 3 seeds) : CE $=100$ veut dire « comme le modèle propre », CE $<100$ « plus robuste que lui ». Le dépôt officiel de Hendrycks ne calcule que l'erreur moyenne sur les sévérités ; la normalisation par AlexNet n'y figure que dans un tableur. Nous avons gardé les formules du papier.
+\textbf{Choix de notre part} : on exclut du Relative CE une corruption dont l'excès d'erreur de la référence est sous 2 points (aucune exclue ici) ; on rapporte « vue » (bruit gaussien, 1 corruption), « non vue » (les 14 autres du benchmark) et « validation » (les 4) \emph{séparément}.
+\textbf{Mise en garde du papier} : une partie de la robustesse apparente vient simplement d'une meilleure accuracy propre. D'où le Relative CE et la règle de ne conclure qu'avec plusieurs seeds.
+
+%==================================================================
+\section{Résultats}\label{sec:res}
+Toutes les valeurs sont l'accuracy de la sonde linéaire, sauf mention contraire. Baseline : moyenne $\pm$ écart-type sur 3 seeds. Bruité : 1 seed, donc pas d'écart-type.
+
+\subsection{Test propre}
+\begin{center}\begin{tabular}{lccc}\toprule
+Modèle & Sonde linéaire & kNN & RankMe\\\midrule
+baseline s0 / s1 / s2 & 71,1 / 70,0 / 71,6~\% & 63,7 / 62,3 / 63,8~\% & 180 / 185 / 179\\
+baseline (moyenne) & 70,9 $\pm$ 0,7~\% & -- & --\\
+bruité $\sigma=0{,}10$ & 65,6~\% & 59,4~\% & 136\\\bottomrule\end{tabular}\end{center}
+Entraîner sur bruit coûte environ 5 points d'accuracy sur le test propre.
+
+\subsection{Bruit gaussien (corruption vue)}
+\begin{center}\begin{tabular}{lccccc}\toprule
+Accuracy (\%) à la sévérité & 1 & 2 & 3 & 4 & 5\\\midrule
+baseline (moyenne 3 seeds) & 38,9 & 27,1 & 20,2 & 18,5 & 17,1\\
+baseline s0 & 43,5 & 32,1 & 23,8 & 21,8 & 20,1\\
+baseline s1 & 40,1 & 29,7 & 22,9 & 20,6 & 19,0\\
+baseline s2 & 32,9 & 19,5 & 14,0 & 13,0 & 12,2\\
+\textbf{bruité $\sigma=0{,}10$} & \textbf{64,2} & \textbf{60,7} & \textbf{56,0} & \textbf{52,7} & \textbf{49,7}\\\bottomrule\end{tabular}\end{center}
+La baseline perd \textbf{76~\%} de son accuracy propre à la sévérité 5 (chute relative $75{,}8\pm5{,}0$~\%), contre \textbf{24~\%} pour le bruité. La baseline varie beaucoup d'une seed à l'autre sous bruit (de 12 à 20~\% à la sévérité~5) : c'est de la variance entre seeds à garder en tête.
+
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/robustness_severity.pdf}
+\caption{Accuracy en fonction de la sévérité pour le bruit gaussien (vu), le bruit de grenaille (non vu, même famille) et le brouillard (non vu, autre famille). Barres : écart-type sur les 3 seeds propres.}\end{figure}
+
+\subsection{CE, Relative CE, mCE}
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}\begin{tabular}{lccccccc}\toprule
+Modèle & seeds & mCE vu & mCE non vu & RelmCE vu & RelmCE non vu & mCE valid. & RelmCE valid.\\\midrule
+baseline & 3 & $100\pm5{,}7$ & $100\pm0{,}8$ & $100\pm10{,}2$ & $100\pm5{,}2$ & $100\pm1{,}4$ & $100\pm6{,}1$\\
+bruité & 1 & \textbf{57,3} & \textbf{108,7} & \textbf{19,2} & \textbf{92,4} & 100,6 & 78,9\\\bottomrule\end{tabular}\end{center}
+« Non vu » : les 14 autres corruptions du benchmark ; « valid. » : les 4 corruptions de validation. La référence vaut 100 en moyenne, mais chaque seed s'en écarte (jusqu'à 6 points pour le bruit gaussien) : c'est une mesure de la variance entre seeds.
+
+\begin{center}\small\begin{tabular}{lcc|lcc}\toprule
+Corruption & base. & bruité & Corruption & base. & bruité\\\midrule
+gaussian noise (vue) & 100 & \textbf{57,3} & snow & 100 & 110,9\\
+shot noise & 100 & \textbf{60,9} & frost & 100 & 107,6\\
+impulse noise & 100 & \textbf{82,1} & fog & 100 & 127,2\\
+defocus blur & 100 & 120,2 & brightness & 100 & 113,0\\
+glass blur & 100 & 111,8 & contrast & 100 & 121,6\\
+motion blur & 100 & 119,2 & elastic transform & 100 & 119,3\\
+zoom blur & 100 & 121,3 & pixelate & 100 & 113,5\\
+jpeg compression & 100 & \textbf{92,8} & & &\\
+\multicolumn{6}{l}{\emph{validation :} speckle noise \textbf{66,3}, gaussian blur 119,8, spatter 116,0, saturate 100,4}\\\bottomrule\end{tabular}\end{center}
+
+\begin{figure}[h]\centering\includegraphics[width=0.95\linewidth]{figures/ce_per_corruption.pdf}
+\caption{CE du modèle bruité par corruption (la référence propre vaut 100). Orange : les corruptions de la famille « bruit ». En dessous de 100, le modèle bruité est plus robuste ; au-dessus, il l'est moins.}\end{figure}
+
+\subsection{Ce qu'on peut dire, et ce qu'on ne peut pas dire}
+\textbf{On peut dire}, avec les chiffres ci-dessus :
+\begin{itemize}
+\item Une I-JEPA entraînée sur images propres est très fragile au bruit gaussien : l'accuracy tombe de 71~\% à 17~\%.
+\item L'entraîner sur des images bruitées corrige ce point : 50~\% à la sévérité~5, un CE de 57 contre 100.
+\item Le gain \textbf{se transfère à d'autres bruits non vus} (shot 61, speckle 66, impulse 82) et au JPEG (93).
+\item Il \textbf{ne se transfère pas}, et se paie, sur les autres familles : flou (112 à 121), météo (108 à 127), contraste (122). Au total sur les 14 non vues le mCE est de 108,7 (moins robuste), alors que le Relative mCE est de 92,4 : les deux mesures ne donnent pas la même conclusion, car le modèle bruité part d'une accuracy propre plus basse.
+\item Le RankMe plus bas du modèle bruité (136 contre 180) indique que ses features occupent moins de directions.
+\end{itemize}
+\textbf{On ne peut pas dire encore} :
+\begin{itemize}
+\item Que l'effet est reproductible : un seul modèle bruité, donc aucune barre d'erreur de ce côté.
+\item Pourquoi (« what makes ») : on a mesuré \emph{ce que fait} l'entraînement sur bruit, pas \emph{quel ingrédient} le provoque (masquage, durée, taille du modèle, EMA, etc.).
+\item Que les résultats tiennent pour d'autres hyperparamètres : seul le learning rate a été réglé.
+\end{itemize}
+
+%==================================================================
+\section{Limites et points d'attention}
+\begin{itemize}
+\item \textbf{Accuracy absolue modeste.} 71~\% de sonde linéaire sur CIFAR-10 est loin d'un modèle supervisé. Aucune référence de la littérature n'existe pour I-JEPA sur CIFAR-10 ; nous n'en utilisons ni n'en inventons. La baseline est jugée par le plancher non entraîné (0,30), la stabilité du RankMe et la montée du kNN.
+\item \textbf{Hyperparamètres non validés} sauf le learning rate (batch, prédicteur, masques, EMA, weight decay).
+\item \textbf{Sonde entraînée sur le propre.} Si on la ré-entraînait sur du bruité (régimes (b) et (c)), l'écart baseline/bruité pourrait changer. Une partie de la chute de la baseline pourrait venir de la tête et pas seulement des features : non testé.
+\item \textbf{Bruit statique} et recadrage appliqué après : le bruit vu par le modèle est lissé par le redimensionnement.
+\item \textbf{Une seule sévérité d'entraînement} ($\sigma=0{,}10$) : on ne sait pas comment le modèle se comporte si on entraîne sur un bruit plus faible ou mélangé.
+\item \textbf{Reproductibilité.} Les runs enregistrent le commit \texttt{c80e356} mais le learning rate final et la config bruitée n'étaient pas encore commités : l'état exact du code est donné par le hash du diff enregistré dans chaque run.
+\item \textbf{Licence.} Le code de Meta est sous CC BY-NC 4.0.
+\item \textbf{Problèmes déjà rencontrés et corrigés} : boucle infinie des masques en patch 4 ; \texttt{last.ckpt} jamais écrit ; même suite de tailles de masques pour toutes les seeds ; documentation encore en patch 4 ; téléchargement bloqué (403) de Zenodo depuis la machine d'entraînement ; baseline qui n'apprenait pas à $10^{-3}$.
+\end{itemize}
+
+%==================================================================
+\section{Et maintenant ? Pistes}
+Ce sont des options, pas des décisions.
+\begin{enumerate}
+\item \textbf{Consolider} : 2 seeds de plus du modèle bruité (environ 3~h en parallèle). Indispensable avant d'affirmer quoi que ce soit.
+\item \textbf{Séparer features et tête} : ré-entraîner la sonde sur du bruité (régimes (b) et (c)) pour savoir si la fragilité de la baseline vient de la tête ou du backbone.
+\item \textbf{Ce que l'encodeur garde du bruit} : cosinus entre image propre et bruitée, sonde « propre ou bruité » sur les features (défini dans DEFINITIONS.md, non calculé).
+\item \textbf{Autres bruits d'entraînement} : un par famille, bruit mélangé de plusieurs sévérités, bruit à la volée.
+\item \textbf{« Qu'est-ce qui rend robuste ? »} : choisir un facteur à faire varier un à la fois : taille des blocs de masquage, durée d'entraînement, taille du modèle, EMA. Candidat le plus naturel : le masquage.
+\item \textbf{Fiabiliser la baseline} : tester d'autres tailles de prédicteur, de batch, plus d'epochs, avec le kNN du hold-out uniquement.
+\item \textbf{Rendu} : \texttt{Executive\_Summary.pdf} (2 pages) et le dépôt sur \texttt{main}, au plus tard le 7 décembre 2026 à 12\,h ; soutenance le 10 décembre (12 min + 8 min de questions).
+\end{enumerate}
+
+%==================================================================
+\appendix
+\section{Reproduire}
+\begin{center}\footnotesize\begin{tabular}{p{4cm}p{10.2cm}}\toprule
+Données & \texttt{scripts/prepare\_data.py} (CIFAR-10), CIFAR-10-C transféré, \texttt{scripts/make\_noisy\_train.py}\\
+Entraînement & \texttt{scripts/train.py --config configs/baseline.yaml --seed S} ; \texttt{configs/noisy\_gaussian\_s5.yaml} pour le bruité\\
+Évaluation & \texttt{scripts/eval\_ckpt.py RUN --cifar10c DOSSIER}\\
+Robustesse & \texttt{scripts/robustness\_table.py --ref ... --group ...} $\to$ \texttt{results/robustness.md}\\
+Figures & \texttt{scripts/report\_figures.py}\\
+Configurations & \texttt{configs/baseline.yaml}, \texttt{configs/noisy\_gaussian\_s5.yaml}, configs de criblage\\
+Documents & \texttt{docs/DEFINITIONS.md}, \texttt{docs/HYPERPARAMETRES.md}\\\bottomrule\end{tabular}\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{assran2023} M. Assran et al., \emph{Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture} (I-JEPA), CVPR 2023, arXiv:2301.08243. Code : \texttt{github.com/facebookresearch/ijepa}.
+\bibitem{hendrycks2019} D. Hendrycks, T. Dietterich, \emph{Benchmarking Neural Network Robustness to Common Corruptions and Perturbations}, ICLR 2019, arXiv:1903.12261. Code : \texttt{github.com/hendrycks/robustness}.
+\bibitem{garrido2023} Q. Garrido, R. Balestriero, L. Najman, Y. LeCun, \emph{RankMe: Assessing the Downstream Performance of Pretrained Self-Supervised Representations by Their Rank}, ICML 2023, arXiv:2210.02885.
+\end{thebibliography}
+\end{document}
