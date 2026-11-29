@@ -22,8 +22,8 @@ model:
 optim:
   epochs: 300
   warmup: 40
-  lr: 1.0e-3
-  start_lr: 2.0e-4
+  lr: 2.5e-4
+  start_lr: 5.0e-5
   final_lr: 1.0e-6
   wd: 0.04
   final_wd: 0.4
