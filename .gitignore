@@ -40,3 +40,10 @@ experiments/exp_0_pilote/*
 # Misc
 PROTOCOLE.md
 .git_state
+
+# fichiers de travail locaux (non versionnés)
+AGENTS.md
+CLAUDE.md
+.claude/
+docs/DECISIONS.md
+docs/prereg/
