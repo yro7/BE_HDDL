@@ -1,12 +1,13 @@
 [project]
 name = "hddl"
 version = "0.1.0"
-description = "Robustesse de LeJEPA aux données corrompues"
+description = "Robustesse d'I-JEPA aux données corrompues"
 requires-python = ">=3.12"
 dependencies = [
     "torch>=2.7",
     "torchvision>=0.22",
     "timm>=1.0",
+    "lightning>=2.4",
     "numpy",
     "scikit-learn",
     "matplotlib",

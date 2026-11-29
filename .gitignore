@@ -21,6 +21,7 @@ __pycache__/
 
 # Poids, caches et checkpoints (voir scripts/env.sh)
 .scratch/
+scripts/env.local.sh
 .venv/
 *.safetensors
 *.ckpt
@@ -30,11 +31,12 @@ __pycache__/
 # Sorties du pilote
 results/exp_0_pilote/
 
-# Code du pilote, remplacé par src/lejepa_kit/ (on ne garde que le rapport)
+# Code du pilote, remplacé par src/ijepa_kit/ (on ne garde que le rapport)
 src/*
-!src/lejepa_kit/
+!src/ijepa_kit/
 experiments/exp_0_pilote/*
 !experiments/exp_0_pilote/README.md
 
 # Misc
 PROTOCOLE.md
+.git_state
