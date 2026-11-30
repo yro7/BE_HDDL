@@ -1,1 +1,1 @@
-"""Metrics sur features : tenseurs en entrée, nombres en sortie. Model agnostic."""
+"""Metrics on features: tensors in, numbers out. Model agnostic."""

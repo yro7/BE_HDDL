@@ -1,4 +1,4 @@
-"""Cartes d'attention du token CLS, ViT seulement (comme dans le papier LeJEPA).
+"""Attention maps of the CLS token, ViT only (as in the LeJEPA paper).
 
-NON-model agnostic: il faut le modèle et pas seulement ses features.
+NOT model agnostic: needs the model, not only its features.
 """
