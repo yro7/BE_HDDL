@@ -37,7 +37,7 @@ Corruption du dataset:
 - shot_noise écarté : bruit de Poisson, quasi identique à gaussian_noise à ces niveaux
 - une seule corruption et une seule sévérité par run
 - on tire une fraction p des images du train (seed fixée). Ce sont les mêmes images pour toutes les corruptions, sévérités et seeds d'entraînement, et le tirage est emboîté en p (les images corrompues à p = 0.25 le sont aussi à p = 0.5)
-- le tirage est fait une seule fois et sauvegardé (quelles images, quelle corruption, quelle sévérité)
+- le tirage vient d'une seed fixée : il se recalcule à l'identique (un test l'épingle), pas besoin de le sauvegarder
 - les benchmarks corrompus (CIFAR-10-C, ImageNet-C...) ne couvrent que le test, donc on génère nous-mêmes le train corrompu avec le code du papier (make_cifar_c.py, make_tinyimagenet_c.py...)
 
 

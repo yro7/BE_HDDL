@@ -14,8 +14,7 @@ The p = 0 baseline (p0_s<seed>) is shared by every corruption and severity.
 The grid (72 runs, plus the 2 baselines) takes about 12h, run it detached:
   setsid nohup bash scripts/py.sh experiments/exp_1_noise_effect/run.py > /scratch/hddl/exp_1.log 2>&1 < /dev/null &
 
-Output in results/ :
-  draws/<corruption>_sev<severity>_p<p>.json  which train images are corrupted
+Output in results/ (the draws are not saved: corrupt.draw gives them back from DRAW_SEED, a test pins them):
   runs/<run>.train.json   config, git commit, training time, final losses
   runs/<run>.log.jsonl    per-epoch curves
   runs/<run>.eval.json    raw metrics on the clean test
@@ -57,7 +56,6 @@ def run(corruption, severity, p, seed, reeval=False):
     cfg = Config(seed=seed)  # pilot recipe: Imagenette 128 px, ResNet-18, 200 epochs
     ds = data.load(cfg.dataset)
     draw = corrupt.draw(len(ds["train_x"]), p, [corruption], seed=DRAW_SEED, severities=[severity])
-    runs.write_json(HERE / "results" / "draws" / f"{corruption}_sev{severity}_p{p:g}.json", draw)
     ds["train_x"] = corrupt.apply(ds["train_x"], draw)
 
     pretrain(cfg, ds, r, extra={"corruption": corruption, "severity": severity, "p": p, "draw_seed": DRAW_SEED})
