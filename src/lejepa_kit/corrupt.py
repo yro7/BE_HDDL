@@ -35,7 +35,7 @@ CACHE = data.DATA.parent / "corrupt"
 
 
 def draw(n, p, corruptions, seed, severities=(1, 2, 3, 4, 5)):
-    """Which train images get corrupted, and how. JSON-native, the experiment writes it to results/.
+    """Which train images get corrupted, and how. JSON-native.
 
     Nested across p: one permutation and one (corruption, severity) per image, the first round(p * n)
     images of the permutation are corrupted. An image corrupted at p = 0.1 is the same at p = 0.25.
