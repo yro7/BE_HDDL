@@ -1,4 +1,4 @@
-"""lejepa_kit : helpers pour entraîner et évaluer des LeJEPA sur images.
+"""lejepa_kit: helpers to train and evaluate LeJEPA models on images.
 
-Les métriques travaillent sur des features déjà extraites. Seuls features.py et attention.py touchent au réseau.
+Metrics work on features that are already extracted. Only features.py and attention.py touch the network.
 """
