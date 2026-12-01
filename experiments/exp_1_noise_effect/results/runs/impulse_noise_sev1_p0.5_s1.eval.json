@@ -1,0 +1,41 @@
+{
+ "git": {
+  "commit": "28c0863",
+  "dirty": false
+ },
+ "checkpoint": "/scratch/hddl/runs/exp_1_noise_effect/impulse_noise_sev1_p0.5_s1/model.pt",
+ "ref": "/scratch/hddl/runs/exp_1_noise_effect/p0_s1/model.pt",
+ "probe": {
+  "feature": "feat",
+  "linear": {
+   "head": "LayerNorm + Linear",
+   "optimizer": "AdamW",
+   "lr": 0.001,
+   "weight_decay": 1e-06,
+   "epochs": 100,
+   "batch_size": 1024,
+   "schedule": "cosine, per step",
+   "seed": 0,
+   "train_on": "cached clean-train features, no augmentation"
+  },
+  "knn": {
+   "k": 20,
+   "similarity": "cosine",
+   "weights": "exp(sim / T)",
+   "T": 0.07
+  }
+ },
+ "clean": {
+  "linear": 0.8629298806190491,
+  "knn": 0.849936305732484,
+  "test_lejepa": 0.36509310801823935,
+  "test_inv": 0.08004026710987092,
+  "test_sigreg": 14.3375,
+  "rankme": 201.12772166015392,
+  "participation_ratio": 6.605969085072023,
+  "sigreg": 144.55517578125,
+  "silhouette": 0.2193425373104042,
+  "invariance_floor": 0.47176939249038696,
+  "cka_vs_ref": 0.4040232309173041
+ }
+}
