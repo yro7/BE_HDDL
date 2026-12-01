@@ -143,3 +143,15 @@ def test_reads_the_feature_cache(run, monkeypatch):
     monkeypatch.setattr(corrupt, "test_set", boom)
     monkeypatch.setattr(models, "load", boom)
     assert len(viz.tsne(run, "noise", 5, n=N, perplexity=PERPLEXITY)["xy"]) == 2 * N
+
+
+def test_clean_only(run, tsne_calls):
+    """Without a corruption: the n clean images, the corrupted test set is never built."""
+    out = viz.tsne(run, n=N, perplexity=PERPLEXITY)
+    idx = data.subset("fake", "test", N, 0)
+    assert out["corruption"] is None and out["severity"] is None
+    assert len(out["xy"]) == len(out["y"]) == N and out["condition"] == ["clean"] * N
+    assert out["y"] == np.load(data.DATA / "fake" / "test_y.npy")[idx.numpy()].tolist()
+    (kw, x), = tsne_calls
+    assert np.array_equal(x, FeatureCache(run.ckpt)("fake", "test")[idx.cuda()].cpu().numpy())
+    assert not FeatureCache(run.ckpt).path("fake", "test", "noise", 5).exists()
