@@ -1,0 +1,41 @@
+{
+ "git": {
+  "commit": "28c0863",
+  "dirty": false
+ },
+ "checkpoint": "/scratch/hddl/runs/exp_1_noise_effect/contrast_sev5_p0.25_s1/model.pt",
+ "ref": "/scratch/hddl/runs/exp_1_noise_effect/p0_s1/model.pt",
+ "probe": {
+  "feature": "feat",
+  "linear": {
+   "head": "LayerNorm + Linear",
+   "optimizer": "AdamW",
+   "lr": 0.001,
+   "weight_decay": 1e-06,
+   "epochs": 100,
+   "batch_size": 1024,
+   "schedule": "cosine, per step",
+   "seed": 0,
+   "train_on": "cached clean-train features, no augmentation"
+  },
+  "knn": {
+   "k": 20,
+   "similarity": "cosine",
+   "weights": "exp(sim / T)",
+   "T": 0.07
+  }
+ },
+ "clean": {
+  "linear": 0.8573247790336609,
+  "knn": 0.8448407643312101,
+  "test_lejepa": 0.2278741220633189,
+  "test_inv": 0.08484444369872411,
+  "test_sigreg": 7.239583333333333,
+  "rankme": 202.18935563680532,
+  "participation_ratio": 17.180553750027297,
+  "sigreg": 70.02637481689453,
+  "silhouette": 0.20916905342116726,
+  "invariance_floor": 0.45121076703071594,
+  "cka_vs_ref": 0.709776271931277
+ }
+}

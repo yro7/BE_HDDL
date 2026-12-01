@@ -1,0 +1,41 @@
+{
+ "git": {
+  "commit": "28c0863",
+  "dirty": false
+ },
+ "checkpoint": "/scratch/hddl/runs/exp_1_noise_effect/fog_sev5_p1_s0/model.pt",
+ "ref": "/scratch/hddl/runs/exp_1_noise_effect/p0_s0/model.pt",
+ "probe": {
+  "feature": "feat",
+  "linear": {
+   "head": "LayerNorm + Linear",
+   "optimizer": "AdamW",
+   "lr": 0.001,
+   "weight_decay": 1e-06,
+   "epochs": 100,
+   "batch_size": 1024,
+   "schedule": "cosine, per step",
+   "seed": 0,
+   "train_on": "cached clean-train features, no augmentation"
+  },
+  "knn": {
+   "k": 20,
+   "similarity": "cosine",
+   "weights": "exp(sim / T)",
+   "T": 0.07
+  }
+ },
+ "clean": {
+  "linear": 0.7989808320999146,
+  "knn": 0.7554140127388536,
+  "test_lejepa": 1.1363670349121093,
+  "test_inv": 0.12480053355296453,
+  "test_sigreg": 50.7,
+  "rankme": 204.178553344719,
+  "participation_ratio": 3.402477471704241,
+  "sigreg": 257.2391357421875,
+  "silhouette": 0.0775009027279299,
+  "invariance_floor": 0.5091993808746338,
+  "cka_vs_ref": 0.2832779936583806
+ }
+}

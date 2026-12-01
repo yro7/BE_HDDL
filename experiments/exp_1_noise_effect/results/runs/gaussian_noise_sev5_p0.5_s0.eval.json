@@ -1,0 +1,41 @@
+{
+ "git": {
+  "commit": "28c0863",
+  "dirty": false
+ },
+ "checkpoint": "/scratch/hddl/runs/exp_1_noise_effect/gaussian_noise_sev5_p0.5_s0/model.pt",
+ "ref": "/scratch/hddl/runs/exp_1_noise_effect/p0_s0/model.pt",
+ "probe": {
+  "feature": "feat",
+  "linear": {
+   "head": "LayerNorm + Linear",
+   "optimizer": "AdamW",
+   "lr": 0.001,
+   "weight_decay": 1e-06,
+   "epochs": 100,
+   "batch_size": 1024,
+   "schedule": "cosine, per step",
+   "seed": 0,
+   "train_on": "cached clean-train features, no augmentation"
+  },
+  "knn": {
+   "k": 20,
+   "similarity": "cosine",
+   "weights": "exp(sim / T)",
+   "T": 0.07
+  }
+ },
+ "clean": {
+  "linear": 0.8420381546020508,
+  "knn": 0.8262420382165605,
+  "test_lejepa": 0.400727774699529,
+  "test_inv": 0.0918884590268135,
+  "test_sigreg": 15.529166666666667,
+  "rankme": 182.29996847673442,
+  "participation_ratio": 10.28507195367449,
+  "sigreg": 115.88871765136719,
+  "silhouette": 0.20288794920354675,
+  "invariance_floor": 0.531775951385498,
+  "cka_vs_ref": 0.5647116537870631
+ }
+}
