@@ -28,6 +28,17 @@ def test_run_paths(tmp_path, tmp_runs):
     assert repr(r) == "Run(p0.5_s1)"
 
 
+def test_run_at_intermediate_checkpoint(tmp_path, tmp_runs):
+    r = runs.Run(tmp_path / "exp_9_demo", "s1")
+    e = r.at(25)
+    assert e.name == "s1_e25"
+    assert e.ckpt == r.ckpt_at(25)
+    assert e.eval_json == r.results / "runs" / "s1_e25.eval.json"
+    assert e.tsne_json == r.results / "tsne" / "s1_e25.json"
+    assert (e.train_json, e.log, e.dir) == (r.train_json, r.log, r.dir)  # same training
+    assert (r.name, r.ckpt) == ("s1", r.dir / "model.pt")  # the original is untouched
+
+
 def test_run_accepts_str_exp_dir(tmp_path):
     a = runs.Run(str(tmp_path / "exp_x"), "a")
     b = runs.Run(tmp_path / "exp_x", "a")
