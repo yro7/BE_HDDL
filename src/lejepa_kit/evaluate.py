@@ -38,7 +38,8 @@ def evaluate(run, ref=None, force=False, clean_only=False):
         return {"linear": probes.accuracy(probe, g, y), "knn": probes.knn(f_tr, y_tr, g, y)}
 
     shuffled = f[torch.randperm(len(f), generator=torch.Generator().manual_seed(0)).to(f.device)]
-    clean = task(f) | test_loss(net, ds["test_x"], cfg) | {
+    own_loss = test_loss(net, ds["test_x"], cfg) if cfg.get("method", "lejepa") == "lejepa" else {}
+    clean = task(f) | own_loss | {
         "rankme": geometry.rankme(f),
         "participation_ratio": geometry.participation_ratio(f),
         "sigreg": geometry.sigreg_stat(f),

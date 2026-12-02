@@ -69,9 +69,13 @@ def save(net, cfg, path):
 
 
 def load(path, device="cuda"):
-    """Returns (net in eval mode, config dict). Also reads the pilot checkpoints (same format)."""
+    """Returns (net in eval mode, config dict). Also reads the pilot checkpoints and the I-JEPA ones (same format)."""
     ckpt = torch.load(path, map_location="cpu", weights_only=False)
     cfg = ckpt["config"]
-    net = Encoder(cfg["arch"], cfg["res"], cfg.get("patch"), proj_dim=cfg.get("proj_dim", 16))
+    if cfg.get("method") == "ijepa":
+        from . import ijepa
+        net = ijepa.build(cfg)
+    else:
+        net = Encoder(cfg["arch"], cfg["res"], cfg.get("patch"), proj_dim=cfg.get("proj_dim", 16))
     net.load_state_dict(ckpt["net"])
     return net.to(device).eval(), cfg
