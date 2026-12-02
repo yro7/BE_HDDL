@@ -7,12 +7,12 @@ Then the common evaluation of the frozen backbone (PROTOCOLE.md), on the clean t
 corrupted data did to the backbone, not how it copes with corrupted inputs.
 The p = 0 baseline (p0_s<seed>) is shared by every corruption and severity.
 
-  bash scripts/py.sh experiments/exp_1_noise_effect/run.py                    # whole grid
-  bash scripts/py.sh experiments/exp_1_noise_effect/run.py --corruption fog --p 1 0.5   # each option restricts one loop
-  bash scripts/py.sh experiments/exp_1_noise_effect/run.py --reeval           # redo the evals, no retraining
+  bash scripts/py.sh experiments/training_corruption/exp_1_noise_effect/run.py                    # whole grid
+  bash scripts/py.sh experiments/training_corruption/exp_1_noise_effect/run.py --corruption fog --p 1 0.5   # each option restricts one loop
+  bash scripts/py.sh experiments/training_corruption/exp_1_noise_effect/run.py --reeval           # redo the evals, no retraining
 
 The grid (72 runs, plus the 2 baselines) takes about 12h, run it detached:
-  setsid nohup bash scripts/py.sh experiments/exp_1_noise_effect/run.py > /scratch/hddl/exp_1.log 2>&1 < /dev/null &
+  setsid nohup bash scripts/py.sh experiments/training_corruption/exp_1_noise_effect/run.py > /scratch/hddl/exp_1.log 2>&1 < /dev/null &
 
 Output in results/ (the draws are not saved: corrupt.draw gives them back from DRAW_SEED, a test pins them):
   runs/<run>.train.json   config, git commit, training time, final losses
@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "src"))
+sys.path.insert(0, str(HERE.parents[2] / "src"))
 from lejepa_kit import corrupt, data, runs  # noqa: E402
 from lejepa_kit.evaluate import evaluate  # noqa: E402
 from lejepa_kit.pretrain import Config, pretrain  # noqa: E402
