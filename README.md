@@ -19,7 +19,7 @@ experiments/
     exp_1_noise_effect/   corruptions de Hendrycks figées dans le train
     exp_2_backdoor/       backdoors à petit p (travail préliminaire)
   test_corruption/        train propre -> robustesse aux images abîmées au test
-    exp_1_baseline/       la recette inchangée, référence du dossier (à lancer)
+    exp_1_baseline/       la recette inchangée, référence du dossier (runs faits)
 scripts/                  env.sh (chemins), py.sh (lance un script avec le bon environnement)
 tests/                    tests unitaires du kit (pytest)
 rapport/                  rapport LaTeX
