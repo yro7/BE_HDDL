@@ -40,7 +40,7 @@ Comment comparer :
 
 Expériences :
 
-- exp_1_baseline : la recette inchangée, 5 seeds, tous les checkpoints sur le test corrompu. La référence de tout le dossier (scaffold, à lancer)
+- exp_1_baseline : la recette inchangée, 5 seeds, tous les checkpoints sur le test corrompu. La référence de tout le dossier (résultats dans `exp_1_baseline/resultats.ipynb`)
 
 Pistes pour la suite, une par ingrédient de LeJEPA :
 - données : déjà mesuré. Les modèles de training_corruption/exp_1 évalués sur le test corrompu (test_corrompu.ipynb) : entraîné sur du bruit, le backbone devient invariant à ce bruit (0,52 → 0,89 à la sévérité 5), mais perd 8 pts sur le propre

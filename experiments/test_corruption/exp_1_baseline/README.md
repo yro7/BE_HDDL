@@ -1,6 +1,6 @@
 Expérience 1 (test) : la baseline face aux images corrompues
 
-Statut : scaffold, rien n'a tourné.
+Statut : les 5 seeds ont tourné (2 décembre, commit cdafcd2). Résultats et bilan dans `resultats.ipynb`.
 
 
 Idée :
