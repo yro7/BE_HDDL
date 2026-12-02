@@ -1,7 +1,10 @@
 # HDDL : qu'est-ce qui rend LeJEPA robuste aux images corrompues ?
 
 Projet IMG1 (« What makes a neural network robust to corrupted images? »), restreint à LeJEPA sur des images.
-On entraîne LeJEPA from scratch sur des données plus ou moins abîmées, puis on regarde ce que ça fait au backbone.
+On entraîne LeJEPA from scratch, et on abîme les images de deux façons :
+
+- `experiments/training_corruption/` : une partie des images **d'entraînement**. Que devient le backbone ? (évalué sur le test propre)
+- `experiments/test_corruption/` : les images **encodées après l'entraînement** (train propre, test corrompu). Le backbone les encode-t-il de façon stable, et qu'est-ce qui dans la recette en décide ?
 
 Groupe : Marin, Matthias, Mehdi.
 
@@ -9,16 +12,19 @@ Groupe : Marin, Matthias, Mehdi.
 ## Organisation du dépôt
 
 ```
-src/lejepa_kit/       le code commun : entraînement, corruptions, évaluation, métriques
+src/lejepa_kit/           le code commun : entraînement, corruptions, évaluation, métriques
 experiments/
-  exp_0_pilote/       choix du dataset, du modèle et des recettes (README seulement)
-  exp_1_noise_effect/ train set corrompu -> effet sur le backbone
-  exp_2_backdoor/     attaques backdoor à petit p (en cours)
-scripts/              env.sh (chemins), py.sh (lance un script avec le bon environnement)
-tests/                tests unitaires du kit (pytest)
-rapport/              rapport LaTeX
-EVALUATION.md         comment la littérature évalue un backbone SSL, et ce qu'on en garde
-BIBLIOGRAPHY.md       papiers lus
+  exp_0_pilote/           choix du dataset, du modèle et des recettes (README seulement)
+  training_corruption/    train set abîmé -> effet sur le backbone (test propre)
+    exp_1_noise_effect/   corruptions de Hendrycks figées dans le train
+    exp_2_backdoor/       backdoors à petit p (travail préliminaire)
+  test_corruption/        train propre -> robustesse aux images abîmées au test
+    exp_1_baseline/       la recette inchangée, référence du dossier (à lancer)
+scripts/                  env.sh (chemins), py.sh (lance un script avec le bon environnement)
+tests/                    tests unitaires du kit (pytest)
+rapport/                  rapport LaTeX
+EVALUATION.md             comment la littérature évalue un backbone SSL, et ce qu'on en garde
+BIBLIOGRAPHY.md           papiers lus
 ```
 
 Chaque expérience a un `run.py` court qui ne fait qu'appeler le kit, et un dossier `results/` commité (JSON de chaque run).
@@ -79,9 +85,9 @@ Recette fixée par le pilote ([experiments/exp_0_pilote/README.md](experiments/e
 Un run fait environ 10 min sur une L40S.
 
 
-## Expérience 1 : un train set corrompu abîme-t-il le backbone ?
+## training_corruption, exp 1 : un train set corrompu abîme-t-il le backbone ?
 
-Détails : [experiments/exp_1_noise_effect/README.md](experiments/exp_1_noise_effect/README.md).
+Détails : [experiments/training_corruption/exp_1_noise_effect/README.md](experiments/training_corruption/exp_1_noise_effect/README.md).
 
 **Question.** On entraîne LeJEPA avec une fraction p des images du train corrompues, la corruption étant figée dans le dataset (et donc présente dans toutes les vues d'une image). La recette d'entraînement ne change pas. Que devient le backbone ?
 
@@ -98,16 +104,16 @@ Détails : [experiments/exp_1_noise_effect/README.md](experiments/exp_1_noise_ef
 **Relancer.**
 
 ```bash
-bash scripts/py.sh experiments/exp_1_noise_effect/run.py                          # toute la grille
-bash scripts/py.sh experiments/exp_1_noise_effect/run.py --corruption fog --p 1   # une partie
-bash scripts/py.sh experiments/exp_1_noise_effect/run.py --reeval                 # refait les évals sans réentraîner
+bash scripts/py.sh experiments/training_corruption/exp_1_noise_effect/run.py                          # toute la grille
+bash scripts/py.sh experiments/training_corruption/exp_1_noise_effect/run.py --corruption fog --p 1   # une partie
+bash scripts/py.sh experiments/training_corruption/exp_1_noise_effect/run.py --reeval                 # refait les évals sans réentraîner
 ```
 
-Un run déjà terminé est sauté. Les résultats vont dans `experiments/exp_1_noise_effect/results/runs/` (`<run>.train.json`, `<run>.log.jsonl`, `<run>.eval.json`).
+Un run déjà terminé est sauté. Les résultats vont dans `experiments/training_corruption/exp_1_noise_effect/results/runs/` (`<run>.train.json`, `<run>.log.jsonl`, `<run>.eval.json`).
 
 **Analyse.**
-- [resultats.ipynb](experiments/exp_1_noise_effect/resultats.ipynb) : les figures et le bilan, à partir des JSON seuls (pas besoin de GPU)
-- [test_corrompu.ipynb](experiments/exp_1_noise_effect/test_corrompu.ipynb) : les mêmes modèles évalués sur le test corrompu (CE, Relative CE), pour savoir si avoir vu une corruption rend plus robuste à celle-ci. Bilan à écrire
+- [resultats.ipynb](experiments/training_corruption/exp_1_noise_effect/resultats.ipynb) : les figures et le bilan, à partir des JSON seuls (pas besoin de GPU)
+- [test_corrompu.ipynb](experiments/training_corruption/exp_1_noise_effect/test_corrompu.ipynb) : les mêmes modèles évalués sur le test corrompu (CE, Relative CE), pour savoir si avoir vu une corruption rend plus robuste à celle-ci. Bilan à écrire
 
 **Résultats.** Sonde linéaire, points perdus par rapport à la baseline (87.4 %), moyenne des 2 seeds :
 
