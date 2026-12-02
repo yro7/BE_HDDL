@@ -17,7 +17,7 @@ Ce qui change par rapport à l'exp 1 : seulement le modèle.
 - augmentation officielle : un recadrage aléatoire, rien d'autre
 - on évalue l'encodeur cible, moyenne des tokens (papier, annexe A.1)
 
-Ce qui ne change pas : Imagenette 128 px, les 4 corruptions, les sévérités, p, les seeds, les images corrompues (même `DRAW_SEED`), l'évaluation (`evaluate.py`).
+Ce qui ne change pas : Imagenette 128 px, les 4 corruptions, les sévérités, p, les seeds, le tirage des images corrompues (même `DRAW_SEED`), l'évaluation (`evaluate.py`).
 En plus de l'exp 1 : chaque modèle est aussi évalué sur les 19 x 5 tests corrompus (CE, mCE, Relative mCE), et les features du test sont enregistrées toutes les 10 epochs pour voir l'espace latent évoluer.
 
 
