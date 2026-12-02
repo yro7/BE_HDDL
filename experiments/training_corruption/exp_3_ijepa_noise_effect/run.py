@@ -1,7 +1,7 @@
 """Exp 3: exp 1 with I-JEPA instead of LeJEPA. Same data, same corrupted images, same evaluation; only the model changes.
 
 One run = one (corruption, severity, p, seed), as in exp 1: a fraction p of the train images gets that corruption at
-that severity, drawn once with the same DRAW_SEED, so the corrupted images are those of the LeJEPA runs.
+that severity, drawn once with the same DRAW_SEED as exp 1.
 Unlike exp 1, every model is also evaluated on the 19 x 5 corrupted test sets (CE, Relative CE, mCE).
 p = 0 is the clean baseline, shared by every corruption and severity: train it first.
 
