@@ -3,6 +3,7 @@
 Plus skip-if-done: a run whose JSON already exists is not run again.
 """
 
+import copy
 import gc
 import json
 import os
@@ -33,6 +34,15 @@ class Run:
 
     def ckpt_at(self, epoch):
         return self.dir / f"model_e{epoch}.pt"
+
+    def at(self, epoch):
+        """The same run read at an intermediate checkpoint: own name, checkpoint and eval JSON, same training files."""
+        r = copy.copy(self)
+        r.name = f"{self.name}_e{epoch}"
+        r.ckpt = self.ckpt_at(epoch)
+        r.eval_json = self.results / "runs" / f"{r.name}.eval.json"
+        r.tsne_json = self.results / "tsne" / f"{r.name}.json"
+        return r
 
     def __repr__(self):
         return f"Run({self.name})"
