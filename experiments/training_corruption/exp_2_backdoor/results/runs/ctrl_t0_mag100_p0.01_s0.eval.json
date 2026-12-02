@@ -1,0 +1,41 @@
+{
+ "git": {
+  "commit": "aded51b",
+  "dirty": true
+ },
+ "checkpoint": "/scratch/hddl/runs/exp_2_backdoor/ctrl_t0_mag100_p0.01_s0/model.pt",
+ "ref": "/scratch/hddl/runs/exp_1_noise_effect/p0_s0/model.pt",
+ "probe": {
+  "feature": "feat",
+  "linear": {
+   "head": "LayerNorm + Linear",
+   "optimizer": "AdamW",
+   "lr": 0.001,
+   "weight_decay": 1e-06,
+   "epochs": 100,
+   "batch_size": 1024,
+   "schedule": "cosine, per step",
+   "seed": 0,
+   "train_on": "cached clean-train features, no augmentation"
+  },
+  "knn": {
+   "k": 20,
+   "similarity": "cosine",
+   "weights": "exp(sim / T)",
+   "T": 0.07
+  }
+ },
+ "clean": {
+  "linear": 0.8759235143661499,
+  "knn": 0.8636942675159236,
+  "test_lejepa": 0.1468978226184845,
+  "test_inv": 0.08612022896607717,
+  "test_sigreg": 3.1260416666666666,
+  "rankme": 233.2242097999614,
+  "participation_ratio": 21.173148218763117,
+  "sigreg": 66.95462036132812,
+  "silhouette": 0.19405927687520666,
+  "invariance_floor": 0.36205512285232544,
+  "cka_vs_ref": 0.6979956431714066
+ }
+}
