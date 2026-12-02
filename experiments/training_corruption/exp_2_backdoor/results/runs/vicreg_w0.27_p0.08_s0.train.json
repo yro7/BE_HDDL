@@ -1,0 +1,52 @@
+{
+ "config": {
+  "dataset": "imagenette",
+  "arch": "resnet18",
+  "patch": null,
+  "res": 128,
+  "epochs": 200,
+  "bs": 256,
+  "V": 4,
+  "lr": 0.002,
+  "wd": 0.0005,
+  "final_lr_ratio": 0.5,
+  "lamb": 0.27,
+  "proj_dim": 16,
+  "seed": 0,
+  "eval_every": 10,
+  "save_epochs": [
+   25,
+   50,
+   100
+  ],
+  "reg": "vicreg",
+  "w": 0.27,
+  "cov_w": 0.04,
+  "attack": "ctrl",
+  "params": "{'mag': 300.0, 'freqs': ((2, 2), (4, 4), (8, 8))}",
+  "p": 0.08,
+  "n_poison": 758
+ },
+ "git": {
+  "commit": "aded51b",
+  "dirty": true
+ },
+ "gpu": "NVIDIA L40S",
+ "params_backbone": 11176512,
+ "params_total": 16727120,
+ "n_train": 9469,
+ "train_min": 20.83,
+ "epochs_done": 200,
+ "diverged": false,
+ "peak_mem_GB": 5.69,
+ "final": {
+  "epoch": 200,
+  "time_min": 20.82,
+  "lr": 0.0010000000480760295,
+  "loss": 0.06727,
+  "inv": 0.05377,
+  "sig": 0.10378,
+  "probe": 0.90731,
+  "online_acc": 0.7141
+ }
+}
