@@ -1,133 +1,148 @@
-# HDDL: how did the JEPA architecture become robust to image corruptions?
+# Prédire les pixels ou les embeddings ? De MAE à LeJEPA, ce qui rend l'auto-supervisé robuste aux images corrompues
 
-Projet IMG1 (« What makes a neural network robust to corrupted images? »), restreint à LeJEPA sur des images.
-On entraîne LeJEPA from scratch, et on abîme les images de deux façons :
+Projet IMG1, « What makes a neural network robust to corrupted images? ». Groupe : Marin, Matthias, Mehdi.
 
-- `experiments/training_corruption/` : une partie des images **d'entraînement**. Que devient le backbone ? (évalué sur le test propre)
-- `experiments/test_corruption/` : les images **encodées après l'entraînement** (train propre, test corrompu). Le backbone les encode-t-il de façon stable, et qu'est-ce qui dans la recette en décide ?
 
-Groupe : Marin, Matthias, Mehdi.
+## La question
+
+Hypothèse : un modèle auto-supervisé dont la loss se calcule dans l'espace latent (il prédit des embeddings) a des features plus robustes aux images corrompues qu'un modèle qui prédit des pixels.
+
+Pourquoi on s'y attend :
+- reconstruire des pixels pousse l'encodeur à garder ce qui porte de la variance dans l'image, bruit compris, même quand ça ne sert pas à reconnaître l'objet (Balestriero & LeCun 2024)
+- une cible latente favorise les features qui aident à prédire, et laisse de côté les features bruitées (Littwin et al. 2024, sur des réseaux linéaires profonds)
+- quand les features inutiles ont une grande amplitude, comme du bruit, prédire dans l'espace latent demande une condition plus faible que reconstruire (Van Assel et al. 2025, en forme close)
+
+On compare trois méthodes, de la plus « pixels » à la plus « latente », sur les mêmes images et avec la même évaluation :
+
+| | MAE | I-JEPA | LeJEPA |
+|---|---|---|---|
+| la loss compare | les pixels des patches masqués | les embeddings des blocs masqués (encodeur cible en moyenne mobile) | les embeddings de plusieurs vues d'une image, plus SIGReg |
+| encodeur | ViT-S/8 | ViT-S/8 | ResNet-18 |
+| augmentations | recadrage (0,2 à 1), retournement | recadrage (0,3 à 1) | recadrage, couleur, gris, flou, solarisation, retournement |
+| code | officiel (Meta) | officiel (Meta) | exemple officiel, repris dans le kit |
+| précision propre (sonde linéaire) | 64,6 % | 70,6 % | 87,4 % |
+| expérience | `training_corruption/exp_4_mae_noise_effect` | `training_corruption/exp_3_ijepa_noise_effect` | `training_corruption/exp_1_noise_effect`, `test_corruption/exp_1_baseline` |
+
+Du MAE à I-JEPA, c'est surtout la cible qui change (pixels puis embeddings). D'I-JEPA à LeJEPA, la cible reste latente, mais les augmentations, le régulariseur et l'encodeur changent.
+
+Cadre commun : Imagenette (10 classes d'ImageNet) en 128 px, 200 epochs, batch 256, 2 seeds (5 pour la référence LeJEPA).
+Deux façons d'abîmer les images :
+- **au test** : le modèle est entraîné sur des images propres, puis évalué sur les 19 corruptions de Hendrycks & Dietterich (2019) à 5 sévérités
+- **à l'entraînement** : une fraction p du train est corrompue (gaussian_noise, impulse_noise, fog, contrast ; sévérités 1, 3, 5 ; p ∈ {0,25 ; 0,5 ; 1}), toujours les mêmes images pour les trois méthodes. Le modèle est ensuite évalué sur le test propre et sur le test corrompu
+
+
+## Ce qu'on a trouvé
+
+Les chiffres viennent de [exp_4_mae_noise_effect/resultats.ipynb](experiments/training_corruption/exp_4_mae_noise_effect/resultats.ipynb), qui compare les trois méthodes.
+
+1. **Modèle entraîné sur des images propres, testé sur des images corrompues.** En moyenne sur les 15 corruptions du benchmark et les 5 sévérités, le MAE garde 61 % de sa précision propre, I-JEPA 73 %, LeJEPA 78 %. L'écart entre MAE et I-JEPA vient des bruits et des flous : au bruit gaussien de sévérité 5, le MAE garde 27 % de sa précision, I-JEPA 40 %. Sur fog, brightness, frost et saturate, le MAE fait aussi bien ou mieux qu'I-JEPA.
+2. **Modèle entraîné sur du bruit, testé sur ce bruit.** Au bruit gaussien de sévérité 5, I-JEPA passe de 28 % (modèle propre) à 57 %, LeJEPA de 32 % à 76 %. Le MAE ne bouge pas (de 17 % à 18 %). Prédire dans l'espace latent permet d'apprendre à ignorer le bruit vu à l'entraînement ; reconstruire les pixels, non.
+3. **Modèle entraîné sur du fog, testé sur du fog.** Seul LeJEPA en profite (68 % contre 46 % pour son modèle propre, au fog de sévérité 5). I-JEPA (23 %) et le MAE (20 %) ne gagnent rien. Ce n'est donc pas la cible latente qui joue ici, mais ce qui sépare LeJEPA d'I-JEPA : ses vues et ses augmentations.
+4. **Sur le test propre, un train bruité coûte à peu près autant aux trois méthodes** (6 à 8 points à p = 1, sévérité 5). Sur fog et contrast, c'est le MAE qui perd le moins (fog de sévérité 5 : 3 points, contre 14 pour I-JEPA et 8 pour LeJEPA).
+
+Réponse provisoire : prédire des embeddings plutôt que des pixels rend les features plus robustes au bruit et au flou, les corruptions de haute fréquence. Pour les corruptions globales (fog, contraste), c'est l'apprentissage par vues augmentées de LeJEPA qui fait la différence.
+
+Limites :
+- entre le MAE et I-JEPA, la recette change aussi (recadrage, optimiseur, masquage) : on ne peut pas attribuer tout l'écart à la cible
+- LeJEPA est un ResNet-18 et part 17 points au-dessus d'I-JEPA ; on compare les méthodes par la part de précision qu'elles gardent, ce qui ne corrige pas tout
+- features gelées et sonde linéaire seulement. Le MAE est fait pour être fine-tuné, et son papier rapporte une bonne robustesse après fine-tuning
+- 2 seeds, un seul dataset, 200 epochs
+
+
+## Protocole d'évaluation
+
+Le même pour toutes les expériences, dans `ssl_kit.evaluate` :
+- le backbone est gelé. La sonde linéaire (LayerNorm + linéaire) et le kNN (k = 20, cosinus) sont entraînés sur le train **propre**, avec la même recette pour tous les modèles. Ils ne voient jamais d'image corrompue : si la précision baisse sur une image corrompue, c'est que le backbone l'a envoyée ailleurs dans l'espace latent
+- test propre, puis 19 corruptions × 5 sévérités. Les 15 du benchmark sont moyennées, les 4 de validation (speckle_noise, gaussian_blur, spatter, saturate) sont données à part
+- métrique principale : précision propre et Relative mCE. Avec E = 1 − précision de la sonde linéaire, et la référence = le modèle de la même méthode et de la même seed entraîné sur le train propre :
+  - CE(c) = Σ_s E(modèle, c, s) / Σ_s E(réf, c, s) × 100
+  - Relative CE(c) = Σ_s [E(modèle, c, s) − E(modèle, propre)] / Σ_s [E(réf, c, s) − E(réf, propre)] × 100
+  - mCE et Relative mCE : moyennes sur les 15 corruptions du benchmark
+- entre méthodes, qui ne partent pas du même niveau : la rétention, précision corrompue / précision propre du même modèle
+- pour expliquer : invariance cos(f(x), f(c(x))), CKA, RankMe, participation ratio, silhouette
+
+Règles fixées avant de regarder : une seule chose change à la fois ; des courbes sur les 5 sévérités, pas un seul point ; « plus robuste » seulement si l'écart dépasse le bruit entre seeds ; toujours la précision brute à côté des ratios (le Relative CE explose quand la référence ne perd presque rien, comme sur brightness).
+Ce que la littérature fait, et pourquoi on a fait ces choix : [EVALUATION.md](EVALUATION.md).
 
 
 ## Organisation du dépôt
 
 ```
-src/ssl_kit/           le code commun : entraînement, corruptions, évaluation, métriques
+src/ssl_kit/                    le code commun : données, corruptions, entraînement des 3 méthodes, évaluation, métriques
 experiments/
-  exp_0_pilote/           choix du dataset, du modèle et des recettes (README seulement)
-  training_corruption/    train set abîmé -> effet sur le backbone (test propre)
-    exp_1_noise_effect/   corruptions de Hendrycks figées dans le train
-    exp_2_backdoor/       backdoors à petit p (travail préliminaire)
-  test_corruption/        train propre -> robustesse aux images abîmées au test
-    exp_1_baseline/       la recette inchangée, référence du dossier (runs faits)
-scripts/                  env.sh (chemins), py.sh (lance un script avec le bon environnement)
-tests/                    tests unitaires du kit (pytest)
-rapport/                  rapport LaTeX
-EVALUATION.md             comment la littérature évalue un backbone SSL, et ce qu'on en garde
-BIBLIOGRAPHY.md           papiers lus
+  training_corruption/
+    exp_1_noise_effect/         LeJEPA, grille des corruptions à l'entraînement
+    exp_3_ijepa_noise_effect/   I-JEPA, même grille
+    exp_4_mae_noise_effect/     MAE, même grille ; son notebook compare les trois méthodes
+  test_corruption/
+    exp_1_baseline/             LeJEPA sur images propres, 5 seeds, tous les checkpoints sur le test corrompu
+scripts/                        env.sh (chemins), py.sh (lance un script avec le bon environnement), prepare_data.py
+tests/                          tests unitaires du kit (pytest)
+rapport/                        rapport LaTeX
+EVALUATION.md                   comment la littérature évalue un backbone auto-supervisé
+BIBLIOGRAPHY.md                 papiers lus
 ```
 
-Chaque expérience a un `run.py` court qui ne fait qu'appeler le kit, et un dossier `results/` commité (JSON de chaque run).
+Chaque expérience a un README (question, protocole, commandes), un `run.py` court qui ne fait qu'appeler le kit, un notebook `resultats.ipynb` qui ne lit que les JSON, et un dossier `results/` commité.
 Les checkpoints et les caches vont sur `$HDDL_SCRATCH` (`/scratch/hddl` si le dossier existe, `.scratch/` sinon), jamais dans git.
+Le travail écarté en cours de route (pilote, backdoors, CTRL) est sur la branche `archive`.
 
 
 ## Installation
 
 ```bash
-source scripts/env.sh   # chemins : venv, caches, checkpoints sur $HDDL_SCRATCH
-uv sync                 # torch cu128, timm, scikit-learn, imagecorruptions...
-```
-
-Données : Imagenette 160 px (fast.ai), convertie en tableaux uint8 dans `$HDDL_SCRATCH/data/imagenette/{train,test}_{x,y}.npy` :
-
-```bash
-bash scripts/py.sh src/prepare_data.py imagenette
+source scripts/env.sh                       # chemins : venv, caches, checkpoints sur $HDDL_SCRATCH
+uv sync                                     # torch cu128, timm, scikit-learn, imagecorruptions...
+bash scripts/py.sh scripts/prepare_data.py  # Imagenette 160 px -> $HDDL_SCRATCH/data/imagenette/{train,test}_{x,y}.npy
 ```
 
 Tests :
 
 ```bash
 bash scripts/py.sh -m pytest tests             # rapides
-bash scripts/py.sh -m pytest tests --runslow   # + ceux qui demandent le GPU ou le checkpoint du pilote
+bash scripts/py.sh -m pytest tests --runslow   # + ceux qui demandent le GPU ou un checkpoint LeJEPA entraîné
 ```
+
+
+## Relancer
+
+Un run déjà terminé est sauté ; `--p`, `--corruption`, `--severity`, `--seed` restreignent la grille, `--reeval` refait les évaluations sans réentraîner.
+
+```bash
+bash scripts/py.sh experiments/training_corruption/exp_4_mae_noise_effect/run.py --p 0   # baselines d'abord
+bash scripts/py.sh experiments/training_corruption/exp_4_mae_noise_effect/run.py         # toute la grille
+```
+
+Même chose pour `exp_3_ijepa_noise_effect`, `exp_1_noise_effect` et `test_corruption/exp_1_baseline`.
+Ordre de grandeur : 10 min par run LeJEPA sur une L40S, 30 min par run I-JEPA sur une H100 (évaluation sur les 95 tests corrompus comprise). Les grilles font 74 runs.
 
 
 ## Architecture de `ssl_kit`
 
-Le principe : seul `features.py` touche au réseau pour l'évaluation. Il extrait les features du backbone gelé une fois, les met en cache, et toutes les métriques travaillent ensuite sur ces tenseurs.
+Les trois méthodes partagent le même contrat : un module avec `Config` et `pretrain(cfg, ds, run)`, un modèle avec `features(x) -> (feat, emb)` (on évalue `feat`), et des checkpoints `{"config", "net"}` que `models.load` sait relire. Tout le reste est commun : mêmes images corrompues, même extraction des features, mêmes sondes, mêmes métriques.
 
 ```
-données ──► corrupt / backdoor ──► pretrain ──► checkpoint
-                                                    │
-                                                features (cache)
-                                                    │
-                            evaluate ──► metrics/probes, metrics/geometry ──► <run>.eval.json
-                            viz      ──► t-SNE
+données ──► corrupt ──► pretrain / ijepa / mae ──► checkpoint
+                                                       │
+                                                   features (cache)
+                                                       │
+                     evaluate ──► metrics/probes, metrics/geometry ──► <run>.eval.json
+                                  metrics/robustness (CE, mCE)  ◄── notebooks
 ```
 
 | Module | Rôle |
 |---|---|
 | `data.py` | charge un dataset `.npy` entier sur le GPU ; sous-ensembles à seed fixe (toujours les mêmes images pour les figures) |
-| `augment.py` | augmentations LeJEPA calculées en batch sur GPU (crop, color jitter, grayscale, blur, solarisation, flip) |
-| `models.py` | `Encoder` = backbone (ResNet torchvision ou ViT timm) + projecteur. Contrat commun : `features(x) -> (feat, emb)`, on évalue `feat` |
-| `loss.py` | loss LeJEPA : invariance entre vues + SIGReg, reprise de l'exemple officiel |
-| `pretrain.py` | boucle d'entraînement (`Config` = recette du pilote) : log par epoch, checkpoint, `train.json` en dernier |
-| `corrupt.py` | les 19 corruptions de Hendrycks & Dietterich (15 du benchmark + 4 de validation), sévérités 1 à 5. Tire une fraction p du train à corrompre, construit les tests corrompus. Chaque image est reproductible depuis sa seed, et la copie patchée de `imagecorruptions` marche avec numpy 2 |
-| `backdoor.py` | triggers (CTRL en fréquence, patch BadNets) et attack success rate, pour l'exp 2 |
+| `corrupt.py` | les 19 corruptions de Hendrycks & Dietterich, sévérités 1 à 5. Tire la fraction p du train à corrompre (emboîtée en p, la même pour toutes les méthodes), construit les tests corrompus. Copie patchée d'`imagecorruptions` dans `_imagecorruptions/` (numpy 2) |
+| `augment.py` | augmentations LeJEPA calculées en batch sur GPU |
+| `models.py` | encodeur LeJEPA (ResNet torchvision ou ViT timm + projecteur), `save` / `load` des checkpoints des trois méthodes |
+| `loss.py`, `pretrain.py` | LeJEPA : invariance entre vues + SIGReg (reprise de l'exemple officiel), boucle d'entraînement |
+| `ijepa.py` | I-JEPA, code officiel de Meta dans `_ijepa/` (licence CC BY-NC 4.0) |
+| `mae.py` | MAE, code officiel de Meta dans `_mae/` (licence CC BY-NC 4.0) |
 | `features.py` | extraction des features d'un backbone gelé, cache disque invalidé si le checkpoint change |
-| `evaluate.py` | protocole commun : sonde linéaire et kNN entraînés sur le train propre, appliqués au test propre et (sauf `clean_only`) aux 19 × 5 tests corrompus |
-| `metrics/probes.py` | sonde linéaire (LayerNorm + Linear), kNN (k = 20, cosinus) ; la recette est écrite dans chaque JSON |
-| `metrics/geometry.py` | espace latent : RankMe, participation ratio, statistique SIGReg, invariance cos(f(x), f(c(x))), CKA linéaire, silhouette |
-| `viz.py` | t-SNE du test, propre ou propre + corrompu |
+| `evaluate.py` | le protocole ci-dessus : sondes sur le train propre, test propre et 19 × 5 tests corrompus |
+| `metrics/probes.py` | sonde linéaire et kNN ; leur recette est écrite dans chaque JSON |
+| `metrics/geometry.py` | RankMe, participation ratio, statistique SIGReg, invariance, CKA linéaire, silhouette |
+| `metrics/robustness.py` | CE, Relative CE, mCE, Relative mCE |
+| `viz.py`, `attention.py` | t-SNE du test ; cartes d'attention du token CLS (ViT) |
 | `runs.py` | où un run écrit (`Run`), commit git dans chaque JSON, file de runs qui saute ceux déjà faits (`Queue`) |
-
-Recette fixée par le pilote ([experiments/exp_0_pilote/README.md](experiments/exp_0_pilote/README.md)) : Imagenette 128 px, ResNet-18, 200 epochs, AdamW lr 2e-3, batch 256, 4 vues, λ = 0.02.
-Un run fait environ 10 min sur une L40S.
-
-
-## training_corruption, exp 1 : un train set corrompu abîme-t-il le backbone ?
-
-Détails : [experiments/training_corruption/exp_1_noise_effect/README.md](experiments/training_corruption/exp_1_noise_effect/README.md).
-
-**Question.** On entraîne LeJEPA avec une fraction p des images du train corrompues, la corruption étant figée dans le dataset (et donc présente dans toutes les vues d'une image). La recette d'entraînement ne change pas. Que devient le backbone ?
-
-**Hypothèse.** LeJEPA apprend à ignorer ce qui change d'une vue à l'autre. Une corruption figée ne change pas entre les vues, donc rien ne pousse le modèle à l'ignorer : on s'attend à une dégradation qui augmente avec p et la sévérité.
-
-**Grille.**
-- corruptions : `gaussian_noise`, `impulse_noise` (bruits haute fréquence), `fog`, `contrast` (basse fréquence)
-- sévérités 1, 3, 5 ; p ∈ {0.25, 0.5, 1} ; 2 seeds
-- 72 runs, plus la baseline p = 0 (2 seeds) commune à toutes les conditions, soit environ 12 h de GPU
-- les images corrompues sont tirées une fois (seed fixe) : ce sont les mêmes pour toutes les conditions, et le tirage est emboîté en p
-
-**Évaluation.** Backbone gelé, sur le test **propre** : sonde linéaire, kNN, et géométrie de l'espace latent (RankMe, participation ratio, silhouette, CKA contre la baseline).
-
-**Relancer.**
-
-```bash
-bash scripts/py.sh experiments/training_corruption/exp_1_noise_effect/run.py                          # toute la grille
-bash scripts/py.sh experiments/training_corruption/exp_1_noise_effect/run.py --corruption fog --p 1   # une partie
-bash scripts/py.sh experiments/training_corruption/exp_1_noise_effect/run.py --reeval                 # refait les évals sans réentraîner
-```
-
-Un run déjà terminé est sauté. Les résultats vont dans `experiments/training_corruption/exp_1_noise_effect/results/runs/` (`<run>.train.json`, `<run>.log.jsonl`, `<run>.eval.json`).
-
-**Analyse.**
-- [resultats.ipynb](experiments/training_corruption/exp_1_noise_effect/resultats.ipynb) : les figures et le bilan, à partir des JSON seuls (pas besoin de GPU)
-- [test_corrompu.ipynb](experiments/training_corruption/exp_1_noise_effect/test_corrompu.ipynb) : les mêmes modèles évalués sur le test corrompu (CE, Relative CE), pour savoir si avoir vu une corruption rend plus robuste à celle-ci. Bilan à écrire
-
-**Résultats.** Sonde linéaire, points perdus par rapport à la baseline (87.4 %), moyenne des 2 seeds :
-
-| corruption | p = 0.25, sév. 5 | p = 1, sév. 1 | p = 1, sév. 3 | p = 1, sév. 5 |
-|---|---|---|---|---|
-| gaussian_noise | −1.2 | −1.2 | −2.8 | −7.7 |
-| impulse_noise | −1.2 | −1.3 | −2.5 | −6.8 |
-| fog | −1.1 | −3.6 | −5.0 | −7.9 |
-| contrast | −1.6 | −2.5 | −6.4 | −45.1 |
-
-1. La dégradation augmente avec p et avec la sévérité, pour les 4 corruptions.
-2. Presque tout se joue à p = 1. À p = 0.25, rien ne dépasse 1.6 point, ce qui reste dans le bruit entre seeds (0.4 point en moyenne, 1.7 au max).
-3. À faible sévérité, fog et contrast coûtent plus que les bruits.
-4. À accuracy égale, l'espace latent n'a pas la même forme. Avec fog 5, une ou deux directions portent presque toute la variance (participation ratio de 1 à 3, contre environ 17 pour les bruits), mais l'information de classe est toujours là.
-5. contrast 5 à p = 1 empêche l'apprentissage : la loss ne descend jamais, et on finit à 42 % de sonde linéaire, à peine au-dessus d'un réseau jamais entraîné (37 à 40 %).
-
-Limites : 2 seeds, un seul dataset, un seul backbone, une seule recette.

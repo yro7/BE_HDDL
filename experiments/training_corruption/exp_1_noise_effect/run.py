@@ -3,7 +3,7 @@
 One run = one (corruption, severity, p, seed): a fraction p of the train images gets that corruption at that
 severity. The corrupted images are drawn once (fixed seed): the same images for every corruption, severity and
 training seed, nested across p. The training pipeline itself is not touched.
-Then the common evaluation of the frozen backbone (PROTOCOLE.md), on the clean test only: we measure what the
+Then the common evaluation of the frozen backbone (README, evaluation protocol), on the clean test only: we measure what the
 corrupted data did to the backbone, not how it copes with corrupted inputs.
 The p = 0 baseline (p0_s<seed>) is shared by every corruption and severity.
 

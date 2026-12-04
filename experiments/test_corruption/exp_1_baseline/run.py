@@ -6,7 +6,7 @@ The reference of the test_corruption track:
 - the effective-robustness line (Taori et al. 2020, EVALUATION.md 4.2): the intermediate checkpoints are models
   of increasing clean accuracy, with no intervention. A later change only "makes robust" if it lands above that line
 
-Nothing is corrupted at training time. The probe and the kNN are fit on the clean train only (PROTOCOLE.md), so any
+Nothing is corrupted at training time. The probe and the kNN are fit on the clean train only (README, evaluation protocol), so any
 drop on the corrupted test comes from the backbone.
 
   bash scripts/py.sh experiments/test_corruption/exp_1_baseline/run.py              # every seed

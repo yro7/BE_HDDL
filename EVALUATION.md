@@ -1,6 +1,6 @@
 # Comment on évalue un backbone auto-supervisé : SSL, JEPA, LeJEPA
 
-But : savoir comment la littérature compare les modèles « embedding d'abord, tête ensuite », pour caler PROTOCOLE.md.
+But : savoir comment la littérature compare les modèles « embedding d'abord, tête ensuite », pour caler notre protocole (README, section « Protocole d'évaluation »).
 Trois niveaux : les modèles fondation SSL en général, puis la famille JEPA, puis LeJEPA. La dernière partie dit ce que ça change pour nous.
 
 Les chiffres sont recopiés des papiers. *(à vérifier)* veut dire qu'on ne l'a pas lu dans le texte même (annexe, tableau mal extrait).
@@ -122,7 +122,7 @@ Dans ces deux papiers, le bruit est ce qui change entre les vues. Une corruption
 
 - Corrélation de Spearman d'environ 85 % entre la loss d'entraînement et l'accuracy du linear probe. Elle monte à environ 99 % avec loss / λ^α, α ≈ 0.4 (Eq. 10, Fig. 11) *(à vérifier)*.
 - Elle est mesurée en faisant varier lr, weight decay, epochs et λ, sur données propres (ImageNet-1k, ViT-B).
-- Rien ne dit qu'elle tient quand on change les données d'entraînement, comme dans notre exp 1. C'est déjà prévu dans PROTOCOLE.md : il faut le tester, en recalculant la loss sur le même jeu pour tous les modèles.
+- Rien ne dit qu'elle tient quand on change les données d'entraînement, comme dans notre exp 1. Il faudrait le tester, en recalculant la loss sur le même jeu pour tous les modèles.
 
 ### 3.4 Évaluation qualitative
 
@@ -185,8 +185,6 @@ Déjà conformes à la littérature, à garder : kNN k = 20, T = 0.07 (DINO). Pr
 ### Vu en passant dans nos docs
 
 - **exp_1 README**, « t-SNE (cf Figure 2 de 2505.12477) » : dans la v2 du papier, la Figure 2 n'est pas un t-SNE. C'est une expérience Fashion-MNIST (écart de loss propre / corrompu en fonction de n). Le fog n'apparaît que dans des heatmaps CIFAR-10 (Fig. 6) *(à vérifier sur le PDF, peut-être une différence entre v1 et v2)*.
-- **IDEAS.md, StoP** : StoP bruite les positions des tokens masqués dans le prédicteur d'I-JEPA. Le LeJEPA images n'a ni prédicteur ni tokens masqués : la « prédiction », c'est l'écart de chaque vue à la moyenne des vues (`lejepa_loss`). Il faut donc dire sur quoi on met le bruit avant d'implémenter.
-- **IDEAS.md, PhiJEPA** : le 54 → 65 % est correct (attentive probe, Tab. 15). On peut ajouter qu'iBOT fait 71.5 % et que PhiJEPA fait moins bien sous occultation.
 
 
 ## Sources

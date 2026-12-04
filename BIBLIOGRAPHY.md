@@ -23,7 +23,7 @@ Les IDs arXiv ci-dessous ont été vérifiés via le MCP arXiv (titre + auteurs)
 | Famille | bruit / flou / météo / numérique / géométrique | Hendrycks 2019, Azulay 2018 |
 | Contenu fréquentiel | hautes fréquences (bruit) vs basses fréquences (brouillard, contraste) | Yin 2019 |
 
-À écarter explicitement : la corruption **des étiquettes** (label noise) et celle **des données d'entraînement** (contamination à la Huber, poisoning). Le sujet porte sur des **entrées corrompues au moment du test**.
+À écarter explicitement : la corruption **des étiquettes** (label noise) et l'empoisonnement ciblé (backdoors, poisoning). Le projet regarde des **entrées corrompues au moment du test**, et des images d'entraînement abîmées par les mêmes corruptions (une fraction p du train).
 
 ### 0.3 Les définitions de « robuste » (de la plus locale à la plus globale)
 
@@ -139,6 +139,24 @@ Un protocole expérimental cohérent avec ce cadre : on fait varier un levier à
 - **Ovadia et al. (2019)**. *Can You Trust Your Model's Uncertainty? Evaluating Predictive Uncertainty Under Dataset Shift* — [arXiv:1906.02530](https://arxiv.org/abs/1906.02530)
   → La calibration se dégrade sous shift (y compris sur des corruptions de type ImageNet-C). Les ensembles s'en sortent le mieux.
 
+## 7. Prédire les pixels ou les embeddings (la question du projet)
+
+**Les trois méthodes comparées**
+- **He et al. (2022)**. *Masked Autoencoders Are Scalable Vision Learners* — [arXiv:2111.06377](https://arxiv.org/abs/2111.06377)
+  → MAE : l'encodeur voit 25 % des patches, un décodeur reconstruit les pixels des autres. La référence « pixels ».
+- **Assran et al. (2023)**. *Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture* — [arXiv:2301.08243](https://arxiv.org/abs/2301.08243)
+  → I-JEPA : même masquage, mais on prédit les embeddings des blocs masqués donnés par un encodeur cible (moyenne mobile). Sans augmentations photométriques.
+- **Balestriero & LeCun (2025)**. *LeJEPA* — [arXiv:2511.08544](https://arxiv.org/abs/2511.08544)
+  → Plusieurs vues augmentées d'une image, alignées dans l'espace latent, et SIGReg qui pousse les embeddings vers une gaussienne isotrope (plus d'EMA ni de stop-gradient).
+
+**Pourquoi la cible latente devrait aider**
+- **Balestriero & LeCun (2024)**. *How Learning by Reconstruction Produces Uninformative Features For Perception* — [arXiv:2402.11337](https://arxiv.org/abs/2402.11337)
+  → Reconstruire consacre la capacité aux directions qui portent le plus de variance des pixels, peu utiles pour reconnaître l'objet. Les features utiles sont apprises en dernier.
+- **Littwin et al. (2024)**. *How JEPA Avoids Noisy Features: The Implicit Bias of Deep Linear Self Distillation Networks* — [arXiv:2407.03475](https://arxiv.org/abs/2407.03475)
+  → Sur des réseaux linéaires profonds : JEPA privilégie les features qui aident à prédire, le MAE celles qui covarient fort, même bruitées.
+- **Van Assel et al. (2025)**. *Joint Embedding vs Reconstruction: Provable Benefits of Latent Space Prediction for Self Supervised Learning* — [arXiv:2505.12477](https://arxiv.org/abs/2505.12477)
+  → En forme close : quand les features inutiles ont une grande amplitude, le joint-embedding demande une condition d'alignement plus faible que la reconstruction.
+
 ---
 
 ## Ordre de lecture suggéré
@@ -148,15 +166,9 @@ Un protocole expérimental cohérent avec ce cadre : on fait varier un levier à
 3. Yin 2019 + Geirhos 2019 (mécanismes explicatifs)
 4. Rusak 2020, Schneider 2020, Mintun 2021 (leviers reproductibles + piège méthodologique)
 5. Survey Wang 2023 pour compléter
+6. He 2022, Assran 2023, puis Balestriero & LeCun 2024, Littwin 2024, Van Assel 2025 (la question du projet)
 
 ---
 
 Notion de « robustesse » (statistique) :
 https://fr.wikipedia.org/wiki/Robustesse_(statistiques)
-
-Autre:
-
-Steinhardt, Koh, Liang (2017), Certified Defenses for Data Poisoning Attacks, arXiv:1706.03691. Donne des bornes sur la perte dans le pire cas quand on retire les outliers avant d'entraîner.
-Tran, Li, Madry (2018), Spectral Signatures in Backdoor Attacks, arXiv:1811.00636. Les exemples empoisonnés laissent une signature dans les représentations internes, qu'on détecte avec des outils de statistique robuste.
-Levine & Feizi (2020), Deep Partition Aggregation: Provable Defense against General Poisoning Attacks, arXiv:2006.14768. Certification par ensemble de modèles entraînés sur des partitions disjointes. C'est l'analogue du randomized smoothing pour l'empoisonnement.
-Schwarzschild et al. (2020), Just How Toxic is Data Poisoning? A Unified Benchmark for Backdoor and Data Poisoning Attacks, arXiv:2006.12557. Un benchmark unifié, qui montre que beaucoup d'attaques publiées s'effondrent dans des conditions réalistes.

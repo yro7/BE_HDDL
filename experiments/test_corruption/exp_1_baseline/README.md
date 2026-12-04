@@ -42,7 +42,7 @@ Conditions :
 
 Évaluation :
 
-Protocole commun (PROTOCOLE.md), `evaluate` sans `clean_only` : sonde linéaire et kNN entraînées sur le train propre, appliquées au test propre et aux 95 tests corrompus.
+Protocole commun (README racine), `evaluate` sans `clean_only` : sonde linéaire et kNN entraînées sur le train propre, appliquées au test propre et aux 95 tests corrompus.
 Ce qu'on regarde :
 
 - accuracy par corruption et par sévérité (linéaire, kNN), regroupée par famille de Hendrycks : bruit, flou, météo, numérique, plus les 4 de validation à part
