@@ -20,6 +20,13 @@
   .intro { color: var(--muted); max-width: 840px; margin-bottom: 20px; }
   .block { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; min-width: 0; }
   .block + .block { margin-top: 16px; }
+  .thumbs { display: grid; grid-template-columns: repeat(10, 1fr); gap: 10px; }
+  .thumbs button { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: var(--muted); text-align: center; }
+  .thumbs img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; border: 2px solid transparent; }
+  .thumbs span { display: block; font-size: 12px; line-height: 1.25; margin-top: 4px; }
+  .thumbs button.on img { border-color: var(--text); }
+  .thumbs button.on span { color: var(--text); font-weight: 600; }
+  @media (max-width: 760px) { .thumbs { grid-template-columns: repeat(5, 1fr); } }
   .head { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: none; margin-bottom: 8px; }
 
   /* input | wires | networks | wires | outputs */
@@ -167,7 +174,8 @@ function chart() {
 }
 
 function render() {
-  $("photo").value = state.g; $("corr").value = state.c; $("sev").value = state.s;
+  document.querySelectorAll(".thumbs button").forEach(b => b.classList.toggle("on", +b.dataset.i === state.g));
+  $("corr").value = state.c; $("sev").value = state.s;
   $("sevout").textContent = state.s === 0 ? "aucune" : `${state.s} sur 5`;
   $("clean").src = img(state.g, "clean");
   $("bad").src = img(state.g, cond());
@@ -181,6 +189,10 @@ async function main() {
   await Promise.all(MODELS.flatMap(([m]) => TRAINS.map(async ([t]) => { preds[`${m}_${t}`] = await json(`predictions/${m}_${t}.json`); })));
   $("app").innerHTML = `
     <section class="block">
+      <div class="head">Choisissez une photo du test</div>
+      <div class="thumbs">${gallery.map((g, i) => `<button data-i="${i}"><img src="${img(i, "clean")}" alt="${CLASSES[g.label]}"><span>${CLASSES[g.label]}</span></button>`).join("")}</div>
+    </section>
+    <section class="block">
       <div class="pipe" id="pipe">
         <svg class="wires" id="wires" aria-hidden="true"></svg>
         <div class="colhead">Entrée</div><div class="gap"></div><div class="colhead c3">Réseau</div><div class="gap"></div>
@@ -189,8 +201,6 @@ async function main() {
           <div class="compare" id="compare"><img id="clean" alt="image propre"><img id="bad" class="top" alt="image abîmée">
             <div class="line"></div><div class="knob"></div><span class="tag l">propre</span><span class="tag r">abîmée</span></div>
           <p class="caption" id="cap"></p>
-          <label for="photo">Photo</label>
-          <select id="photo">${gallery.map((g, i) => `<option value="${i}">${CLASSES[g.label]}</option>`).join("")}</select>
           <label for="corr">Corruption</label>
           <select id="corr">${Object.entries(FAMILIES).map(([f, cs]) => `<optgroup label="${f}">${Object.entries(cs).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</optgroup>`).join("")}</select>
           <label for="sev">Sévérité</label>
@@ -210,7 +220,7 @@ async function main() {
         <span><svg width="28" height="8"><line x1="0" x2="28" y1="4" y2="4" stroke="#656d76" stroke-width="2" stroke-dasharray="6 4"/></svg>entraîné sur images propres</span>
         <span><svg width="28" height="8"><line x1="0" x2="28" y1="4" y2="4" stroke="#656d76" stroke-width="2"/></svg>entraîné sur bruit gaussien</span></div>
     </section>`;
-  $("photo").onchange = e => { state.g = +e.target.value; render(); };
+  document.querySelectorAll(".thumbs button").forEach(b => b.onclick = () => { state.g = +b.dataset.i; render(); });
   $("corr").onchange = e => { state.c = e.target.value; if (state.s === 0) state.s = 3; render(); };
   $("sev").oninput = e => { state.s = +e.target.value; render(); };
   const cmp = $("compare");
