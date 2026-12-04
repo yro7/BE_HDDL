@@ -21,7 +21,7 @@ On compare trois méthodes, de la plus « pixels » à la plus « latente », su
 | augmentations | recadrage (0,2 à 1), retournement | recadrage (0,3 à 1) | recadrage, couleur, gris, flou, solarisation, retournement |
 | code | officiel (Meta) | officiel (Meta) | exemple officiel, repris dans le kit |
 | précision propre (sonde linéaire) | 64,6 % | 70,6 % | 87,4 % |
-| expérience | `training_corruption/exp_4_mae_noise_effect` | `training_corruption/exp_3_ijepa_noise_effect` | `training_corruption/exp_1_noise_effect`, `test_corruption/exp_1_baseline` |
+| expérience | `exp_4_mae_corrupted_train` | `exp_3_ijepa_corrupted_train` | `exp_1_lejepa_corrupted_train`, `exp_2_lejepa_clean_train_5_seeds` |
 
 Du MAE à I-JEPA, c'est surtout la cible qui change (pixels puis embeddings). D'I-JEPA à LeJEPA, la cible reste latente, mais les augmentations, le régulariseur et l'encodeur changent.
 
@@ -33,7 +33,7 @@ Deux façons d'abîmer les images :
 
 ## Ce qu'on a trouvé
 
-Les chiffres viennent de [exp_4_mae_noise_effect/resultats.ipynb](experiments/training_corruption/exp_4_mae_noise_effect/resultats.ipynb), qui compare les trois méthodes.
+Les chiffres viennent de [exp_4_mae_corrupted_train/resultats.ipynb](experiments/exp_4_mae_corrupted_train/resultats.ipynb), qui compare les trois méthodes.
 
 1. **Modèle entraîné sur des images propres, testé sur des images corrompues.** En moyenne sur les 15 corruptions du benchmark et les 5 sévérités, le MAE garde 61 % de sa précision propre, I-JEPA 73 %, LeJEPA 78 %. L'écart entre MAE et I-JEPA vient des bruits et des flous : au bruit gaussien de sévérité 5, le MAE garde 27 % de sa précision, I-JEPA 40 %. Sur fog, brightness, frost et saturate, le MAE fait aussi bien ou mieux qu'I-JEPA.
 2. **Modèle entraîné sur du bruit, testé sur ce bruit.** Au bruit gaussien de sévérité 5, I-JEPA passe de 28 % (modèle propre) à 57 %, LeJEPA de 32 % à 76 %. Le MAE ne bouge pas (de 17 % à 18 %). Prédire dans l'espace latent permet d'apprendre à ignorer le bruit vu à l'entraînement ; reconstruire les pixels, non.
@@ -68,20 +68,21 @@ Ce que la littérature fait, et pourquoi on a fait ces choix : [EVALUATION.md](E
 ## Organisation du dépôt
 
 ```
-src/ssl_kit/                    le code commun : données, corruptions, entraînement des 3 méthodes, évaluation, métriques
+src/ssl_kit/                         le code commun : données, corruptions, entraînement des 3 méthodes, évaluation, métriques
 experiments/
-  training_corruption/
-    exp_1_noise_effect/         LeJEPA, grille des corruptions à l'entraînement
-    exp_3_ijepa_noise_effect/   I-JEPA, même grille
-    exp_4_mae_noise_effect/     MAE, même grille ; son notebook compare les trois méthodes
-  test_corruption/
-    exp_1_baseline/             LeJEPA sur images propres, 5 seeds, tous les checkpoints sur le test corrompu
-scripts/                        env.sh (chemins), py.sh (lance un script avec le bon environnement), prepare_data.py
-tests/                          tests unitaires du kit (pytest)
-rapport/                        rapport LaTeX
-EVALUATION.md                   comment la littérature évalue un backbone auto-supervisé
-BIBLIOGRAPHY.md                 papiers lus
+  exp_1_lejepa_corrupted_train/      LeJEPA, une fraction p du train corrompue (grille des corruptions)
+  exp_2_lejepa_clean_train_5_seeds/  LeJEPA sur images propres, 5 seeds, tous les checkpoints sur le test corrompu
+  exp_3_ijepa_corrupted_train/       I-JEPA, même grille que l'exp 1
+  exp_4_mae_corrupted_train/         MAE, même grille ; son notebook compare les trois méthodes
+scripts/                             env.sh (chemins), py.sh (lance un script avec le bon environnement), prepare_data.py
+tests/                               tests unitaires du kit (pytest)
+rapport/                             rapport LaTeX
+EVALUATION.md                        comment la littérature évalue un backbone auto-supervisé
+BIBLIOGRAPHY.md                      papiers lus
 ```
+
+Ordre de lecture : ce README, puis [exp_4_mae_corrupted_train/resultats.ipynb](experiments/exp_4_mae_corrupted_train/resultats.ipynb) pour la comparaison des trois méthodes, puis le détail de chaque méthode (exp 3, exp 1, exp 2).
+Les numéros suivent l'ordre dans lequel les expériences ont été faites.
 
 Chaque expérience a un README (question, protocole, commandes), un `run.py` court qui ne fait qu'appeler le kit, un notebook `resultats.ipynb` qui ne lit que les JSON, et un dossier `results/` commité.
 Les checkpoints et les caches vont sur `$HDDL_SCRATCH` (`/scratch/hddl` si le dossier existe, `.scratch/` sinon), jamais dans git.
@@ -109,11 +110,11 @@ bash scripts/py.sh -m pytest tests --runslow   # + ceux qui demandent le GPU ou 
 Un run déjà terminé est sauté ; `--p`, `--corruption`, `--severity`, `--seed` restreignent la grille, `--reeval` refait les évaluations sans réentraîner.
 
 ```bash
-bash scripts/py.sh experiments/training_corruption/exp_4_mae_noise_effect/run.py --p 0   # baselines d'abord
-bash scripts/py.sh experiments/training_corruption/exp_4_mae_noise_effect/run.py         # toute la grille
+bash scripts/py.sh experiments/exp_4_mae_corrupted_train/run.py --p 0   # baselines d'abord
+bash scripts/py.sh experiments/exp_4_mae_corrupted_train/run.py         # toute la grille
 ```
 
-Même chose pour `exp_3_ijepa_noise_effect`, `exp_1_noise_effect` et `test_corruption/exp_1_baseline`.
+Même chose pour `exp_3_ijepa_corrupted_train`, `exp_1_lejepa_corrupted_train` et `exp_2_lejepa_clean_train_5_seeds`.
 Ordre de grandeur : 10 min par run LeJEPA sur une L40S, 30 min par run I-JEPA sur une H100 (évaluation sur les 95 tests corrompus comprise). Les grilles font 74 runs.
 
 
