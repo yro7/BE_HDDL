@@ -1,0 +1,54 @@
+{
+ "sigreg": {
+  "officiel": 12.9060697555542,
+  "nous": 12.9060697555542,
+  "ecart_relatif": 0.0,
+  "loss_officiel": 1.482054591178894,
+  "loss_nous": 1.482054591178894
+ },
+ "encodeur": {
+  "params_officiel": 26952592,
+  "params_nous": 26952592,
+  "chargement_strict": "<All keys matched successfully>",
+  "ecart_max_emb": 0.0,
+  "ecart_max_proj": 0.0,
+  "drop_path_officiel": 0.10000000149011612,
+  "drop_path_nous": 0.10000000149011612,
+  "std_init_tete_officiel": 0.0199538953602314,
+  "std_init_tete_nous": 0.02945234440267086
+ },
+ "augmentations": {
+  "officiel": {
+   "moyenne_rgb": [
+    0.4213,
+    0.4156,
+    0.3975
+   ],
+   "ecart_type_rgb": [
+    0.2914,
+    0.291,
+    0.2939
+   ],
+   "contraste_moyen": 0.1856,
+   "saturation_moyenne": 0.0446,
+   "frac_gris": 0.2202,
+   "hautes_freq": 0.038
+  },
+  "nous": {
+   "moyenne_rgb": [
+    0.4095,
+    0.4056,
+    0.3893
+   ],
+   "ecart_type_rgb": [
+    0.2861,
+    0.2859,
+    0.2915
+   ],
+   "contraste_moyen": 0.1789,
+   "saturation_moyenne": 0.0428,
+   "frac_gris": 0.2236,
+   "hautes_freq": 0.0409
+  }
+ }
+}

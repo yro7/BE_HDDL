@@ -1,0 +1,20 @@
+# Pilote, étape b : runs complets, une seule file séquentielle.
+# (en parallèle sur le même GPU, chaque run tournait 2,2 à 2,5 fois plus lentement que seul : 15 % de perdu au total,
+#  et les temps d'entraînement mesurés n'étaient plus utilisables pour le budget)
+# lr 2e-3 pour les ResNet, 5e-4 pour les ViT (cf runs_lr.txt).
+# Ordre : d'abord ce qui sert au choix du dataset, puis la variance entre seeds, l'effet du nombre d'epochs, les gros modèles.
+--dataset imagenette --res 128 --arch resnet18 --epochs 200 --eval_every 10
+--dataset cifar10 --res 32 --arch resnet18 --epochs 200
+--dataset imagenette --res 128 --arch vit_small --patch 16 --epochs 800 --lr 5e-4 --eval_every 20
+--dataset cifar10 --res 32 --arch vit_small --patch 4 --epochs 200 --lr 5e-4
+--dataset tinyimagenet --res 64 --arch resnet18 --epochs 100 --eval_every 5
+--dataset tinyimagenet --res 64 --arch vit_small --patch 8 --epochs 100 --lr 5e-4 --eval_every 5
+--dataset imagenette --res 128 --arch resnet18 --epochs 400 --eval_every 10
+--dataset imagenette --res 128 --arch resnet18 --epochs 400 --eval_every 10 --seed 1
+--dataset imagenette --res 128 --arch resnet18 --epochs 400 --eval_every 10 --seed 2
+--dataset imagenette --res 128 --arch resnet18 --epochs 800 --eval_every 20
+--dataset cifar10 --res 32 --arch resnet18 --epochs 400 --eval_every 20
+--dataset imagenette --res 128 --arch resnet50 --epochs 400 --eval_every 20
+--dataset imagenette --res 128 --arch vit_base --patch 16 --epochs 400 --lr 5e-4 --grad_ckpt --eval_every 20
+# recette exacte de MINIMAL.md (90,7 % annoncés) : vérifie que notre code atteint le chiffre publié
+--dataset imagenette --res 128 --arch vit_small --patch 8 --epochs 800 --lr 2e-3 --grad_ckpt --eval_every 20

@@ -1,0 +1,128 @@
+{
+ "cifar10_resnet18_r32_e200_s0": {
+  "json": 0.11530351371337207,
+  "ordonne": 0.11529806638375306,
+  "test_lejepa_melange": 0.11594966283211341,
+  "test_inv_melange": 0.07916852411551353,
+  "test_sigreg_melange": 1.9184695512820513
+ },
+ "cifar10_resnet18_r32_e400_s0": {
+  "json": 0.10939490508574706,
+  "ordonne": 0.10944555642513129,
+  "test_lejepa_melange": 0.10923784913925025,
+  "test_inv_melange": 0.07366116650593586,
+  "test_sigreg_melange": 1.8517628205128205
+ },
+ "cifar10_vit_small4_r32_e200_s0": {
+  "json": 0.10918508947659762,
+  "ordonne": 0.10918566030569565,
+  "test_lejepa_melange": 0.109117047335857,
+  "test_inv_melange": 0.07298535681687869,
+  "test_sigreg_melange": 1.8790064102564104
+ },
+ "imagenette_resnet18_r128_e200_s0": {
+  "json": 1.0192934036254884,
+  "ordonne": 1.0195392767588298,
+  "test_lejepa_melange": 0.16800720890363058,
+  "test_inv_melange": 0.09022180040677388,
+  "test_sigreg_melange": 3.9770833333333333
+ },
+ "imagenette_resnet18_r128_e400_s0": {
+  "json": 0.9096114277839661,
+  "ordonne": 0.9096321145693461,
+  "test_lejepa_melange": 0.14462764859199523,
+  "test_inv_melange": 0.08609565496444702,
+  "test_sigreg_melange": 3.013541666666667
+ },
+ "imagenette_resnet18_r128_e400_s1": {
+  "json": 0.9209238330523173,
+  "ordonne": 0.9209230780601502,
+  "test_lejepa_melange": 0.151846378048261,
+  "test_inv_melange": 0.09186731626590093,
+  "test_sigreg_melange": 3.089583333333333
+ },
+ "imagenette_resnet18_r128_e400_s2": {
+  "json": 0.9162999033927918,
+  "ordonne": 0.9162956595420837,
+  "test_lejepa_melange": 0.15689122378826142,
+  "test_inv_melange": 0.0995727817217509,
+  "test_sigreg_melange": 2.965625
+ },
+ "imagenette_resnet18_r128_e800_s0": {
+  "json": 0.8531458139419555,
+  "ordonne": 0.853127392133077,
+  "test_lejepa_melange": 0.16761740545431772,
+  "test_inv_melange": 0.10025399327278137,
+  "test_sigreg_melange": 3.46875
+ },
+ "imagenette_resnet50_r128_e400_s0": {
+  "json": 0.9029926816622417,
+  "ordonne": 0.9029815713564555,
+  "test_lejepa_melange": 0.16494235495726267,
+  "test_inv_melange": 0.09686002234617869,
+  "test_sigreg_melange": 3.4989583333333334
+ },
+ "imagenette_vit_base16_r128_e400_s0": {
+  "json": 0.9749549667040507,
+  "ordonne": 0.974967090288798,
+  "test_lejepa_melange": 0.1530558894077937,
+  "test_inv_melange": 0.09552630931138992,
+  "test_sigreg_melange": 2.971875
+ },
+ "imagenette_vit_small16_r128_e800_s0": {
+  "json": 0.9096321940422059,
+  "ordonne": 0.9096341848373413,
+  "test_lejepa_melange": 0.1591523031393687,
+  "test_inv_melange": 0.0966816375652949,
+  "test_sigreg_melange": 3.2197916666666666
+ },
+ "imagenette_vit_small8_r128_e800_s0": {
+  "json": 0.9257485866546631,
+  "ordonne": 0.9262503743171692,
+  "test_lejepa_melange": 0.1413647085428238,
+  "test_inv_melange": 0.0705590933561325,
+  "test_sigreg_melange": 3.6125
+ },
+ "lr_imagenette_resnet18_lr2e-3": {
+  "json": 1.0231427907943726,
+  "ordonne": 1.0231519103050233,
+  "test_lejepa_melange": 0.19717090725898742,
+  "test_inv_melange": 0.10094767212867736,
+  "test_sigreg_melange": 4.913541666666666
+ },
+ "lr_imagenette_resnet18_lr5e-4": {
+  "json": 0.9564268986384074,
+  "ordonne": 0.9566734711329142,
+  "test_lejepa_melange": 0.1875859042008718,
+  "test_inv_melange": 0.11524895429611207,
+  "test_sigreg_melange": 3.732291666666667
+ },
+ "lr_imagenette_vit_small16_lr2e-3": {
+  "json": 0.7917443692684174,
+  "ordonne": 0.7928596297899883,
+  "test_lejepa_melange": 0.25492367645104724,
+  "test_inv_melange": 0.16702059308687847,
+  "test_sigreg_melange": 4.561458333333333
+ },
+ "lr_imagenette_vit_small16_lr5e-4": {
+  "json": 0.8151854693889617,
+  "ordonne": 0.8150595148404439,
+  "test_lejepa_melange": 0.23811499575773876,
+  "test_inv_melange": 0.15368876953919727,
+  "test_sigreg_melange": 4.375
+ },
+ "tinyimagenet_resnet18_r64_e100_s0": {
+  "json": 0.11573534936476977,
+  "ordonne": 0.11574549973011017,
+  "test_lejepa_melange": 0.11681087678059554,
+  "test_inv_melange": 0.08162828706778012,
+  "test_sigreg_melange": 1.8405448717948718
+ },
+ "tinyimagenet_vit_small8_r64_e100_s0": {
+  "json": 0.12504082383253637,
+  "ordonne": 0.12503047535816827,
+  "test_lejepa_melange": 0.12760487982095817,
+  "test_inv_melange": 0.08620370102998538,
+  "test_sigreg_melange": 2.1560496794871793
+ }
+}

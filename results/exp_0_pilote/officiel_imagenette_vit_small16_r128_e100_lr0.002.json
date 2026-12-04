@@ -1,0 +1,39 @@
+{
+ "config": {
+  "lamb": 0.02,
+  "V": 4,
+  "proj_dim": 16,
+  "lr": 0.002,
+  "bs": 256,
+  "epochs": 100,
+  "patch": 16,
+  "grad_ckpt": false,
+  "name": null,
+  "dataset": "imagenette",
+  "arch": "vit_small",
+  "res": 128,
+  "code": "officiel (MINIMAL.md)",
+  "params_backbone": 21614976,
+  "gpu": "NVIDIA L40S"
+ },
+ "train_min": 71.17,
+ "eval_min": 0.13,
+ "epochs_done": 100,
+ "peak_mem_GB": 12.3,
+ "metrics": {
+  "knn20_feat": 0.6901910828025478,
+  "knn200_feat": 0.6682802547770701,
+  "linear_feat": 0.697579562664032,
+  "rankme_feat": 15.51452438343149,
+  "dim_feat": 384,
+  "knn20_emb": 0.695796178343949,
+  "knn200_emb": 0.6746496815286624,
+  "linear_emb": 0.6871337294578552,
+  "rankme_emb": 8.301657698222144,
+  "dim_emb": 512,
+  "test_lejepa": 0.7880584200223287,
+  "test_inv": 0.17116930882136028,
+  "test_sigreg": 31.0,
+  "online_acc": 0.6535
+ }
+}

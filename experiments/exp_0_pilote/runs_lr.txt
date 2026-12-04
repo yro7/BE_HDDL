@@ -1,0 +1,5 @@
+# Vérification rapide du lr (Imagenette, 100 epochs)
+--dataset imagenette --res 128 --arch resnet18 --epochs 100 --lr 2e-3 --name lr_imagenette_resnet18_lr2e-3
+--dataset imagenette --res 128 --arch resnet18 --epochs 100 --lr 5e-4 --name lr_imagenette_resnet18_lr5e-4
+--dataset imagenette --res 128 --arch vit_small --patch 16 --epochs 100 --lr 2e-3 --name lr_imagenette_vit_small16_lr2e-3
+--dataset imagenette --res 128 --arch vit_small --patch 16 --epochs 100 --lr 5e-4 --name lr_imagenette_vit_small16_lr5e-4
