@@ -6,12 +6,19 @@ the paper's best results). Augmentation: the official one, a random resized crop
 Contract of models.py: features(x) -> (feat, emb), feat = mean of the encoder patch tokens on the whole image
 (the same read-out as our I-JEPA, so the two are compared on the same footing), emb = feat.
 
+target = "latent" is our control, not the paper (the mirror of I-JEPA's target = "pixels"): the decoder regresses
+I-JEPA's target instead of the pixels, i.e. the patch tokens of an EMA copy of the encoder on the whole image, after
+LayerNorm (EMA schedule of I-JEPA, 0.996 -> 1). Only the last linear layer of the decoder changes (to the encoder
+width); masking, crop, decoder, schedules, the mean squared error on the masked patches and the evaluated encoder
+(the online one) stay those of MAE.
+
 Recipe: epochs and batch of the LeJEPA pilot (200, 256), for the comparison. The rest is the official config:
 base lr 1.5e-4 scaled linearly with the batch (lr = blr * bs / 256), AdamW betas (0.9, 0.95), weight decay 0.05,
 cosine schedule per step down to 0, warmup 40 of 800 epochs (same fraction: 10 of 200), decoder 8 blocks of width 512.
 Differences with the official loop: bfloat16 instead of fp16 with a loss scaler, no distributed training.
 """
 
+import copy
 import json
 import math
 import time
@@ -26,10 +33,11 @@ import torch.nn.functional as F
 from . import models, runs
 from ._mae.models_mae import MaskedAutoencoderViT
 from .augment import GPUAugment
-from .ijepa import snapshot
+from .ijepa import ema_at, snapshot
 from .pretrain import online_acc
 
 SIZES = {"vit_tiny": (192, 12, 3), "vit_small": (384, 12, 6), "vit_base": (768, 12, 12)}  # width, depth, heads
+ENCODER = ("cls_token", "pos_embed", "patch_embed", "blocks", "norm")  # the encoder parts of MaskedAutoencoderViT
 
 
 @dataclass
@@ -52,6 +60,8 @@ class Config:
     dec_dim: int = 512
     dec_depth: int = 8
     dec_heads: int = 16
+    target: str = "pixels"  # "pixels" (MAE) or "latent" (the control)
+    ema: tuple = (0.996, 1.0)  # momentum of the target encoder, latent target only
     seed: int = 0
     eval_every: int = 10  # online probe and latent snapshot every n epochs
     save_epochs: tuple = (25, 50, 100)
@@ -68,14 +78,22 @@ def encode(m, x):
 
 
 class MAE(nn.Module):
-    def __init__(self, arch, res, patch, dec_dim, dec_depth, dec_heads, norm_pix_loss):
+    def __init__(self, arch, res, patch, dec_dim, dec_depth, dec_heads, norm_pix_loss, target="pixels"):
         super().__init__()
+        assert target in ("pixels", "latent"), target
         dim, depth, heads = SIZES[arch]
         self.mae = MaskedAutoencoderViT(img_size=res, patch_size=patch, embed_dim=dim, depth=depth, num_heads=heads,
                                         decoder_embed_dim=dec_dim, decoder_depth=dec_depth,
                                         decoder_num_heads=dec_heads, mlp_ratio=4,
                                         norm_layer=partial(nn.LayerNorm, eps=1e-6), norm_pix_loss=norm_pix_loss)
-        self.feat_dim = dim
+        self.feat_dim, self.latent = dim, target == "latent"
+        if self.latent:  # after the official init: same seed, same starting encoder and decoder as MAE
+            self.mae.decoder_pred = nn.Linear(dec_dim, dim)
+            self.mae._init_weights(self.mae.decoder_pred)
+            self.target = nn.Module()  # the EMA copy of the encoder, decoder left out
+            for k in ENCODER:
+                setattr(self.target, k, copy.deepcopy(getattr(self.mae, k)))
+            self.target.requires_grad_(False)
 
     def features(self, x):
         """The whole image through the encoder, no masking."""
@@ -84,21 +102,44 @@ class MAE(nn.Module):
 
     def loss(self, x, mask_ratio):
         """-> (MAE loss, features of the full images, for the online probe)."""
-        loss, _, _ = self.mae(x, mask_ratio)
+        if self.latent:
+            loss = self.latent_loss(x, mask_ratio)
+        else:
+            loss, _, _ = self.mae(x, mask_ratio)
         with torch.no_grad():
             feat = self.features(x)[0]
         return loss, feat
+
+    def latent_loss(self, x, mask_ratio):
+        """The official forward with I-JEPA's target in place of the normalized pixels."""
+        with torch.no_grad():
+            h = encode(self.target, x)
+            h = F.layer_norm(h, (h.size(-1),))
+        latent, mask, ids_restore = self.mae.forward_encoder(x, mask_ratio)
+        pred = self.mae.forward_decoder(latent, ids_restore)
+        loss = ((pred - h) ** 2).mean(dim=-1)  # as the official forward_loss
+        return (loss * mask).sum() / mask.sum()
+
+    @torch.no_grad()
+    def update_target(self, m):
+        online = dict(self.mae.named_parameters())
+        pairs = [(p, online[n]) for n, p in self.target.named_parameters() if online[n].requires_grad]
+        tp = [p for p, _ in pairs]
+        torch._foreach_mul_(tp, m)
+        torch._foreach_add_(tp, [q for _, q in pairs], alpha=1 - m)
 
 
 def build(cfg):
     """cfg: a Config or the dict of a checkpoint."""
     c = asdict(cfg) if not isinstance(cfg, dict) else cfg
-    return MAE(c["arch"], c["res"], c["patch"], c["dec_dim"], c["dec_depth"], c["dec_heads"], c["norm_pix_loss"])
+    return MAE(c["arch"], c["res"], c["patch"], c["dec_dim"], c["dec_depth"], c["dec_heads"], c["norm_pix_loss"],
+               c.get("target", "pixels"))
 
 
 def count_encoder(net):
-    """Parameters of what is evaluated: everything but the decoder."""
-    return sum(p.numel() for n, p in net.named_parameters() if not n.startswith(("mae.decoder", "mae.mask_token")))
+    """Parameters of what is evaluated: everything but the decoder (and the EMA copy, latent target)."""
+    return sum(p.numel() for n, p in net.named_parameters()
+               if not n.startswith(("mae.decoder", "mae.mask_token", "target.")))
 
 
 def lr_at(epoch, warmup, epochs, lr, min_lr):
@@ -131,6 +172,7 @@ def pretrain(cfg, ds, run, extra=None):
 
     x, y = ds["train_x"], ds["train_y"]
     N, steps = len(x), len(x) // cfg.bs
+    total = steps * cfg.epochs
     lr_ref = cfg.blr * cfg.bs / 256
     aug = GPUAugment(cfg.res, scale=cfg.crop_scale, p_jitter=0, p_gray=0, p_blur=0, p_solarize=0)  # crop and flip
     net = build(cfg).cuda()
@@ -159,6 +201,8 @@ def pretrain(cfg, ds, run, extra=None):
                 opt.zero_grad(set_to_none=True)
                 (loss + probe_loss).backward()
                 opt.step()
+                if net.latent:
+                    net.update_target(ema_at(step, total, *cfg.ema))
                 acc += torch.stack([loss.float(), probe_loss.float()]).detach()
                 step += 1
             rec = {"epoch": epoch, "time_min": round((time.time() - t0) / 60, 2), "lr": lr}
