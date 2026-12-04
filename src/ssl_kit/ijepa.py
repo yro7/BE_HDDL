@@ -5,6 +5,11 @@ encoder is an EMA of the context encoder. Loss: smooth L1 between the predicted 
 tokens after LayerNorm. Augmentation: the official one, a random resized crop (scale 0.3-1) and nothing else.
 Contract of models.py: features(x) -> (feat, emb), feat = mean of the target-encoder patch tokens (paper, A.1), emb = feat.
 
+target = "pixels" is our control, not the paper: the predictor regresses the pixels of the target blocks instead of
+the target-encoder tokens, with the same normalization (LayerNorm over each patch, i.e. MAE's norm_pix_loss) and the
+same smooth L1. Only the last linear layer of the predictor changes (to patch * patch * 3 outputs). Everything else
+stays: masks, crop, schedules, and the EMA encoder, which no longer gives the targets but is still what is evaluated.
+
 Recipe: epochs and batch of the LeJEPA pilot (200, 256), for the comparison. The rest is the official ImageNet config:
 ViT-S/8 at 128 px gives the 16x16 grid of ImageNet 224 px / patch 14, so the official mask scales apply as is;
 lr scaled linearly with the batch (1e-3 at 2048); warmup 40 of 300 epochs, same fraction; predictor 6 layers.
@@ -53,6 +58,7 @@ class Config:
     aspect_ratio: tuple = (0.75, 1.5)
     npred: int = 4
     min_keep: int = 10
+    target: str = "latent"  # "latent" (I-JEPA) or "pixels" (the control)
     seed: int = 0
     eval_every: int = 10  # online probe and latent snapshot every n epochs
     save_epochs: tuple = (25, 50, 100)
@@ -69,21 +75,33 @@ def _init(m):
         nn.init.ones_(m.weight)
 
 
+def patchify(x, patch):
+    """(N, 3, H, W) -> (N, L, patch * patch * 3), tokens in the order of the patch embedding (MAE's patchify)."""
+    n, c, h, w = x.shape
+    x = x.reshape(n, c, h // patch, patch, w // patch, patch)
+    return torch.einsum("nchpwq->nhwpqc", x).reshape(n, (h // patch) * (w // patch), patch * patch * c)
+
+
 class IJEPA(nn.Module):
-    def __init__(self, arch, res, patch, pred_depth, pred_dim):
+    def __init__(self, arch, res, patch, pred_depth, pred_dim, target="latent"):
         super().__init__()
+        assert target in ("latent", "pixels"), target
+        self.patch, self.pixels = patch, target == "pixels"
         self.encoder = vit.__dict__[arch](img_size=[res], patch_size=patch)
         self.predictor = vit.vit_predictor(num_patches=self.encoder.patch_embed.num_patches,
                                            embed_dim=self.encoder.embed_dim, predictor_embed_dim=pred_dim,
                                            depth=pred_depth, num_heads=self.encoder.num_heads)
         self.encoder.apply(_init)
         self.predictor.apply(_init)
+        if self.pixels:  # after the init: same seed, same starting encoder as I-JEPA
+            self.predictor.predictor_proj = nn.Linear(pred_dim, patch * patch * 3)
+            _init(self.predictor.predictor_proj)
         self.target = copy.deepcopy(self.encoder).requires_grad_(False)
         self.feat_dim = self.encoder.embed_dim
 
     @property
     def backbone(self):
-        """What is evaluated: the target encoder."""
+        """What is evaluated: the target encoder (the EMA one, in both modes)."""
         return self.target
 
     def features(self, x):
@@ -95,6 +113,8 @@ class IJEPA(nn.Module):
         with torch.no_grad():
             h = self.target(x)
             feat = h.mean(1)
+            if self.pixels:
+                h = patchify(x.float(), self.patch)
             h = F.layer_norm(h, (h.size(-1),))
             h = repeat_interleave_batch(apply_masks(h, masks_pred), len(x), repeat=len(masks_enc))
         z = self.predictor(self.encoder(x, masks_enc), masks_enc, masks_pred)
@@ -110,7 +130,7 @@ class IJEPA(nn.Module):
 def build(cfg):
     """cfg: a Config or the dict of a checkpoint."""
     c = asdict(cfg) if not isinstance(cfg, dict) else cfg
-    return IJEPA(c["arch"], c["res"], c["patch"], c["pred_depth"], c["pred_dim"])
+    return IJEPA(c["arch"], c["res"], c["patch"], c["pred_depth"], c["pred_dim"], c.get("target", "latent"))
 
 
 # Official schedules (src/utils/schedulers.py, train.py): per step, lr warmup then cosine, wd cosine, EMA linear.
