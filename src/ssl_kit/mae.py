@@ -57,6 +57,16 @@ class Config:
     save_epochs: tuple = (25, 50, 100)
 
 
+def encode(m, x):
+    """The whole image through the encoder of m (the MAE or its EMA copy), no masking -> the patch tokens."""
+    x = m.patch_embed(x) + m.pos_embed[:, 1:]
+    cls = (m.cls_token + m.pos_embed[:, :1]).expand(len(x), -1, -1)
+    x = torch.cat((cls, x), dim=1)
+    for blk in m.blocks:
+        x = blk(x)
+    return m.norm(x)[:, 1:]
+
+
 class MAE(nn.Module):
     def __init__(self, arch, res, patch, dec_dim, dec_depth, dec_heads, norm_pix_loss):
         super().__init__()
@@ -69,13 +79,7 @@ class MAE(nn.Module):
 
     def features(self, x):
         """The whole image through the encoder, no masking."""
-        m = self.mae
-        x = m.patch_embed(x) + m.pos_embed[:, 1:]
-        cls = (m.cls_token + m.pos_embed[:, :1]).expand(len(x), -1, -1)
-        x = torch.cat((cls, x), dim=1)
-        for blk in m.blocks:
-            x = blk(x)
-        feat = m.norm(x)[:, 1:].mean(1)
+        feat = encode(self.mae, x).mean(1)
         return feat, feat
 
     def loss(self, x, mask_ratio):
