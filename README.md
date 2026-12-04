@@ -152,5 +152,6 @@ données ──► corrupt ──► pretrain / ijepa / mae ──► checkpoint
 | `metrics/probes.py` | sonde linéaire et kNN ; leur recette est écrite dans chaque JSON |
 | `metrics/geometry.py` | RankMe, participation ratio, statistique SIGReg, invariance, CKA linéaire, silhouette |
 | `metrics/robustness.py` | CE, Relative CE, mCE, Relative mCE |
+| `metrics/spectrum.py` | contenu fréquentiel d'une corruption : fréquence moyenne de la perturbation, part de haute fréquence |
 | `viz.py`, `attention.py` | t-SNE du test ; cartes d'attention du token CLS (ViT) |
 | `runs.py` | où un run écrit (`Run`), commit git dans chaque JSON, file de runs qui saute ceux déjà faits (`Queue`) |

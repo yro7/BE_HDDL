@@ -37,3 +37,9 @@ bash scripts/py.sh experiments/exp_4_mae_corrupted_train/run.py                 
 ```
 
 Les options `--corruption`, `--severity`, `--seed` restreignent la grille. Le minimum pour l'histoire (baseline et 4 corruptions à p = 1, sévérité 5, 2 seeds) fait 10 runs.
+
+Analyse par corruption (section 3 ter de `resultats.ipynb`) : `spectre_corruptions.py` mesure le contenu fréquentiel de chacune des 19 x 5 corruptions du test (sur 512 images, CPU, quelques minutes) et l'écrit dans `results/spectre_corruptions.json`.
+
+```bash
+bash scripts/py.sh experiments/exp_4_mae_corrupted_train/spectre_corruptions.py
+```
