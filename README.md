@@ -79,7 +79,8 @@ experiments/
   exp_4_mae_corrupted_train/         MAE, même grille ; son notebook compare les trois méthodes
   exp_5_ijepa_pixel_target/          contrôle : I-JEPA avec une cible en pixels (en cours)
   exp_6_mae_latent_target/           contrôle miroir : MAE avec une cible latente (en attente du GPU)
-scripts/                             env.sh (chemins), py.sh (lance un script avec le bon environnement), prepare_data.py
+scripts/                             env.sh (chemins), py.sh (lance un script avec le bon environnement), prepare_data.py,
+                                     run_and_push.sh (lance une exp en arrière-plan et pousse ses résultats dans git)
 tests/                               tests unitaires du kit (pytest)
 rapport/                             rapport LaTeX
 BIBLIOGRAPHY.md                      les papiers des trois méthodes et du benchmark de corruptions
@@ -125,6 +126,7 @@ Puis :
 
 Un run déjà terminé est sauté. Sans option, `run.py` lance toute la grille (72 runs, plus les 2 baselines : `--p 0` pour I-JEPA et le MAE) ; `--p`, `--corruption`, `--severity`, `--seed` la restreignent, `--reeval` refait les évaluations sans réentraîner.
 Ordre de grandeur : 10 min par run LeJEPA sur une L40S, 30 min par run I-JEPA sur une H100 (évaluation sur les 95 tests corrompus comprise).
+Sur plusieurs machines : chacune lance sa part sur sa branche avec `bash scripts/run_and_push.sh experiments/<exp>/run.py [options]`. Les résultats arrivent dans git après chaque run, les checkpoints restent sur la machine.
 
 
 ## Architecture de `ssl_kit`
