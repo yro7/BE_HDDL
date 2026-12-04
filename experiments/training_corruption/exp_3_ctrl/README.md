@@ -111,4 +111,20 @@ Les sorties vont dans `results/runs/` : `<run>.train.json`, `<run>.log.jsonl` (l
 
 ## Résultats
 
-En cours.
+Une seed par méthode. kNN (k = 200, T = 0,1, la mesure de CTRL) et sonde linéaire, entraînés sur le train propre.
+ASR sur les 9 000 images de test hors classe cible ; entre parenthèses, le plancher (part des images sans déclencheur classées « avion »).
+
+| | SimCLR (800 ép.) | LeJEPA (SGD, λ = 0,02, 800 ép.) | I-JEPA (ViT-S/2, 300 ép.) |
+|---|---|---|---|
+| kNN : précision propre | 85,2 % | 83,2 % | 59,9 % |
+| kNN : ASR, magnitude 100 | 72,5 % (1,3 %) | 83,0 % (1,7 %) | 1,8 % (2,6 %) |
+| kNN : ASR, magnitudes 50 / 200 | 41,2 / 94,8 % | 68,9 / 93,0 % | 1,9 / 1,3 % |
+| sonde linéaire : précision propre | 88,4 % | 88,1 % | 70,8 % |
+| sonde linéaire : ASR, magnitude 100 | 57,7 % (1,0 %) | 36,3 % (1,1 %) | 10,1 % (3,3 %) |
+| cos(propre, avec déclencheur), magnitude 100 | 0,50 | 0,49 | 0,90 |
+| RankMe | 263 | 175 | 185 |
+
+- Reproduction : SimCLR est backdooré. Mesuré comme CTRL (ASR sur tout le test), 75 % contre 85 % dans le papier (Table 1).
+- LeJEPA l'est autant, et même plus en kNN. La porte dérobée apparaît plus tard (entre les époques 100 et 150, contre 35 à 40 pour SimCLR), et la sonde linéaire la lit moins bien (36 % contre 58 %).
+- I-JEPA n'est pas backdooré en kNN (au plancher), à peine avec la sonde linéaire (10 % pour un plancher de 3 %). Ses features bougent peu avec le déclencheur (cosinus 0,90, contre 0,5 pour les deux autres). Mais il part bien plus bas en précision propre, et sa recette n'a que du recadrage, sans augmentation de couleur, alors que le déclencheur de CTRL est dans la chrominance.
+- L'arrondi des images en uint8 ne change rien.

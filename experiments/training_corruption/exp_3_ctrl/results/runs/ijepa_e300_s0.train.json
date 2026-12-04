@@ -1,0 +1,30 @@
+{
+ "method": "ijepa",
+ "pipeline": "ijepa",
+ "seed": 0,
+ "epochs": 300,
+ "attack": {
+  "magnitude": 100.0,
+  "poison_ratio": 0.01,
+  "target": 0
+ },
+ "data": "cifar10_ctrl_mag100_p0.01_t0",
+ "command": [
+  "bash",
+  "/scratch/hddl/ijepa_mehdi/scripts/py.sh",
+  "/root/hddl/experiments/training_corruption/exp_3_ctrl/ijepa_train.py",
+  "--config",
+  "configs/ijepa_ctrl.yaml",
+  "--seed",
+  "0",
+  "--name",
+  "ijepa_e300_s0"
+ ],
+ "checkpoint": "/scratch/hddl/ijepa_local/runs/ijepa_e300_s0/encoder_final.pt",
+ "train_min": 1227.1,
+ "git": {
+  "commit": "e8df956",
+  "dirty": true
+ },
+ "gpu": "NVIDIA L40S"
+}
