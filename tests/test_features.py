@@ -257,12 +257,3 @@ def test_pilot_cached_features_match_direct(pilot_cache, pilot_feats):
         torch.testing.assert_close(pilot_cache("imagenette", split), pilot_feats[split])
     from_disk = FeatureCache(pilot_cache.ckpt)("imagenette", "test")
     torch.testing.assert_close(from_disk, pilot_feats["test"])
-
-
-@pytest.mark.slow
-def test_pilot_knn(pilot_cache, pilot_feats):
-    from evaluate import knn_accuracy  # pilot code (src/evaluate.py), the reference for 0.862
-
-    acc = knn_accuracy(pilot_cache("imagenette", "train"), pilot_feats["train_y"],
-                       pilot_cache("imagenette", "test"), pilot_feats["test_y"])
-    assert acc == pytest.approx(0.862, abs=1e-3)

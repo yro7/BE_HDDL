@@ -1,3 +1,0 @@
-base: e100.yaml
-exp: local_e100_p0.25
-data: {name: cifar10_gaussian_noise_s5_seed0_p0.25}

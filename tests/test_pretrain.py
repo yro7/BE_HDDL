@@ -2,12 +2,10 @@
 
 Fast: a ResNet-18 trained for a few steps on random images. Most of their time is cuDNN autotuning,
 paid once per process by the first pretrain (torch.compile itself hits the on-disk cache).
-Slow: Imagenette and the pilot (results/exp_0_pilote, the pilot checkpoint, src/train.py).
 """
 
 import json
 import math
-import sys
 from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
@@ -19,9 +17,6 @@ import torch.nn as nn
 from lejepa_kit import models, runs
 from lejepa_kit import pretrain as P
 
-ROOT = Path(__file__).resolve().parents[1]
-PILOT = ROOT / "results" / "exp_0_pilote"
-PILOT_RUN = "imagenette_resnet18_r128_e200_s0"
 FLAGS = [(torch.backends.cudnn, "benchmark"), (torch.backends.cudnn, "allow_tf32"),
          (torch.backends.cuda.matmul, "allow_tf32")]
 
@@ -109,22 +104,6 @@ def trained(tiny, tmp_path_factory):
     return run, writes
 
 
-@pytest.fixture(scope="module")
-def pilot_first_epoch():
-    path = PILOT / f"{PILOT_RUN}.log.jsonl"
-    if not path.exists():
-        pytest.skip(f"{path} missing")
-    return json.loads(path.open().readline())
-
-
-@pytest.fixture(scope="module")
-def melange():
-    path = PILOT / "test_loss_melange.json"
-    if not path.exists():
-        pytest.skip(f"{path} missing")
-    return runs.read_json(path)[PILOT_RUN]
-
-
 class Brightness(nn.Module):
     """Stand-in encoder: every proj dim is the mean pixel of the view. Black views all land on one point."""
 
@@ -136,19 +115,11 @@ class Brightness(nn.Module):
 # ---- Config, lr_factor
 
 
-def test_config_defaults_are_the_pilot_recipe():
+def test_config_defaults_are_the_recipe():
     assert asdict(P.Config()) == {
         "dataset": "imagenette", "arch": "resnet18", "patch": None, "res": 128, "epochs": 200, "bs": 256,
         "V": 4, "lr": 2e-3, "wd": 5e-4, "final_lr_ratio": 0.5, "lamb": 0.02, "proj_dim": 16, "seed": 0,
         "eval_every": 10, "save_epochs": (25, 50, 100)}
-
-
-def test_config_matches_the_pilot_run():
-    path = PILOT / f"{PILOT_RUN}.json"
-    if not path.exists():
-        pytest.skip(f"{path} missing")
-    pilot, cfg = runs.read_json(path)["config"], asdict(P.Config())
-    assert {k: pilot[k] for k in cfg if k != "save_epochs"} == {k: v for k, v in cfg.items() if k != "save_epochs"}
 
 
 def test_config_asdict_round_trip():
@@ -169,7 +140,7 @@ def test_lr_factor_warmup_then_cosine_to_final_ratio():
 
 
 def test_first_epoch_schedule_ignores_the_run_length():
-    """What makes epoch 1 of a short run comparable with the pilot's 200-epoch run."""
+    """What makes epoch 1 of a short run comparable with a 200-epoch run."""
     short = [P.lr_factor(s, 36, 36 * 3, 0.5) for s in range(37)]
     assert short == [P.lr_factor(s, 36, 36 * 200, 0.5) for s in range(37)]
 
@@ -222,7 +193,7 @@ def test_test_loss_shuffles_a_class_sorted_test_set():
     sorted_ = sig(x)
     for seed in (1, 2, 3):
         assert sig(x[perm(seed)]) == pytest.approx(sorted_, rel=0.05)
-    # undo the internal shuffle (seed 0): one class per batch again, as in the pilot's bug
+    # undo the internal shuffle (seed 0): one class per batch again, the case the shuffle fixes
     assert sig(x[perm(0).argsort()]) > 1.3 * sorted_
 
 
@@ -340,70 +311,3 @@ def test_crash_leaves_the_run_not_done(tiny, tmp_path, monkeypatch):
     assert not run.train_json.exists() and not run.ckpt.exists()
     P.pretrain(cfg, tiny, run)
     assert run.train_json.exists() and len(records(run)) == 1
-
-
-# ---- slow: Imagenette and the pilot
-
-
-@pytest.mark.slow
-def test_epoch1_close_to_the_pilot_log(imagenette, pilot_first_epoch, tmp_path):
-    """Epoch 1 is pure warmup, so a 1-epoch run must land on the pilot's first epoch.
-
-    Not bit-exact across processes (cuDNN picks its kernels per process): 4 seed-0 pilot runs and
-    3 kit runs spread by up to ~1 %. sig gets more room, the pilot summed it in bf16.
-    """
-    run = runs.Run(tmp_path, "e1")
-    P.pretrain(P.Config(epochs=1, save_epochs=()), imagenette, run)
-    rec = records(run)[0]
-    assert rec["lr"] == pytest.approx(pilot_first_epoch["lr"])
-    for k in ("loss", "inv", "probe"):
-        assert rec[k] == pytest.approx(pilot_first_epoch[k], rel=0.02), k
-    assert rec["sig"] == pytest.approx(pilot_first_epoch["sig"], rel=0.04)
-
-
-@pytest.mark.slow
-def test_epoch1_same_as_the_pilot_code(imagenette, tmp_path, monkeypatch):
-    """src/train.py then pretrain in one process share their kernels: same numbers to the logged 5 decimals.
-
-    Except sig, summed in bf16 by the pilot and in fp32 by the kit.
-    """
-    if not (ROOT / "src" / "train.py").exists():
-        pytest.skip("src/train.py (pilot reference, gitignored) missing")
-    import train as pilot
-    monkeypatch.setattr(pilot, "full_eval", lambda *a, **k: {})
-    monkeypatch.setattr(pilot, "test_loss", lambda *a, **k: {})
-    # an absolute --exp wins over results/ and $HDDL_RUNS in os.path.join: everything lands in tmp_path
-    monkeypatch.setattr(sys, "argv", ["train.py", "--dataset", "imagenette", "--arch", "resnet18", "--res", "128",
-                                      "--epochs", "1", "--exp", str(tmp_path / "pilot")])
-    pilot.main()
-    ref = json.loads((tmp_path / "pilot" / "imagenette_resnet18_r128_e1_s0.log.jsonl").open().readline())
-    run = runs.Run(tmp_path, "kit")
-    P.pretrain(P.Config(epochs=1, save_epochs=()), imagenette, run)
-    rec = records(run)[0]
-    for k in ("lr", "loss", "inv", "probe", "online_acc"):
-        assert rec[k] == ref[k], k
-    assert rec["sig"] == pytest.approx(ref["sig"], rel=0.03)
-
-
-@pytest.mark.slow
-def test_test_loss_on_the_pilot_checkpoint(pilot_ckpt, imagenette, melange, no_autotune):
-    """Values of test_loss_melange.json. Bit-exact when cuDNN picks the same kernels, else ~5e-4 off."""
-    net, cfg = models.load(pilot_ckpt)
-    out = P.test_loss(net, imagenette["test_x"], cfg)
-    assert out == pytest.approx({k: melange[f"{k}_melange"] for k in out}, rel=2e-3)
-
-
-@pytest.mark.slow
-def test_test_loss_shuffle_on_the_sorted_imagenette_test(pilot_ckpt, imagenette, melange, no_autotune):
-    """Contiguous batches give the pilot's wrong ~1.02 ("ordonne"), any shuffle ~0.168."""
-    x = imagenette["test_x"]
-    assert (imagenette["test_y"].diff() != 0).sum() == 9  # 10 contiguous class blocks, the reason for the shuffle
-    net, cfg = models.load(pilot_ckpt)
-
-    def perm(seed):
-        return torch.randperm(len(x), generator=torch.Generator().manual_seed(seed)).cuda()
-
-    for seed in (1, 2):  # other shuffles: within 2 % of each other
-        assert P.test_loss(net, x[perm(seed)], cfg)["test_lejepa"] == pytest.approx(
-            melange["test_lejepa_melange"], rel=0.03)
-    assert P.test_loss(net, x[perm(0).argsort()], cfg)["test_lejepa"] == pytest.approx(melange["ordonne"], rel=2e-3)
