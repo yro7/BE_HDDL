@@ -28,8 +28,8 @@ A/B de bout en bout contre la boucle officielle : pas encore fait.
 Relancer :
 
 ```bash
-bash scripts/py.sh experiments/training_corruption/exp_3_ijepa_noise_effect/run.py --p 0                      # baselines d'abord
-bash scripts/py.sh experiments/training_corruption/exp_3_ijepa_noise_effect/run.py --p 1 0.5 0.25 --corruption fog
+bash scripts/py.sh experiments/exp_3_ijepa_corrupted_train/run.py --p 0                      # baselines d'abord
+bash scripts/py.sh experiments/exp_3_ijepa_corrupted_train/run.py --p 1 0.5 0.25 --corruption fog
 ```
 
 Un run fait environ 30 min sur une H100 (entraînement 25 min, éval sur les tests corrompus comprise), soit environ 9 h pour la grille sur 4 GPU.

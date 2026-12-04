@@ -1,4 +1,4 @@
-Expérience 1 (test) : la baseline face aux images corrompues
+Expérience 2 : la baseline LeJEPA face aux images corrompues
 
 Statut : les 5 seeds ont tourné (2 décembre, commit cdafcd2). Résultats et bilan dans `resultats.ipynb`.
 
@@ -6,11 +6,11 @@ Statut : les 5 seeds ont tourné (2 décembre, commit cdafcd2). Résultats et bi
 Idée :
 
 Entraîner la recette du pilote sans rien changer, sur le train propre, puis évaluer le backbone sur le test corrompu : les 19 corruptions de Hendrycks (15 du benchmark + 4 de validation) × 5 sévérités.
-C'est la version « test » de training_corruption/exp_1_noise_effect : là-bas la corruption est dans le train et on teste sur du propre, ici le train est propre et la corruption est dans le test.
+C'est la version « test » de exp_1_lejepa_corrupted_train : là-bas la corruption est dans le train et on teste sur du propre, ici le train est propre et la corruption est dans le test.
 
 Cette expérience a deux rôles :
 - décrire LeJEPA tel quel : à quelles corruptions il résiste, à partir de quelle sévérité il cède
-- servir de référence à tout le dossier test_corruption : le CE se normalise par elle, et elle donne le bruit de mesure et la droite de robustesse effective
+- servir de référence LeJEPA pour le test corrompu : le CE se normalise par elle, et elle donne le bruit de mesure et la droite de robustesse effective
 
 
 Logique :
@@ -28,7 +28,7 @@ LeJEPA apprend à ignorer ce qui change entre les vues d'une même image. Le bac
 - flou : les augmentations floutent une vue sur deux, avec σ entre 0,1 et 2 à 128 px. gaussian_blur a σ = 1, 2, 3, 4, 6 à 160 px, soit environ 0,8, 1,6, 2,4, 3,2, 4,8 à 128 px : on sort de la plage à partir de la sévérité 3
 - bruit : rien dans les augmentations n'y ressemble, donc ça doit coûter dès la sévérité 1
 
-Les 2 baselines déjà évaluées sur le test corrompu (p0_s0 et p0_s1 de training_corruption/exp_1_noise_effect) vont dans ce sens : contrast 0,87 → 0,83 → 0,75 aux sévérités 1, 4, 5 ; gaussian_blur 0,87 → 0,79 → 0,60 → 0,17 aux sévérités 1, 3, 4, 5 ; gaussian_noise déjà 0,81 à la sévérité 1 (0,874 sur le propre).
+Les 2 baselines déjà évaluées sur le test corrompu (p0_s0 et p0_s1 de exp_1_lejepa_corrupted_train) vont dans ce sens : contrast 0,87 → 0,83 → 0,75 aux sévérités 1, 4, 5 ; gaussian_blur 0,87 → 0,79 → 0,60 → 0,17 aux sévérités 1, 3, 4, 5 ; gaussian_noise déjà 0,81 à la sévérité 1 (0,874 sur le propre).
 L'hypothèse a donc été formulée après avoir vu ces chiffres. Les 5 seeds la confirment ou non, et le vrai test est d'ajouter une corruption aux vues (une expérience suivante du dossier).
 
 
@@ -36,7 +36,7 @@ Conditions :
 
 - recette du pilote, inchangée (`Config()` par défaut : Imagenette 128 px, ResNet-18, 200 epochs, λ = 0.02), train propre
 - 5 seeds (0 à 4), soit ~45 min d'entraînement plus les évaluations
-- seeds 0 et 1 : même configuration que p0_s0 et p0_s1 de training_corruption/exp_1. Ça sert de contrôle de reproductibilité (pas au bit près : cudnn.benchmark, TF32)
+- seeds 0 et 1 : même configuration que p0_s0 et p0_s1 de l'exp 1. Ça sert de contrôle de reproductibilité (pas au bit près : cudnn.benchmark, TF32)
 - checkpoints évalués : epochs 25, 50, 100 et 200 (le modèle final)
 
 
@@ -64,5 +64,5 @@ Résultats attendus :
 Questions ouvertes :
 
 - 5 seeds suffisent-elles ? À revoir selon l'écart-type du CE après les runs
-- p0_s0 et p0_s1 de training_corruption/exp_1 sont la même recette. On réentraîne pour que le dossier soit autonome ; s'ils diffèrent au-delà du bruit, il faudra comprendre pourquoi
+- p0_s0 et p0_s1 de l'exp 1 sont la même recette. On réentraîne pour que le dossier soit autonome ; s'ils diffèrent au-delà du bruit, il faudra comprendre pourquoi
 - le Relative CE normalisé par la baseline explose quand le dénominateur est petit (brightness, saturate : la baseline n'y perd presque rien, cf EVALUATION.md 4.3). Toujours donner l'accuracy brute à côté

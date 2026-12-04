@@ -31,9 +31,9 @@ Les 74 runs de la grille sont faits. Sept runs à p = 0,25 (fog et contrast, sé
 Relancer :
 
 ```bash
-bash scripts/py.sh experiments/training_corruption/exp_4_mae_noise_effect/run.py --p 0                                  # baselines d'abord
-bash scripts/py.sh experiments/training_corruption/exp_4_mae_noise_effect/run.py --p 1 --severity 5                      # le minimum pour la comparaison avec LeJEPA
-bash scripts/py.sh experiments/training_corruption/exp_4_mae_noise_effect/run.py                                        # toute la grille
+bash scripts/py.sh experiments/exp_4_mae_corrupted_train/run.py --p 0                                  # baselines d'abord
+bash scripts/py.sh experiments/exp_4_mae_corrupted_train/run.py --p 1 --severity 5                      # le minimum pour la comparaison avec LeJEPA
+bash scripts/py.sh experiments/exp_4_mae_corrupted_train/run.py                                        # toute la grille
 ```
 
 Les options `--corruption`, `--severity`, `--seed` restreignent la grille. Le minimum pour l'histoire (baseline et 4 corruptions à p = 1, sévérité 5, 2 seeds) fait 10 runs.

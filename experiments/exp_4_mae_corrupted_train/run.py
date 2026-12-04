@@ -1,16 +1,16 @@
-"""Exp 3: exp 1 with I-JEPA instead of LeJEPA. Same data, same corrupted images, same evaluation; only the model changes.
+"""Exp 4: exp 3 with MAE instead of I-JEPA. Same data, same corrupted images, same evaluation; only the model changes.
 
 One run = one (corruption, severity, p, seed), as in exp 1: a fraction p of the train images gets that corruption at
 that severity, drawn once with the same DRAW_SEED as exp 1.
 Unlike exp 1, every model is also evaluated on the 19 x 5 corrupted test sets (CE, Relative CE, mCE).
 p = 0 is the clean baseline, shared by every corruption and severity: train it first.
 
-  bash scripts/py.sh experiments/training_corruption/exp_3_ijepa_noise_effect/run.py --p 0                  # baselines
-  bash scripts/py.sh experiments/training_corruption/exp_3_ijepa_noise_effect/run.py --corruption fog --p 1  # part of the grid
-  bash scripts/py.sh experiments/training_corruption/exp_3_ijepa_noise_effect/run.py --reeval                # redo the evals
+  bash scripts/py.sh experiments/exp_4_mae_corrupted_train/run.py --p 0                  # baselines
+  bash scripts/py.sh experiments/exp_4_mae_corrupted_train/run.py --corruption fog --p 1  # part of the grid
+  bash scripts/py.sh experiments/exp_4_mae_corrupted_train/run.py --reeval                # redo the evals
 
 Output in results/runs/ as in exp 1. Checkpoints, feature cache and latent snapshots (latent/e<epoch>.pt, every
-10 epochs): $HDDL_RUNS/exp_3_ijepa_noise_effect/<run>/.
+10 epochs): $HDDL_RUNS/exp_4_mae_corrupted_train/<run>/.
 """
 
 import argparse
@@ -18,10 +18,10 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / "src"))
+sys.path.insert(0, str(HERE.parents[1] / "src"))
 from ssl_kit import corrupt, data, runs  # noqa: E402
 from ssl_kit.evaluate import evaluate  # noqa: E402
-from ssl_kit.ijepa import Config, pretrain  # noqa: E402
+from ssl_kit.mae import Config, pretrain  # noqa: E402
 
 # the grid of exp 1
 CORRUPTIONS = ("gaussian_noise", "impulse_noise", "fog", "contrast")
