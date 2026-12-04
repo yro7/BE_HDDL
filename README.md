@@ -35,6 +35,10 @@ Deux façons d'abîmer les images :
 
 Les chiffres viennent de [exp_4_mae_corrupted_train/resultats.ipynb](experiments/exp_4_mae_corrupted_train/resultats.ipynb), qui compare les trois méthodes.
 
+![MAE, I-JEPA et LeJEPA face aux 4 corruptions de la grille](experiments/exp_4_mae_corrupted_train/results/figures/fig4_mae_ijepa_lejepa_sain_bruite.png)
+
+*Précision de la sonde linéaire en fonction de la sévérité du test (0 = test propre). Pointillés : modèle entraîné sur images propres. Traits pleins : modèle entraîné sur la corruption du test (p = 1, sévérité 5). En bas : la même chose en % de la précision propre du modèle sain de la même méthode. Moyenne de 2 seeds.*
+
 1. **Modèle entraîné sur des images propres, testé sur des images corrompues.** En moyenne sur les 15 corruptions du benchmark et les 5 sévérités, le MAE garde 61 % de sa précision propre, I-JEPA 73 %, LeJEPA 78 %. L'écart entre MAE et I-JEPA vient des bruits et des flous : au bruit gaussien de sévérité 5, le MAE garde 27 % de sa précision, I-JEPA 40 %. Sur fog, brightness, frost et saturate, le MAE fait aussi bien ou mieux qu'I-JEPA.
 2. **Modèle entraîné sur du bruit, testé sur ce bruit.** Au bruit gaussien de sévérité 5, I-JEPA passe de 28 % (modèle propre) à 57 %, LeJEPA de 32 % à 76 %. Le MAE ne bouge pas (de 17 % à 18 %). Prédire dans l'espace latent permet d'apprendre à ignorer le bruit vu à l'entraînement ; reconstruire les pixels, non.
 3. **Modèle entraîné sur du fog, testé sur du fog.** Seul LeJEPA en profite (68 % contre 46 % pour son modèle propre, au fog de sévérité 5). I-JEPA (23 %) et le MAE (20 %) ne gagnent rien. Ce n'est donc pas la cible latente qui joue ici, mais ce qui sépare LeJEPA d'I-JEPA : ses vues et ses augmentations.
@@ -62,7 +66,6 @@ Le même pour toutes les expériences, dans `ssl_kit.evaluate` :
 - pour expliquer : invariance cos(f(x), f(c(x))), CKA, RankMe, participation ratio, silhouette
 
 Règles fixées avant de regarder : une seule chose change à la fois ; des courbes sur les 5 sévérités, pas un seul point ; « plus robuste » seulement si l'écart dépasse le bruit entre seeds ; toujours la précision brute à côté des ratios (le Relative CE explose quand la référence ne perd presque rien, comme sur brightness).
-Ce que la littérature fait, et pourquoi on a fait ces choix : [EVALUATION.md](EVALUATION.md).
 
 
 ## Organisation du dépôt
@@ -77,7 +80,6 @@ experiments/
 scripts/                             env.sh (chemins), py.sh (lance un script avec le bon environnement), prepare_data.py
 tests/                               tests unitaires du kit (pytest)
 rapport/                             rapport LaTeX
-EVALUATION.md                        comment la littérature évalue un backbone auto-supervisé
 BIBLIOGRAPHY.md                      les papiers des trois méthodes et du benchmark de corruptions
 ```
 
@@ -105,17 +107,22 @@ bash scripts/py.sh -m pytest tests --runslow   # + ceux qui demandent le GPU ou 
 ```
 
 
-## Relancer
+## Reproduire le résultat principal
 
-Un run déjà terminé est sauté ; `--p`, `--corruption`, `--severity`, `--seed` restreignent la grille, `--reeval` refait les évaluations sans réentraîner.
+La figure ci-dessus demande, pour chaque méthode, les modèles entraînés sur images propres et sur les 4 corruptions à p = 1, sévérité 5, avec 2 seeds : 10 runs par méthode.
 
 ```bash
-bash scripts/py.sh experiments/exp_4_mae_corrupted_train/run.py --p 0   # baselines d'abord
-bash scripts/py.sh experiments/exp_4_mae_corrupted_train/run.py         # toute la grille
+bash scripts/py.sh experiments/exp_4_mae_corrupted_train/run.py --p 0 1 --severity 5     # MAE
+bash scripts/py.sh experiments/exp_3_ijepa_corrupted_train/run.py --p 0 1 --severity 5   # I-JEPA
+bash scripts/py.sh experiments/exp_1_lejepa_corrupted_train/run.py --p 1 --severity 5    # LeJEPA (ses baselines sont entraînées au passage)
 ```
 
-Même chose pour `exp_3_ijepa_corrupted_train`, `exp_1_lejepa_corrupted_train` et `exp_2_lejepa_clean_train_5_seeds`.
-Ordre de grandeur : 10 min par run LeJEPA sur une L40S, 30 min par run I-JEPA sur une H100 (évaluation sur les 95 tests corrompus comprise). Les grilles font 74 runs.
+Puis :
+- le `run.py` de LeJEPA n'évalue que sur le test propre : la section 2 de [test_corrompu.ipynb](experiments/exp_1_lejepa_corrupted_train/test_corrompu.ipynb) évalue ces 10 modèles sur le test corrompu (GPU)
+- [exp_4_mae_corrupted_train/resultats.ipynb](experiments/exp_4_mae_corrupted_train/resultats.ipynb) refait la figure et les chiffres à partir des JSON. Ses sections sur p = 0,25 et 0,5 demandent la grille complète
+
+Un run déjà terminé est sauté. Sans option, `run.py` lance toute la grille (72 runs, plus les 2 baselines : `--p 0` pour I-JEPA et le MAE) ; `--p`, `--corruption`, `--severity`, `--seed` la restreignent, `--reeval` refait les évaluations sans réentraîner.
+Ordre de grandeur : 10 min par run LeJEPA sur une L40S, 30 min par run I-JEPA sur une H100 (évaluation sur les 95 tests corrompus comprise).
 
 
 ## Architecture de `ssl_kit`

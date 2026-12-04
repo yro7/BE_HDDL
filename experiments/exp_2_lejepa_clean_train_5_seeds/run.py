@@ -3,7 +3,7 @@
 The LeJEPA reference on corrupted test images:
 - how robust the baseline is to corrupted inputs, corruption by corruption (19 corruptions x 5 severities)
 - the run-to-run noise: how much the CE moves when only the seed changes. Later comparisons have to beat it
-- the effective-robustness line (Taori et al. 2020, EVALUATION.md 4.2): the intermediate checkpoints are models
+- the effective-robustness line (Taori et al. 2020): the intermediate checkpoints are models
   of increasing clean accuracy, with no intervention. A later change only "makes robust" if it lands above that line
 
 Nothing is corrupted at training time. The probe and the kNN are fit on the clean train only (README, evaluation protocol), so any

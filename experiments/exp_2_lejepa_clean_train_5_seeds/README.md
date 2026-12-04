@@ -29,7 +29,7 @@ LeJEPA apprend à ignorer ce qui change entre les vues d'une même image. Le bac
 - bruit : rien dans les augmentations n'y ressemble, donc ça doit coûter dès la sévérité 1
 
 Les 2 baselines déjà évaluées sur le test corrompu (p0_s0 et p0_s1 de exp_1_lejepa_corrupted_train) vont dans ce sens : contrast 0,87 → 0,83 → 0,75 aux sévérités 1, 4, 5 ; gaussian_blur 0,87 → 0,79 → 0,60 → 0,17 aux sévérités 1, 3, 4, 5 ; gaussian_noise déjà 0,81 à la sévérité 1 (0,874 sur le propre).
-L'hypothèse a donc été formulée après avoir vu ces chiffres. Les 5 seeds la confirment ou non, et le vrai test est d'ajouter une corruption aux vues (une expérience suivante du dossier).
+L'hypothèse a donc été formulée après avoir vu ces chiffres. Les 5 seeds la confirment ou non, et le vrai test serait d'ajouter une corruption aux vues (pas fait).
 
 
 Conditions :
@@ -53,16 +53,11 @@ Ce qu'on regarde :
 - CKA entre seeds sur le test propre (`cka_vs_ref`, contre s0) : la référence pour lire les CKA des expériences suivantes
 
 
-Résultats attendus :
+Résultats (détail et figures dans `resultats.ipynb`) :
 
-- le profil de robustesse de la baseline : une figure accuracy × corruption × sévérité
-- le seuil de bruit : l'écart de mCE (et de CE par corruption) en dessous duquel deux modèles ne se distinguent pas
-- la droite de robustesse effective
-- réponse à : la robustesse de la baseline suit-elle la plage couverte par ses augmentations ?
+1. LeJEPA encaisse bien des images **d'entraînement** abîmées (exp 1), mais pas des images **de test** abîmées : −19 points en moyenne sur les 15 corruptions × 5 sévérités, jusqu'à 0,20.
+2. Il résiste à ce que ses augmentations couvrent (couleur, contraste, flou léger) et cède au reste (bruit, déformations, flou fort).
+3. Seuils pour comparer d'autres modèles : environ 3,5 points de mCE, et 1,5 point au-dessus de la droite de robustesse effective.
+4. Le Relative CE explose quand la baseline ne perd presque rien (brightness, saturate) : toujours le lire avec la précision brute.
 
-
-Questions ouvertes :
-
-- 5 seeds suffisent-elles ? À revoir selon l'écart-type du CE après les runs
-- p0_s0 et p0_s1 de l'exp 1 sont la même recette. On réentraîne pour que le dossier soit autonome ; s'ils diffèrent au-delà du bruit, il faudra comprendre pourquoi
-- le Relative CE normalisé par la baseline explose quand le dénominateur est petit (brightness, saturate : la baseline n'y perd presque rien, cf EVALUATION.md 4.3). Toujours donner l'accuracy brute à côté
+Limites : un seul dataset (10 classes), un seul backbone, une seule recette ; les sévérités de Hendrycks ne se comparent pas d'une corruption à l'autre.
