@@ -77,6 +77,8 @@ experiments/
   exp_2_lejepa_clean_train_5_seeds/  LeJEPA sur images propres, 5 seeds, tous les checkpoints sur le test corrompu
   exp_3_ijepa_corrupted_train/       I-JEPA, même grille que l'exp 1
   exp_4_mae_corrupted_train/         MAE, même grille ; son notebook compare les trois méthodes
+  exp_5_ijepa_pixel_target/          contrôle : I-JEPA avec une cible en pixels (en cours)
+  exp_6_mae_latent_target/           contrôle miroir : MAE avec une cible latente (en attente du GPU)
 scripts/                             env.sh (chemins), py.sh (lance un script avec le bon environnement), prepare_data.py
 tests/                               tests unitaires du kit (pytest)
 rapport/                             rapport LaTeX
@@ -143,10 +145,10 @@ données ──► corrupt ──► pretrain / ijepa / mae ──► checkpoint
 | `data.py` | charge un dataset `.npy` entier sur le GPU ; sous-ensembles à seed fixe (toujours les mêmes images pour les figures) |
 | `corrupt.py` | les 19 corruptions de Hendrycks & Dietterich, sévérités 1 à 5. Tire la fraction p du train à corrompre (emboîtée en p, la même pour toutes les méthodes), construit les tests corrompus. Copie patchée d'`imagecorruptions` dans `_imagecorruptions/` (numpy 2) |
 | `augment.py` | augmentations LeJEPA calculées en batch sur GPU |
-| `models.py` | encodeur LeJEPA (ResNet torchvision ou ViT timm + projecteur), `save` / `load` des checkpoints des trois méthodes |
+| `models.py` | encodeur LeJEPA (ResNet torchvision ou ViT timm + projecteur), `save` / `load` des checkpoints des trois méthodes ; `Adapter` pour évaluer un ViT public pré-entraîné avec le même protocole |
 | `loss.py`, `pretrain.py` | LeJEPA : invariance entre vues + SIGReg (reprise de l'exemple officiel), boucle d'entraînement |
-| `ijepa.py` | I-JEPA, code officiel de Meta dans `_ijepa/` (licence CC BY-NC 4.0) |
-| `mae.py` | MAE, code officiel de Meta dans `_mae/` (licence CC BY-NC 4.0) |
+| `ijepa.py` | I-JEPA, code officiel de Meta dans `_ijepa/` (licence CC BY-NC 4.0) ; option `target="pixels"` (exp 5) |
+| `mae.py` | MAE, code officiel de Meta dans `_mae/` (licence CC BY-NC 4.0) ; option `target="latent"` (exp 6) |
 | `features.py` | extraction des features d'un backbone gelé, cache disque invalidé si le checkpoint change |
 | `evaluate.py` | le protocole ci-dessus : sondes sur le train propre, test propre et 19 × 5 tests corrompus |
 | `metrics/probes.py` | sonde linéaire et kNN ; leur recette est écrite dans chaque JSON |
