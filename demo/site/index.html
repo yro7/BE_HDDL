@@ -197,7 +197,7 @@ async function main() {
           <div class="sevrow"><input type="range" id="sev" min="0" max="5" step="1"><output id="sevout"></output></div>
         </div>
         ${MODELS.map(([m, n, what], i) => `
-          <div class="net" id="net-${m}" style="grid-row:${i + 2}"><b>${n}</b><small>${what}</small></div>
+          <div class="net" id="net-${m}" style="grid-row:${i + 2}"><b>${n}</b></div>
           ${TRAINS.map(([t], j) => `<div class="out" id="out-${m}-${t}" style="grid-row:${i + 2};grid-column:${5 + j}"></div>`).join("")}`).join("")}
         <div class="truth" id="truth" style="grid-row:5"></div>
       </div>
