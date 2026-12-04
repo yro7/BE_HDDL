@@ -39,7 +39,8 @@ CORRUPTIONS = {
 METHODS = {"mae": ("MAE", "reconstruit les pixels"), "ijepa": ("I-JEPA", "prédit des embeddings"),
            "lejepa": ("LeJEPA", "embeddings + vues augmentées")}
 TRAINS = {"propre": "entraîné sur images propres", "bruit": "entraîné sur images bruitées"}
-GALLERY = json.loads((HERE / "images" / "gallery.json").read_text())
+GALLERY_JSON = HERE / "images" / "gallery.json"
+GALLERY = json.loads(GALLERY_JSON.read_text()) if GALLERY_JSON.exists() else []  # empty until export.py ran
 
 
 def load(key):
@@ -122,17 +123,29 @@ with gr.Blocks(title="Une image abîmée, six modèles") as demo:
         "cachés d'une image ; I-JEPA et LeJEPA en prédisant une représentation abstraite (un *embedding*) au lieu "
         "des pixels. Chacun existe en deux versions : entraînée sur des images propres, ou sur des images couvertes "
         "de bruit gaussien. Ensuite, une même petite couche apprend les 10 classes sur des images propres.")
-    sel = gr.State(0)
-    gallery = gr.Gallery([str(HERE / "images" / g["file"]) for g in GALLERY], columns=10, height=150,
-                         allow_preview=False, object_fit="cover", label="Images du test (une par classe)")
-    with gr.Row():
-        with gr.Column(scale=2):
-            corruption = gr.Dropdown([(v, k) for k, v in CORRUPTIONS.items()], value="gaussian_noise",
-                                     label="Corruption")
-            severity = gr.Slider(0, 5, value=3, step=1, label="Sévérité (0 = image intacte)")
-            shown = gr.Image(label="Ce que voient les modèles", interactive=False, height=320)
-        with gr.Column(scale=3):
-            result = gr.HTML()
+    if not GALLERY:
+        gr.Markdown("**Démo en préparation** : les modèles et les images n'ont pas encore été envoyés.")
+    else:
+        sel = gr.State(0)
+        gallery = gr.Gallery([str(HERE / "images" / g["file"]) for g in GALLERY], columns=10, height=150,
+                             allow_preview=False, object_fit="cover", label="Images du test (une par classe)")
+        with gr.Row():
+            with gr.Column(scale=2):
+                corruption = gr.Dropdown([(v, k) for k, v in CORRUPTIONS.items()], value="gaussian_noise",
+                                         label="Corruption")
+                severity = gr.Slider(0, 5, value=3, step=1, label="Sévérité (0 = image intacte)")
+                shown = gr.Image(label="Ce que voient les modèles", interactive=False, height=320)
+            with gr.Column(scale=3):
+                result = gr.HTML()
+
+        def pick(evt: gr.SelectData):
+            return evt.index
+
+        gallery.select(pick, None, sel).then(run, [sel, corruption, severity], [shown, result])
+        corruption.change(run, [sel, corruption, severity], [shown, result])
+        severity.release(run, [sel, corruption, severity], [shown, result])
+        demo.load(run, [sel, corruption, severity], [shown, result])
+
     gr.Markdown(
         "**Ce que montre le projet.** Entraînés sur du bruit, les modèles qui prédisent des embeddings apprennent "
         "à l'ignorer (au bruit le plus fort, LeJEPA passe de 32 % à 76 % de bonnes réponses, I-JEPA de 28 % à "
@@ -142,14 +155,6 @@ with gr.Blocks(title="Une image abîmée, six modèles") as demo:
         "19 corruptions et 5 sévérités. Code et résultats : "
         "[github.com/yro7/BE_HDDL](https://github.com/yro7/BE_HDDL). "
         "MAE et I-JEPA reprennent le code de Meta (licence CC BY-NC 4.0).")
-
-    def pick(evt: gr.SelectData):
-        return evt.index
-
-    gallery.select(pick, None, sel).then(run, [sel, corruption, severity], [shown, result])
-    corruption.change(run, [sel, corruption, severity], [shown, result])
-    severity.release(run, [sel, corruption, severity], [shown, result])
-    demo.load(run, [sel, corruption, severity], [shown, result])
 
 if __name__ == "__main__":
     demo.launch(css=CSS, js=LIGHT, theme=gr.themes.Soft())
