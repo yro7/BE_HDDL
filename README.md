@@ -8,9 +8,9 @@ Projet IMG1, « What makes a neural network robust to corrupted images? ». Grou
 Hypothèse : un modèle auto-supervisé dont la loss se calcule dans l'espace latent (il prédit des embeddings) a des features plus robustes aux images corrompues qu'un modèle qui prédit des pixels.
 
 Pourquoi on s'y attend :
-- reconstruire des pixels pousse l'encodeur à garder ce qui porte de la variance dans l'image, bruit compris, même quand ça ne sert pas à reconnaître l'objet (Balestriero & LeCun 2024)
-- une cible latente favorise les features qui aident à prédire, et laisse de côté les features bruitées (Littwin et al. 2024, sur des réseaux linéaires profonds)
-- quand les features inutiles ont une grande amplitude, comme du bruit, prédire dans l'espace latent demande une condition plus faible que reconstruire (Van Assel et al. 2025, en forme close)
+- reconstruire des pixels pousse l'encodeur à garder ce qui porte de la variance dans l'image, bruit compris, même quand ça ne sert pas à reconnaître l'objet ([Balestriero & LeCun 2024](https://arxiv.org/abs/2402.11337))
+- une cible latente favorise les features qui aident à prédire, et laisse de côté les features bruitées ([Littwin et al. 2024](https://arxiv.org/abs/2407.03475), sur des réseaux linéaires profonds)
+- quand les features inutiles ont une grande amplitude, comme du bruit, prédire dans l'espace latent demande une condition plus faible que reconstruire ([Van Assel et al. 2025](https://arxiv.org/abs/2505.12477), en forme close)
 
 On compare trois méthodes, de la plus « pixels » à la plus « latente », sur les mêmes images et avec la même évaluation :
 
@@ -78,7 +78,7 @@ scripts/                             env.sh (chemins), py.sh (lance un script av
 tests/                               tests unitaires du kit (pytest)
 rapport/                             rapport LaTeX
 EVALUATION.md                        comment la littérature évalue un backbone auto-supervisé
-BIBLIOGRAPHY.md                      papiers lus
+BIBLIOGRAPHY.md                      les papiers des trois méthodes et du benchmark de corruptions
 ```
 
 Ordre de lecture : ce README, puis [exp_4_mae_corrupted_train/resultats.ipynb](experiments/exp_4_mae_corrupted_train/resultats.ipynb) pour la comparaison des trois méthodes, puis le détail de chaque méthode (exp 3, exp 1, exp 2).
