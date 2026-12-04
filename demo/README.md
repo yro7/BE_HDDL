@@ -45,11 +45,11 @@ Tourne sur le CPU gratuit d'un Space : un peu moins d'une seconde par image.
 
 2. **Tester en local** (facultatif) : `pip install -r demo/requirements.txt gradio`, puis `python demo/app.py`.
 
-3. **Créer le Space** sur huggingface.co : New Space, SDK Gradio, matériel « CPU basic » (gratuit).
+3. **Le Space** : [huggingface.co/spaces/Ykuzaa/ssl-robustesse-corruptions](https://huggingface.co/spaces/Ykuzaa/ssl-robustesse-corruptions) (SDK Gradio, CPU basic gratuit). Tant que `images/` et `models/` n'y sont pas, il affiche « démo en préparation ».
 
 4. **Envoyer les fichiers** (`pip install -U huggingface_hub`, puis `hf auth login` avec un token en écriture) :
    ```bash
-   SPACE=<ton_compte>/<nom_du_space>
+   SPACE=Ykuzaa/ssl-robustesse-corruptions
    hf upload $SPACE demo . --repo-type space          # app, README, images, et models/ s'il est là
    hf upload $SPACE src/ssl_kit ssl_kit --repo-type space
    ```
