@@ -44,10 +44,10 @@ def _u(n, lo, hi, device):
 
 class GPUAugment:
     def __init__(self, size, scale=(0.08, 1.0), ratio=(3 / 4, 4 / 3), jitter=(0.8, 0.8, 0.8, 0.2),
-                 p_jitter=0.8, p_gray=0.2, p_blur=0.5, p_solarize=0.2):
+                 p_jitter=0.8, p_gray=0.2, p_blur=0.5, p_solarize=0.2, p_flip=0.5):
         self.size, self.scale, self.ratio = size, scale, ratio
         self.jitter, self.p_jitter, self.p_gray = jitter, p_jitter, p_gray
-        self.p_blur, self.p_solarize = p_blur, p_solarize
+        self.p_blur, self.p_solarize, self.p_flip = p_blur, p_solarize, p_flip
         self.blur_k = max(3, 2 * int(3 * size / 128) + 1)
         self.blur_sigma = (0.1 * size / 128, 2.0 * size / 128)
 
@@ -59,7 +59,7 @@ class GPUAugment:
         h = (area / logr.exp()).sqrt().clamp(max=1.0)
         cx = _u(B, -1, 1, dev) * (1 - w)
         cy = _u(B, -1, 1, dev) * (1 - h)
-        flip = torch.where(torch.rand(B, device=dev) < 0.5, -1.0, 1.0)
+        flip = torch.where(torch.rand(B, device=dev) < self.p_flip, -1.0, 1.0)
         theta = torch.zeros(B, 2, 3, device=dev)
         theta[:, 0, 0], theta[:, 0, 2] = w * flip, cx
         theta[:, 1, 1], theta[:, 1, 2] = h, cy

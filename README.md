@@ -1,4 +1,4 @@
-# HDDL : qu'est-ce qui rend LeJEPA robuste aux images corrompues ?
+# HDDL: how did the JEPA architecture become robust to image corruptions?
 
 Projet IMG1 (« What makes a neural network robust to corrupted images? »), restreint à LeJEPA sur des images.
 On entraîne LeJEPA from scratch, et on abîme les images de deux façons :
