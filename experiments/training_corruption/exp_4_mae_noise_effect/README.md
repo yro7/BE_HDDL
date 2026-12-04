@@ -23,7 +23,9 @@ Ce qui ne change pas : Imagenette 128 px, les 4 corruptions, les sévérités, p
 
 Vérification contre le code officiel (`tests/test_mae.py`) : construction, loss à masque donné, schedule du lr, groupes de weight decay identiques à ceux de `models_mae.py`, `lr_sched.py` et `main_pretrain.py`.
 Écarts avec la boucle officielle : bfloat16 au lieu de fp16 avec loss scaler, pas d'entraînement distribué.
-A/B de bout en bout contre la boucle officielle : pas encore fait.
+Modèle contre le code officiel exécuté avec timm 0.3.2 (la version imposée par Meta), mêmes poids : init identique bit à bit, loss à 2e-7, gradients à 1e-6 en relatif.
+A/B de la boucle d'entraînement contre la boucle officielle (fp16, GradScaler, `lr_sched.py` et `add_weight_decay` de Meta), mêmes batches et mêmes masques, 40 epochs : écart de loss d'au plus 1,6e-3, loss finale identique, schedule du lr identique. Pas fait à 200 epochs.
+Les 74 runs de la grille sont faits. Sept runs à p = 0,25 (fog et contrast, sévérités 3 et 5) ont été entraînés deux fois en parallèle par erreur de lancement : leurs `log.jsonl` sont abîmés, leurs résultats sont cohérents avec leurs voisins.
 
 
 Relancer :
