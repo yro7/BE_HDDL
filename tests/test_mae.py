@@ -109,3 +109,104 @@ def test_encoder_is_the_size_of_ijepa_encoder():
     n_mae = mae.count_encoder(mae.build(CFG))
     n_ijepa = sum(p.numel() for p in ijepa.build(ijepa.Config()).encoder.parameters())
     assert abs(n_mae - n_ijepa) / n_ijepa < 0.01  # MAE has a cls token and a frozen sin-cos pos_embed, I-JEPA none
+
+
+# latent target (exp 6), on CPU: the mirror of I-JEPA's pixel target
+
+LAT = mae.Config(target="latent")
+
+
+def test_latent_target_changes_only_the_last_layer():
+    """Same seed: same encoder and decoder as MAE but the output layer, and the EMA copy starts as the encoder."""
+    torch.manual_seed(0)
+    a = mae.build(CFG).state_dict()
+    torch.manual_seed(0)
+    b = mae.build(LAT).state_dict()
+    assert {k for k in b if not k.startswith("target.")} == a.keys()
+    for k in a:
+        if k.startswith("mae.decoder_pred."):
+            assert b[k].shape[0] == 384
+        else:
+            torch.testing.assert_close(a[k], b[k], rtol=0, atol=0)
+    for k in (k for k in b if k.startswith("target.")):
+        torch.testing.assert_close(b[k], b["mae." + k[len("target."):]], rtol=0, atol=0)
+
+
+def test_latent_target_is_the_layernormed_encoder_tokens():
+    """At init the EMA copy is the encoder: the target is the official encoder on the whole image (no masking,
+    tokens put back in order), after LayerNorm, and the loss the official masked mean squared error."""
+    torch.manual_seed(0)
+    net = mae.build(LAT)
+    x = torch.randn(4, 3, CFG.res, CFG.res)
+    torch.manual_seed(1)
+    ours, feat = net.loss(x, CFG.mask_ratio)
+    m = net.mae
+    with torch.no_grad():
+        tokens, _, ids = m.forward_encoder(x, mask_ratio=0.0)
+        h = torch.gather(tokens[:, 1:], 1, ids.unsqueeze(-1).expand(-1, -1, tokens.size(-1)))
+        h = torch.nn.functional.layer_norm(h, (h.size(-1),))
+    torch.manual_seed(1)
+    latent, mask, ids_restore = m.forward_encoder(x, CFG.mask_ratio)
+    pred = m.forward_decoder(latent, ids_restore)
+    theirs = (((pred - h) ** 2).mean(-1) * mask).sum() / mask.sum()
+    torch.testing.assert_close(ours, theirs, rtol=1e-4, atol=1e-6)
+    assert feat.shape == (4, 384) and not feat.requires_grad
+
+
+def test_latent_target_gradients_skip_the_ema_copy():
+    torch.manual_seed(0)
+    net = mae.build(LAT)
+    net.loss(torch.randn(2, 3, CFG.res, CFG.res), CFG.mask_ratio)[0].backward()
+    assert all(p.grad is None for p in net.target.parameters())
+    assert net.mae.blocks[0].attn.qkv.weight.grad is not None and net.mae.decoder_pred.weight.grad is not None
+    ema = {id(p) for p in net.target.parameters()}
+    assert not any(id(p) in ema for g in mae.param_groups(net, CFG.wd) for p in g["params"])
+
+
+def test_update_target_is_an_ema_of_the_encoder():
+    torch.manual_seed(0)
+    net = mae.build(LAT)
+    t0 = net.target.blocks[3].mlp.fc1.weight.clone()
+    with torch.no_grad():
+        for p in net.mae.parameters():
+            p.add_(1.0)
+    net.update_target(0.9)
+    torch.testing.assert_close(net.target.blocks[3].mlp.fc1.weight, 0.9 * t0 + 0.1 * net.mae.blocks[3].mlp.fc1.weight)
+    torch.testing.assert_close(net.target.pos_embed, net.mae.pos_embed - 1.0)  # frozen sin-cos: not averaged
+    before = {k: v.clone() for k, v in net.target.state_dict().items()}
+    net.update_target(1.0)
+    for k, v in net.target.state_dict().items():
+        torch.testing.assert_close(v, before[k], rtol=0, atol=0)
+
+
+def test_latent_target_reads_the_ema_copy():
+    torch.manual_seed(0)
+    net = mae.build(LAT)
+    x = torch.randn(2, 3, CFG.res, CFG.res)
+    torch.manual_seed(1)
+    before = net.loss(x, CFG.mask_ratio)[0]
+    with torch.no_grad():
+        for p in net.target.parameters():
+            p.add_(torch.randn_like(p))
+    torch.manual_seed(1)
+    assert not torch.allclose(before, net.loss(x, CFG.mask_ratio)[0])
+
+
+def test_save_load_latent_target(tmp_path):
+    torch.manual_seed(0)
+    net = mae.build(LAT).eval()
+    models.save(net, LAT, tmp_path / "model.pt")
+    loaded, cfg = models.load(tmp_path / "model.pt", device="cpu")
+    assert cfg["target"] == "latent" and loaded.latent
+    torch.testing.assert_close(loaded.state_dict(), net.state_dict(), rtol=0, atol=0)
+    assert mae.count_encoder(loaded) == mae.count_encoder(mae.build(CFG))
+
+
+def test_checkpoints_without_target_load_as_mae(tmp_path):
+    """The exp 4 checkpoints predate the target field."""
+    from dataclasses import asdict
+    cfg = asdict(CFG)
+    del cfg["target"], cfg["ema"]
+    torch.save({"config": cfg, "net": mae.build(CFG).state_dict()}, tmp_path / "model.pt")
+    loaded, _ = models.load(tmp_path / "model.pt", device="cpu")
+    assert not loaded.latent and not hasattr(loaded, "target")
