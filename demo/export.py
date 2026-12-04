@@ -11,6 +11,9 @@ To run on a machine that has the checkpoints and Imagenette (GPU), from the root
   against the eval JSON. A model that is not found is skipped: LeJEPA lives on one machine, I-JEPA and MAE
   on another, run the script on both and upload both outputs.
 
+The test split is not stored in the same order on every machine. Once the Space holds images, the other machines
+answer on those: download the Space and pass --images (publish.sh does it).
+
 Output in demo/site/ (not in git, uploaded to the Space):
   gallery.json, images/<g>/clean.png, images/<g>/<corruption>_<severity>.png, predictions/<method>_<train>.json
 """
@@ -59,6 +62,18 @@ def make_images():
     return torch.from_numpy(np.stack(out)).permute(0, 3, 1, 2).contiguous()
 
 
+def load_images(site):
+    """-> uint8 (10 * 96, 3, H, W) from an existing site (gallery.json + images/), in the order gallery x CONDITIONS.
+
+    The test split is not stored in the same order on every machine: a machine that answers on images made
+    elsewhere must read them, not remake them, so that every model answers on the same photos.
+    """
+    gallery = runs.read_json(site / "gallery.json")
+    out = [np.array(Image.open(site / "images" / str(g) / f"{cond}.png").convert("RGB"))
+           for g in range(len(gallery)) for cond in CONDITIONS]
+    return torch.from_numpy(np.stack(out)).permute(0, 3, 1, 2).contiguous()
+
+
 def export_model(key, ckpt, imgs, n_gallery):
     method, train = key.split("_")
     ev = runs.read_json(ROOT / "experiments" / EXP[method] / "results" / "runs" / f"{TRAIN[train]}.eval.json")
@@ -85,9 +100,10 @@ def export_model(key, ckpt, imgs, n_gallery):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", nargs="*", default=[], help="key=path, key in lejepa_propre, ijepa_bruit...")
+    ap.add_argument("--images", help="a site folder already holding gallery.json and images/ (the Space's): answer on those")
     a = ap.parse_args()
     paths = dict(s.split("=", 1) for s in a.ckpt)
-    imgs = make_images()
+    imgs = load_images(Path(a.images)) if a.images else make_images()
     for method in EXP:
         for train in TRAIN:
             export_model(f"{method}_{train}", paths.get(f"{method}_{train}"), imgs, len(imgs) // len(CONDITIONS))
