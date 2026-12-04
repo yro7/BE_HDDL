@@ -147,12 +147,14 @@ function wires() {
 }
 
 function chart() {
-  const W = 1000, H = 260, L = 46, R = 16, T = 10, B = 30;
+  const W = 1000, H = 290, L = 66, R = 16, T = 10, B = 52;
   const x = s => L + s * (W - L - R) / 5, y = a => T + (1 - a) * (H - T - B);
   let svg = "";
   for (const a of [0, .25, .5, .75, 1])
     svg += `<line x1="${L}" x2="${W - R}" y1="${y(a)}" y2="${y(a)}" stroke="#eaeef2"/><text x="${L - 8}" y="${y(a) + 4}" text-anchor="end">${a * 100} %</text>`;
-  for (let s = 0; s <= 5; s++) svg += `<text x="${x(s)}" y="${H - 8}" text-anchor="middle">${s === 0 ? "propre" : s}</text>`;
+  for (let s = 0; s <= 5; s++) svg += `<text x="${x(s)}" y="${H - B + 18}" text-anchor="middle">${s === 0 ? "propre" : s}</text>`;
+  svg += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" style="fill:#1f2328">sévérité de la corruption au test (0 = images propres)</text>`;
+  svg += `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" style="fill:#1f2328">précision (%)</text>`;
   svg += `<line x1="${x(state.s)}" x2="${x(state.s)}" y1="${T}" y2="${H - B}" stroke="#8c959f" stroke-dasharray="3 3"/>`;
   for (const [m] of MODELS) for (const [t] of TRAINS) {
     const v = stats?.[`${m}_${t}`]?.[state.c];
@@ -161,7 +163,7 @@ function chart() {
     svg += `<circle cx="${x(state.s)}" cy="${y(v[state.s])}" r="4" fill="${t === "bruit" ? COLOR[m] : "#fff"}" stroke="${COLOR[m]}" stroke-width="2"/>`;
   }
   $("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Précision sur le test">${svg}</svg>`;
-  $("chart-title").textContent = `Une photo ne fait pas une statistique : précision sur les 3 925 images du test, ${NAME[state.c]} (moyenne de 2 entraînements)`;
+  $("chart-title").textContent = `Précision sur tout le test, ${NAME[state.c]}`;
 }
 
 function render() {
@@ -202,6 +204,7 @@ async function main() {
     </section>
     <section class="block">
       <h2 id="chart-title"></h2>
+      <p class="intro" style="margin:0 0 8px;font-size:14px">Une photo ne fait pas une statistique. La précision est la part des 3 925 images du test que la sonde classe correctement, pour chaque sévérité de la corruption choisie ; moyenne de 2 entraînements (seeds). La ligne verticale et les points marquent la sévérité sélectionnée au-dessus.</p>
       <div id="chart"></div>
       <div class="legend">${MODELS.map(([m, n]) => `<span><i class="sw" style="background:${COLOR[m]}"></i>${n}</span>`).join("")}
         <span><svg width="28" height="8"><line x1="0" x2="28" y1="4" y2="4" stroke="#656d76" stroke-width="2" stroke-dasharray="6 4"/></svg>entraîné sur images propres</span>
