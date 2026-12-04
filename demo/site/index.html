@@ -28,13 +28,14 @@
   .pipe .wires { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: visible; }
   .colhead { font-size: 12px; font-weight: 600; color: var(--muted); align-self: end; }
   .input { grid-column: 1; grid-row: 2 / span 3; align-self: start; }
-  .net { grid-column: 3; border: 1px solid var(--border); border-left: 4px solid; border-radius: 6px; padding: 10px 12px; background: #fff; }
+  .net { grid-column: 3; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; background: #fff; }
   .net b { display: block; font-size: 15px; }
   .net small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
-  .out { border-radius: 6px; padding: 10px 12px; background: #f1f3f5; margin-left: 10px; }
-  .out.ok { background: var(--ok-bg); } .out.ko { background: var(--ko-bg); }
+  .out { border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px; background: #fff; margin-left: 10px; }
+  .out .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   .out .pred { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .out.ok .pred { color: var(--ok); } .out.ko .pred { color: var(--ko); }
+  .out .verdict { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .out.ko .verdict { color: var(--ko); }
   .out .conf { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; margin-top: 4px; }
   .out .bar { flex: 1; height: 5px; background: rgba(0,0,0,.08); border-radius: 3px; }
   .out .bar i { display: block; height: 100%; border-radius: 3px; background: #8c959f; }
@@ -81,14 +82,14 @@
   <h1>Robustesse aux images corrompues</h1>
   <p class="intro">Trois modèles auto-supervisés, MAE, I-JEPA et LeJEPA, chacun entraîné une fois sur images propres et une fois sur images bruitées.
     Choisissez une photo du test d'Imagenette, une corruption et une sévérité, et regardez ce que chaque modèle y reconnaît.
-    Projet IMG1, <a href="https://github.com/yro7/BE_HDDL">code et résultats sur GitHub</a>.</p>
+    Projet IMG1, <a href="https://github.com/yro7/BE_HDDL" target="_blank" rel="noopener">code et résultats sur GitHub</a>.</p>
 
   <div id="app"><p class="intro">Chargement…</p></div>
 
   <footer>
     Chaque modèle est gelé ; une sonde linéaire, entraînée sur les images propres, lit la classe à partir de sa représentation.
     Les réponses ont été calculées à l'avance sur les images exactes du test corrompu du projet (19 corruptions de Hendrycks &amp; Dietterich, 5 sévérités).
-    « Bruit » : entraîné sur des images couvertes de bruit gaussien de sévérité 5.
+    « Entraîné sur bruit gaussien » : toutes les images d'entraînement (p = 1) couvertes de bruit gaussien de sévérité 5 (écart-type 0,38 sur des pixels entre 0 et 1), seed 0.
   </footer>
 </main>
 
@@ -122,10 +123,10 @@ function outputs() {
     if (!p) { el.className = "out na"; el.innerHTML = "pas encore disponible"; continue; }
     const ok = p[0] === label, pct = Math.round(p[1] * 100);
     el.className = `out ${ok ? "ok" : "ko"}`;
-    el.innerHTML = `<small class="lab">${tname}</small><div class="pred">${ok ? "✓" : "✗"} ${CLASSES[p[0]]}</div>
-      <div class="conf"><div class="bar"><i style="width:${pct}%"></i></div>${pct} %</div>`;
+    el.innerHTML = `<small class="lab">${tname}</small><div class="top"><span class="pred">${CLASSES[p[0]]}</span><span class="verdict">${ok ? "juste" : "faux"}</span></div>
+      <div class="conf" title="probabilité donnée par le modèle à sa réponse"><div class="bar"><i style="width:${pct}%"></i></div>${pct} %</div>`;
   }
-  $("truth").innerHTML = `Bonne réponse : <b>${CLASSES[label]}</b>`;
+  $("truth").innerHTML = `Bonne réponse : <b>${CLASSES[label]}</b>. Le pourcentage est la probabilité que le modèle donne à sa réponse, pour cette image.`;
 }
 
 function wires() {
@@ -194,7 +195,7 @@ async function main() {
           <div class="sevrow"><input type="range" id="sev" min="0" max="5" step="1"><output id="sevout"></output></div>
         </div>
         ${MODELS.map(([m, n, what], i) => `
-          <div class="net" id="net-${m}" style="grid-row:${i + 2};border-left-color:${COLOR[m]}"><b>${n}</b><small>${what}</small></div>
+          <div class="net" id="net-${m}" style="grid-row:${i + 2}"><b>${n}</b><small>${what}</small></div>
           ${TRAINS.map(([t], j) => `<div class="out" id="out-${m}-${t}" style="grid-row:${i + 2};grid-column:${5 + j}"></div>`).join("")}`).join("")}
         <div class="truth" id="truth" style="grid-row:5"></div>
       </div>
