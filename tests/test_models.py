@@ -260,3 +260,42 @@ def test_load_pilot_checkpoint(pilot_ckpt, imagenette, tmp_path):
     x = augment.to_eval(imagenette["test_x"][:16], 128)
     with torch.no_grad():
         torch.testing.assert_close(net.features(x)[0], net2.features(x)[0])
+
+
+# Adapter (public pretrained models), on CPU and without download: random weights
+
+
+def test_adapter_reads_out_the_mean_patch_token():
+    torch.manual_seed(0)
+    net = models.Adapter("deit_tiny_patch16_224", pretrained=False).eval()
+    x = torch.randn(2, 3, 224, 224)
+    with torch.no_grad():
+        feat, emb = net.features(x)
+        tokens = net.backbone.forward_features(x)
+    assert net.backbone.num_prefix_tokens == 1 and feat.shape == (2, 192) and emb is feat
+    torch.testing.assert_close(feat, tokens[:, 1:].mean(1))
+
+
+def test_adapter_loads_the_given_key_of_a_ddp_checkpoint(tmp_path):
+    """The official I-JEPA format: encoder and target_encoder under 'module.'; the Adapter takes the one asked."""
+    import timm
+    torch.manual_seed(0)
+    enc, tgt = (timm.create_model("deit_tiny_patch16_224", num_classes=0) for _ in range(2))
+    torch.save({k: {"module." + n: v for n, v in m.state_dict().items()} for k, m in
+                (("encoder", enc), ("target_encoder", tgt))}, tmp_path / "ckpt.pth.tar")
+    net = models.Adapter("deit_tiny_patch16_224", tmp_path / "ckpt.pth.tar", "target_encoder")
+    for k, v in net.backbone.state_dict().items():
+        torch.testing.assert_close(v, tgt.state_dict()[k], rtol=0, atol=0)
+
+
+def test_adapter_refuses_another_normalization():
+    with pytest.raises(AssertionError):
+        models.Adapter("vit_tiny_patch16_224.augreg_in21k", pretrained=False)  # mean 0.5, not ImageNet's
+
+
+def test_save_pretrained_and_load(tmp_path):
+    models.save_pretrained(tmp_path / "model.pt", "deit_tiny_patch16_224", 224, "imagenette", pretrained=False)
+    net, cfg = models.load(tmp_path / "model.pt", device="cpu")
+    assert cfg["method"] == "pretrained" and cfg["res"] == 224 and cfg["dataset"] == "imagenette"
+    assert isinstance(net, models.Adapter) and not net.training
+    assert net.features(torch.randn(1, 3, 224, 224))[0].shape == (1, 192)
