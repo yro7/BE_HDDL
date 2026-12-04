@@ -13,6 +13,8 @@ Expériences :
   test_corrompu.ipynb évalue aussi ces modèles sur le test corrompu, ce qui fait le pont avec test_corruption.
 - exp_2_backdoor (travail préliminaire) : backdoors à petit p, l'attaque connue pour marcher à petit p sur le SSL contrastif.
   Un déclencheur furtif ne passe pas. Un déclencheur flagrant passe à 21 % avec la recette par défaut, jusqu'à 59 % quand on baisse λ et 94 % avec VICReg à la place de SIGReg. Le poids du régulariseur est le seul levier qui a fait bouger l'attaque.
+  Mais l'échec du déclencheur furtif vient du redimensionnement 160 → 128 px, qui efface ses hautes fréquences : ce n'est pas une preuve de robustesse.
+- exp_3_ctrl (en cours) : CTRL dans son cadre d'origine (CIFAR-10 en 32 px, code des auteurs, 1 % d'empoisonnement). On reproduit d'abord le résultat du papier sur SimCLR (ASR 85 %), puis on lance la même attaque sur LeJEPA (même code, seule la perte change) et sur I-JEPA (code de Mehdi).
 
 
 Bilan :
