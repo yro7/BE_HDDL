@@ -24,18 +24,16 @@ Tout est calculé à l'avance : la page est un Space statique (gratuit, sans mod
 
 ## Mettre à jour le Space
 
-1. Sur chaque machine qui a des checkpoints (LeJEPA chez Marin, I-JEPA et MAE chez Mehdi), depuis la racine du dépôt :
-   ```bash
-   bash scripts/py.sh demo/export.py
-   ```
-   Il exporte les modèles qu'il trouve et saute les autres. Pour chacun, il affiche la précision de la sonde sur le test propre à côté de celle du JSON : elles doivent être proches.
-   Un checkpoint qui a changé de place : `--ckpt lejepa_propre=/chemin/model.pt`.
+Sur chaque machine qui a des checkpoints (LeJEPA chez Marin, I-JEPA et MAE chez Mehdi), depuis la racine du dépôt :
+```bash
+git fetch && git switch demo && git pull
+bash demo/publish.sh
+```
+Le script lance `export.py` (images et réponses des modèles trouvés, les autres sont sautés), se connecte à Hugging Face (token de type Write, demandé la première fois) et envoie `demo/site/` au Space en pull request.
+Le propriétaire du Space la valide ensuite dans l'onglet Community du Space.
 
-2. Envoyer le résultat (`pip install -U huggingface_hub`, `hf auth login` avec un token en écriture) :
-   ```bash
-   hf upload Ykuzaa/ssl-robustesse-corruptions demo/site . --repo-type space
-   ```
-   Depuis chaque machine : les fichiers déjà envoyés par l'autre restent.
+`export.py` affiche pour chaque modèle la précision de la sonde sur le test propre à côté de celle du JSON : elles doivent être proches.
+Un checkpoint qui a changé de place : `bash scripts/py.sh demo/export.py --ckpt lejepa_propre=/chemin/model.pt`, puis relancer `publish.sh`.
 
 Tester en local : `python -m http.server -d demo/site 8000`, puis ouvrir http://localhost:8000.
 Tant que `gallery.json` n'est pas là, la page affiche « démo en préparation ».
