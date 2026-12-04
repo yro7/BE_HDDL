@@ -11,7 +11,7 @@ C'est le test de l'ingrédient de JEPA : on lui enlève la prédiction dans l'es
 
 Ce qui change par rapport à l'exp 3 : seulement le modèle.
 
-- MAE (He et al. 2022, https://arxiv.org/abs/2111.06377), code officiel de Meta copié dans `src/lejepa_kit/_mae/` (licence CC BY-NC 4.0)
+- MAE (He et al. 2022, https://arxiv.org/abs/2111.06377), code officiel de Meta copié dans `src/ssl_kit/_mae/` (licence CC BY-NC 4.0)
 - un encodeur qui ne voit que 25 % des patches, un décodeur qui reconstruit les pixels des patches masqués. Loss : erreur quadratique sur les patches masqués, pixels normalisés par patch
 - même encodeur que I-JEPA : ViT-S/8 à 128 px, grille 16 x 16
 - recette officielle de Meta, sauf epochs et batch, pris à LeJEPA et I-JEPA (200, 256) pour la comparaison ; lr de base 1,5e-4 mis à l'échelle du batch, warmup 10 epochs (même fraction que les 40 sur 800 du papier)

@@ -1,7 +1,7 @@
 """Downloads Imagenette (fast.ai, 160 px version) and converts it to uint8 arrays (N, 160, 160, 3).
 
 Usage: bash scripts/py.sh scripts/prepare_data.py
-Output: $HDDL_SCRATCH/data/imagenette/{train,test}_{x,y}.npy, read by lejepa_kit.data. The archive is deleted afterwards.
+Output: $HDDL_SCRATCH/data/imagenette/{train,test}_{x,y}.npy, read by ssl_kit.data. The archive is deleted afterwards.
 Each image is resized (bicubic) so that its short side is 160 px, then center-cropped to a square.
 """
 

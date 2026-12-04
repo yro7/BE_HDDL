@@ -1,4 +1,4 @@
-"""Tests for lejepa_kit.pretrain.
+"""Tests for ssl_kit.pretrain.
 
 Fast: a ResNet-18 trained for a few steps on random images. Most of their time is cuDNN autotuning,
 paid once per process by the first pretrain (torch.compile itself hits the on-disk cache).
@@ -14,8 +14,8 @@ import pytest
 import torch
 import torch.nn as nn
 
-from lejepa_kit import models, runs
-from lejepa_kit import pretrain as P
+from ssl_kit import models, runs
+from ssl_kit import pretrain as P
 
 FLAGS = [(torch.backends.cudnn, "benchmark"), (torch.backends.cudnn, "allow_tf32"),
          (torch.backends.cuda.matmul, "allow_tf32")]

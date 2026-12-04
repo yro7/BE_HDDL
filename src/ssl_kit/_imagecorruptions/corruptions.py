@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Copied from imagecorruptions 1.1.2 (https://github.com/bethgelab/imagecorruptions, Apache 2.0, see LICENSE).
-# Modified for lejepa_kit, numpy 2 / scikit-image 0.26 / scipy 1.18. Changes, all marked "lejepa_kit:":
+# Modified for ssl_kit, numpy 2 / scikit-image 0.26 / scipy 1.18. Changes, all marked "ssl_kit:":
 #   - gaussian(multichannel=True) -> gaussian(channel_axis=-1) (gaussian_blur, glass_blur)
 #   - np.float_ -> np.float64 (plasma_fractal, used by fog)
 #   - map_coordinates imported from scipy.ndimage (scipy.ndimage.interpolation is deprecated)
@@ -19,12 +19,12 @@ from skimage.filters import gaussian
 from io import BytesIO
 import cv2
 from scipy.ndimage import zoom as scizoom
-from scipy.ndimage import map_coordinates  # lejepa_kit: was scipy.ndimage.interpolation
+from scipy.ndimage import map_coordinates  # ssl_kit: was scipy.ndimage.interpolation
 import warnings
 import os
 from importlib.util import find_spec
 
-# lejepa_kit: the frost images stay in the installed package (2 MB), pkg_resources is deprecated
+# ssl_kit: the frost images stay in the installed package (2 MB), pkg_resources is deprecated
 FROST_DIR = os.path.join(find_spec('imagecorruptions').submodule_search_locations[0], 'frost')
 
 
@@ -54,7 +54,7 @@ def plasma_fractal(mapsize=256, wibbledecay=3):
     'mapsize' must be a power of two.
     """
     assert (mapsize & (mapsize - 1) == 0)
-    maparray = np.empty((mapsize, mapsize), dtype=np.float64)  # lejepa_kit: was np.float_
+    maparray = np.empty((mapsize, mapsize), dtype=np.float64)  # ssl_kit: was np.float_
     maparray[0, 0] = 0
     stepsize = mapsize
     wibble = 100
@@ -182,7 +182,7 @@ def shot_noise(x, severity=1):
 def impulse_noise(x, severity=1):
     c = [.03, .06, .09, 0.17, 0.27][severity - 1]
 
-    # lejepa_kit: skimage >= 0.19 draws from its own unseeded rng, seed it from np.random
+    # ssl_kit: skimage >= 0.19 draws from its own unseeded rng, seed it from np.random
     x = sk.util.random_noise(np.array(x) / 255., mode='s&p', amount=c,
                              rng=np.random.randint(2 ** 32))
     return np.clip(x, 0, 1) * 255
@@ -198,7 +198,7 @@ def speckle_noise(x, severity=1):
 def gaussian_blur(x, severity=1):
     c = [1, 2, 3, 4, 6][severity - 1]
 
-    x = gaussian(np.array(x) / 255., sigma=c, channel_axis=-1)  # lejepa_kit: was multichannel=True
+    x = gaussian(np.array(x) / 255., sigma=c, channel_axis=-1)  # ssl_kit: was multichannel=True
     return np.clip(x, 0, 1) * 255
 
 
@@ -208,7 +208,7 @@ def glass_blur(x, severity=1):
         severity - 1]
 
     x = np.uint8(
-        gaussian(np.array(x) / 255., sigma=c[0], channel_axis=-1) * 255)  # lejepa_kit: was multichannel=True
+        gaussian(np.array(x) / 255., sigma=c[0], channel_axis=-1) * 255)  # ssl_kit: was multichannel=True
     x_shape = np.array(x).shape
 
     # locally shuffle pixels
@@ -220,7 +220,7 @@ def glass_blur(x, severity=1):
                 # swap
                 x[h, w], x[h_prime, w_prime] = x[h_prime, w_prime], x[h, w]
 
-    return np.clip(gaussian(x / 255., sigma=c[0], channel_axis=-1), 0,  # lejepa_kit: was multichannel=True
+    return np.clip(gaussian(x / 255., sigma=c[0], channel_axis=-1), 0,  # ssl_kit: was multichannel=True
                    1) * 255
 
 
@@ -324,7 +324,7 @@ def frost(x, severity=1):
          (0.6, 0.75)][severity - 1]
 
     idx = np.random.randint(5)
-    filename = [os.path.join(FROST_DIR, f)  # lejepa_kit: was resource_filename
+    filename = [os.path.join(FROST_DIR, f)  # ssl_kit: was resource_filename
                 for f in ('frost1.png', 'frost2.png', 'frost3.png',
                           'frost4.jpg', 'frost5.jpg', 'frost6.jpg')][idx]
     frost = cv2.imread(filename)

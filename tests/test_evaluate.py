@@ -11,9 +11,9 @@ import numpy as np
 import pytest
 import torch
 
-from lejepa_kit import corrupt, data, models, runs
-from lejepa_kit.metrics import probes
-from lejepa_kit.evaluate import evaluate
+from ssl_kit import corrupt, data, models, runs
+from ssl_kit.metrics import probes
+from ssl_kit.evaluate import evaluate
 
 RES, SIZE = 32, 40
 CFG = {"dataset": "fake", "arch": "resnet18", "res": RES, "V": 2, "lamb": 0.02}

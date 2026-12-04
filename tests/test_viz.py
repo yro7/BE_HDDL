@@ -8,8 +8,8 @@ import pytest
 import torch
 from threadpoolctl import threadpool_limits
 
-from lejepa_kit import corrupt, data, models, runs, viz
-from lejepa_kit.features import FeatureCache
+from ssl_kit import corrupt, data, models, runs, viz
+from ssl_kit.features import FeatureCache
 
 RES, SIZE = 32, 40
 CFG = {"dataset": "fake", "arch": "resnet18", "res": RES}

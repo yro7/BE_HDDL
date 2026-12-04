@@ -79,7 +79,7 @@ def git_state():
         return {"commit": None, "dirty": None}
     # results written by the runs themselves are not code. -uall: list untracked files one by one, else a new
     # experiment folder shows up as a single entry and the exclude cannot see its results inside
-    code = ["src/lejepa_kit", "experiments", ":(exclude)experiments/*/results/*"]
+    code = ["src/ssl_kit", "experiments", ":(exclude)experiments/*/results/*"]
     dirty = bool(git("status", "--porcelain", "-uall", "--", *code)) if commit else None
     return {"commit": commit, "dirty": dirty}
 

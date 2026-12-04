@@ -10,7 +10,7 @@ I-JEPA perd-il plus que LeJEPA quand une partie du train est corrompue ? Et devi
 
 Ce qui change par rapport à l'exp 1 : seulement le modèle.
 
-- I-JEPA (Assran et al. 2023, https://arxiv.org/abs/2301.08243), code officiel de Meta copié dans `src/lejepa_kit/_ijepa/` (licence CC BY-NC 4.0)
+- I-JEPA (Assran et al. 2023, https://arxiv.org/abs/2301.08243), code officiel de Meta copié dans `src/ssl_kit/_ijepa/` (licence CC BY-NC 4.0)
 - un encodeur de contexte et un prédicteur appris, un encodeur cible en moyenne mobile (EMA). La loss compare, dans l'espace latent, les blocs masqués prédits à ceux de l'encodeur cible. Pas de SIGReg, pas de vues multiples
 - ViT-S/8 à 128 px : grille 16 x 16, celle d'ImageNet 224 px en patch 14, donc les échelles de masques officielles s'appliquent telles quelles
 - recette officielle de Meta, sauf epochs et batch, pris à LeJEPA (200, 256) pour la comparaison ; lr mis à l'échelle du batch (1,25e-4)

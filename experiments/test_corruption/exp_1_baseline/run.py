@@ -26,9 +26,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "src"))
-from lejepa_kit import data, runs  # noqa: E402
-from lejepa_kit.evaluate import evaluate  # noqa: E402
-from lejepa_kit.pretrain import Config, pretrain  # noqa: E402
+from ssl_kit import data, runs  # noqa: E402
+from ssl_kit.evaluate import evaluate  # noqa: E402
+from ssl_kit.pretrain import Config, pretrain  # noqa: E402
 
 SEEDS = (0, 1, 2, 3, 4)  # the seed-to-seed spread of the CE is the noise floor of the whole track
 EPOCHS = Config().save_epochs  # intermediate checkpoints kept by pretrain: the effective-robustness line

@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import torch
 
-from lejepa_kit import loss
+from ssl_kit import loss
 
 
 def gen(seed=0):

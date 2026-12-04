@@ -1,4 +1,4 @@
-"""MAE against the official code (facebookresearch/mae, copied in lejepa_kit/_mae).
+"""MAE against the official code (facebookresearch/mae, copied in ssl_kit/_mae).
 
 The model is the official file. What is ours, and tested here against the official models_mae.py / lr_sched.py /
 main_pretrain.py: the build, the loss with a given mask, the lr schedule, the weight decay groups, the read-out
@@ -10,9 +10,9 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from lejepa_kit import mae, models
-from lejepa_kit._mae import models_mae
-from lejepa_kit._mae.lr_sched import adjust_learning_rate
+from ssl_kit import mae, models
+from ssl_kit._mae import models_mae
+from ssl_kit._mae.lr_sched import adjust_learning_rate
 
 CFG = mae.Config()
 
@@ -105,7 +105,7 @@ def test_save_load_and_features(tmp_path):
 
 def test_encoder_is_the_size_of_ijepa_encoder():
     """Same ViT-S/8: the encoders of the two methods are the same size, only the decoder differs."""
-    from lejepa_kit import ijepa
+    from ssl_kit import ijepa
     n_mae = mae.count_encoder(mae.build(CFG))
     n_ijepa = sum(p.numel() for p in ijepa.build(ijepa.Config()).encoder.parameters())
     assert abs(n_mae - n_ijepa) / n_ijepa < 0.01  # MAE has a cls token and a frozen sin-cos pos_embed, I-JEPA none

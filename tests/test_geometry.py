@@ -6,7 +6,7 @@ import pytest
 import torch
 from sklearn.metrics import silhouette_score
 
-from lejepa_kit.metrics import geometry as G
+from ssl_kit.metrics import geometry as G
 
 N, D = 4000, 128
 
