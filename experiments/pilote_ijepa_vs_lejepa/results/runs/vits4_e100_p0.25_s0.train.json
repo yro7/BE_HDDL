@@ -1,0 +1,51 @@
+{
+ "config": {
+  "dataset": "cifar10",
+  "arch": "vit_small",
+  "patch": 4,
+  "res": 32,
+  "epochs": 100,
+  "bs": 256,
+  "V": 4,
+  "lr": 0.0005,
+  "wd": 0.05,
+  "final_lr_ratio": 0.5,
+  "lamb": 0.02,
+  "proj_dim": 16,
+  "seed": 0,
+  "eval_every": 10,
+  "save_epochs": [
+   5,
+   10,
+   25,
+   50
+  ],
+  "p": 0.25,
+  "corruption": "gaussian_noise",
+  "sigma": 0.1,
+  "noise_seed": 0,
+  "n_noisy": 12500
+ },
+ "git": {
+  "commit": "e8df956",
+  "dirty": true
+ },
+ "gpu": "NVIDIA L40S",
+ "params_backbone": 21338496,
+ "params_total": 26823568,
+ "n_train": 50000,
+ "train_min": 50.5,
+ "epochs_done": 100,
+ "diverged": false,
+ "peak_mem_GB": 12.0,
+ "final": {
+  "epoch": 100,
+  "time_min": 50.49,
+  "lr": 0.0002500000016551606,
+  "loss": 0.10913,
+  "inv": 0.083,
+  "sig": 1.38942,
+  "probe": 0.80781,
+  "online_acc": 0.8169
+ }
+}

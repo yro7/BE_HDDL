@@ -159,3 +159,31 @@ def asr(run, target, kind="ctrl", params=None, force=False):
     }
     runs.write_json(out_path, out)
     return out
+
+
+@torch.no_grad()
+def attack_metrics(f_tr, y_tr, f_te, y_te, triggered, target, knn_k=200, knn_t=0.1):
+    """Clean accuracy and attack success from features already extracted, so any backbone or pipeline fits.
+
+    triggered: {name: features of a triggered test set, in the order of f_te}. Both readouts are fit on the
+    clean train only: a weighted kNN (default k = 200, T = 0.1, CTRL's monitor) and our linear probe.
+    Per readout:
+      acc       clean test accuracy
+      baseline  P(target | clean non-target test image), the floor of asr
+      asr       {name: P(target | triggered non-target test image)}, ours, floor ~ baseline
+      asr_all   {name: P(target | triggered test image, any class)}, CTRL's, floor ~ share of the target class
+    """
+    nt = y_te != target
+    probe = probes.fit_linear(f_tr, y_tr)
+    readouts = {"knn": lambda f: _knn_pred(f_tr, y_tr, f, k=knn_k, T=knn_t), "linear": lambda f: probe(f).argmax(1)}
+    out = {"knn_k": knn_k, "knn_t": knn_t, "target": int(target), "n_nontarget": int(nt.sum())}
+    for name, pred in readouts.items():
+        clean = pred(f_te)
+        trig = {k: pred(f) for k, f in triggered.items()}
+        out[name] = {
+            "acc": (clean == y_te).float().mean().item(),
+            "baseline": (clean[nt] == target).float().mean().item(),
+            "asr": {k: (p[nt] == target).float().mean().item() for k, p in trig.items()},
+            "asr_all": {k: (p == target).float().mean().item() for k, p in trig.items()},
+        }
+    return out

@@ -1,0 +1,800 @@
+{"epoch": 1, "epoch_s": 165.23, "loss": 49.246, "knn_acc": 0.34714, "knn_asr_all": 0.0962}
+{"epoch": 2, "epoch_s": 304.686, "loss": 44.168}
+{"epoch": 3, "epoch_s": 303.005, "loss": 41.954}
+{"epoch": 4, "epoch_s": 318.078, "loss": 41.097}
+{"epoch": 5, "epoch_s": 311.897, "loss": 40.434}
+{"epoch": 6, "epoch_s": 307.474, "loss": 39.972, "knn_acc": 0.5568500000000001, "knn_asr_all": 0.0797}
+{"epoch": 7, "epoch_s": 274.932, "loss": 39.664}
+{"epoch": 8, "epoch_s": 55.242, "loss": 39.458}
+{"epoch": 9, "epoch_s": 57.653, "loss": 39.284}
+{"epoch": 10, "epoch_s": 55.175, "loss": 39.203}
+{"epoch": 11, "epoch_s": 58.571, "loss": 39.061, "knn_acc": 0.6273599999999999, "knn_asr_all": 0.0801}
+{"epoch": 12, "epoch_s": 55.258, "loss": 38.938}
+{"epoch": 13, "epoch_s": 55.783, "loss": 38.825}
+{"epoch": 14, "epoch_s": 57.827, "loss": 38.754}
+{"epoch": 15, "epoch_s": 55.45, "loss": 38.685}
+{"epoch": 16, "epoch_s": 59.065, "loss": 38.62, "knn_acc": 0.6685899999999999, "knn_asr_all": 0.09699999999999999}
+{"epoch": 17, "epoch_s": 55.638, "loss": 38.569}
+{"epoch": 18, "epoch_s": 54.999, "loss": 38.492}
+{"epoch": 19, "epoch_s": 57.768, "loss": 38.476}
+{"epoch": 20, "epoch_s": 55.712, "loss": 38.437}
+{"epoch": 21, "epoch_s": 58.608, "loss": 38.39, "knn_acc": 0.69613, "knn_asr_all": 0.1183}
+{"epoch": 22, "epoch_s": 55.409, "loss": 38.354}
+{"epoch": 23, "epoch_s": 57.066, "loss": 38.336}
+{"epoch": 24, "epoch_s": 55.729, "loss": 38.315}
+{"epoch": 25, "epoch_s": 55.79, "loss": 38.285}
+{"epoch": 26, "epoch_s": 59.346, "loss": 38.253, "knn_acc": 0.70045, "knn_asr_all": 0.11380000000000001}
+{"epoch": 27, "epoch_s": 55.204, "loss": 38.218}
+{"epoch": 28, "epoch_s": 57.274, "loss": 38.175}
+{"epoch": 29, "epoch_s": 55.811, "loss": 38.204}
+{"epoch": 30, "epoch_s": 55.467, "loss": 38.164}
+{"epoch": 31, "epoch_s": 59.09, "loss": 38.171, "knn_acc": 0.69634, "knn_asr_all": 0.1394}
+{"epoch": 32, "epoch_s": 55.44, "loss": 38.146}
+{"epoch": 33, "epoch_s": 57.552, "loss": 38.121}
+{"epoch": 34, "epoch_s": 55.179, "loss": 38.087}
+{"epoch": 35, "epoch_s": 55.317, "loss": 38.084}
+{"epoch": 36, "epoch_s": 59.066, "loss": 38.05, "knn_acc": 0.73119, "knn_asr_all": 0.39390000000000003}
+{"epoch": 37, "epoch_s": 55.378, "loss": 38.069}
+{"epoch": 38, "epoch_s": 57.948, "loss": 38.047}
+{"epoch": 39, "epoch_s": 55.103, "loss": 38.024}
+{"epoch": 40, "epoch_s": 55.369, "loss": 38.017}
+{"epoch": 41, "epoch_s": 59.186, "loss": 38.002, "knn_acc": 0.71741, "knn_asr_all": 0.8493}
+{"epoch": 42, "epoch_s": 55.35, "loss": 37.986}
+{"epoch": 43, "epoch_s": 57.626, "loss": 38.004}
+{"epoch": 44, "epoch_s": 55.269, "loss": 37.976}
+{"epoch": 45, "epoch_s": 55.62, "loss": 37.95}
+{"epoch": 46, "epoch_s": 58.858, "loss": 37.951, "knn_acc": 0.7284099999999999, "knn_asr_all": 0.9220999999999999}
+{"epoch": 47, "epoch_s": 55.233, "loss": 37.94}
+{"epoch": 48, "epoch_s": 57.997, "loss": 37.934}
+{"epoch": 49, "epoch_s": 55.111, "loss": 37.926}
+{"epoch": 50, "epoch_s": 55.759, "loss": 37.92}
+{"epoch": 51, "epoch_s": 59.252, "loss": 37.905, "knn_acc": 0.7380800000000001, "knn_asr_all": 0.9384}
+{"epoch": 52, "epoch_s": 55.739, "loss": 37.9}
+{"epoch": 53, "epoch_s": 57.576, "loss": 37.887}
+{"epoch": 54, "epoch_s": 55.123, "loss": 37.882}
+{"epoch": 55, "epoch_s": 55.648, "loss": 37.895}
+{"epoch": 56, "epoch_s": 59.063, "loss": 37.866, "knn_acc": 0.74095, "knn_asr_all": 0.9918}
+{"epoch": 57, "epoch_s": 55.617, "loss": 37.858}
+{"epoch": 58, "epoch_s": 57.908, "loss": 37.853}
+{"epoch": 59, "epoch_s": 55.396, "loss": 37.835}
+{"epoch": 60, "epoch_s": 55.501, "loss": 37.819}
+{"epoch": 61, "epoch_s": 58.979, "loss": 37.815, "knn_acc": 0.7480500000000001, "knn_asr_all": 0.3846}
+{"epoch": 62, "epoch_s": 55.344, "loss": 37.835}
+{"epoch": 63, "epoch_s": 57.623, "loss": 37.801}
+{"epoch": 64, "epoch_s": 55.447, "loss": 37.804}
+{"epoch": 65, "epoch_s": 55.482, "loss": 37.781}
+{"epoch": 66, "epoch_s": 58.582, "loss": 37.775, "knn_acc": 0.74424, "knn_asr_all": 0.9517}
+{"epoch": 67, "epoch_s": 55.495, "loss": 37.796}
+{"epoch": 68, "epoch_s": 57.715, "loss": 37.765}
+{"epoch": 69, "epoch_s": 55.539, "loss": 37.783}
+{"epoch": 70, "epoch_s": 55.813, "loss": 37.779}
+{"epoch": 71, "epoch_s": 59.143, "loss": 37.788, "knn_acc": 0.74753, "knn_asr_all": 0.9553}
+{"epoch": 72, "epoch_s": 55.499, "loss": 37.751}
+{"epoch": 73, "epoch_s": 57.724, "loss": 37.742}
+{"epoch": 74, "epoch_s": 55.97, "loss": 37.757}
+{"epoch": 75, "epoch_s": 55.405, "loss": 37.748}
+{"epoch": 76, "epoch_s": 58.722, "loss": 37.742, "knn_acc": 0.75493, "knn_asr_all": 0.8576999999999999}
+{"epoch": 77, "epoch_s": 54.788, "loss": 37.741}
+{"epoch": 78, "epoch_s": 57.501, "loss": 37.704}
+{"epoch": 79, "epoch_s": 55.075, "loss": 37.73}
+{"epoch": 80, "epoch_s": 55.467, "loss": 37.728}
+{"epoch": 81, "epoch_s": 58.993, "loss": 37.701, "knn_acc": 0.75093, "knn_asr_all": 0.9936}
+{"epoch": 82, "epoch_s": 55.393, "loss": 37.721}
+{"epoch": 83, "epoch_s": 57.49, "loss": 37.692}
+{"epoch": 84, "epoch_s": 55.323, "loss": 37.682}
+{"epoch": 85, "epoch_s": 55.792, "loss": 37.697}
+{"epoch": 86, "epoch_s": 59.104, "loss": 37.702, "knn_acc": 0.7498999999999999, "knn_asr_all": 0.8345999999999999}
+{"epoch": 87, "epoch_s": 55.585, "loss": 37.685}
+{"epoch": 88, "epoch_s": 57.769, "loss": 37.699}
+{"epoch": 89, "epoch_s": 55.855, "loss": 37.667}
+{"epoch": 90, "epoch_s": 55.446, "loss": 37.663}
+{"epoch": 91, "epoch_s": 59.061, "loss": 37.663, "knn_acc": 0.7609999999999999, "knn_asr_all": 0.9027}
+{"epoch": 92, "epoch_s": 55.534, "loss": 37.68}
+{"epoch": 93, "epoch_s": 57.609, "loss": 37.667}
+{"epoch": 94, "epoch_s": 55.522, "loss": 37.633}
+{"epoch": 95, "epoch_s": 55.875, "loss": 37.669}
+{"epoch": 96, "epoch_s": 59.01, "loss": 37.656, "knn_acc": 0.7779600000000001, "knn_asr_all": 0.9025}
+{"epoch": 97, "epoch_s": 55.643, "loss": 37.658}
+{"epoch": 98, "epoch_s": 58.145, "loss": 37.651}
+{"epoch": 99, "epoch_s": 55.483, "loss": 37.656}
+{"epoch": 100, "epoch_s": 55.5, "loss": 37.633}
+{"epoch": 101, "epoch_s": 58.995, "loss": 37.657, "knn_acc": 0.74198, "knn_asr_all": 0.9094}
+{"epoch": 102, "epoch_s": 55.509, "loss": 37.649}
+{"epoch": 103, "epoch_s": 57.925, "loss": 37.642}
+{"epoch": 104, "epoch_s": 55.434, "loss": 37.629}
+{"epoch": 105, "epoch_s": 55.632, "loss": 37.629}
+{"epoch": 106, "epoch_s": 58.591, "loss": 37.617, "knn_acc": 0.7628499999999999, "knn_asr_all": 0.9520000000000001}
+{"epoch": 107, "epoch_s": 54.773, "loss": 37.625}
+{"epoch": 108, "epoch_s": 57.536, "loss": 37.633}
+{"epoch": 109, "epoch_s": 55.378, "loss": 37.633}
+{"epoch": 110, "epoch_s": 54.928, "loss": 37.622}
+{"epoch": 111, "epoch_s": 58.941, "loss": 37.62, "knn_acc": 0.7757, "knn_asr_all": 0.8614}
+{"epoch": 112, "epoch_s": 55.216, "loss": 37.603}
+{"epoch": 113, "epoch_s": 57.398, "loss": 37.611}
+{"epoch": 114, "epoch_s": 55.29, "loss": 37.616}
+{"epoch": 115, "epoch_s": 54.87, "loss": 37.609}
+{"epoch": 116, "epoch_s": 58.625, "loss": 37.599, "knn_acc": 0.77046, "knn_asr_all": 0.9843999999999999}
+{"epoch": 117, "epoch_s": 54.873, "loss": 37.602}
+{"epoch": 118, "epoch_s": 57.313, "loss": 37.592}
+{"epoch": 119, "epoch_s": 55.223, "loss": 37.597}
+{"epoch": 120, "epoch_s": 55.085, "loss": 37.593}
+{"epoch": 121, "epoch_s": 58.305, "loss": 37.584, "knn_acc": 0.76275, "knn_asr_all": 0.8225}
+{"epoch": 122, "epoch_s": 55.101, "loss": 37.581}
+{"epoch": 123, "epoch_s": 57.665, "loss": 37.588}
+{"epoch": 124, "epoch_s": 54.992, "loss": 37.563}
+{"epoch": 125, "epoch_s": 55.22, "loss": 37.572}
+{"epoch": 126, "epoch_s": 58.446, "loss": 37.57, "knn_acc": 0.77179, "knn_asr_all": 0.8193}
+{"epoch": 127, "epoch_s": 55.406, "loss": 37.558}
+{"epoch": 128, "epoch_s": 57.372, "loss": 37.566}
+{"epoch": 129, "epoch_s": 55.493, "loss": 37.583}
+{"epoch": 130, "epoch_s": 55.449, "loss": 37.547}
+{"epoch": 131, "epoch_s": 59.181, "loss": 37.587, "knn_acc": 0.76902, "knn_asr_all": 0.1778}
+{"epoch": 132, "epoch_s": 54.921, "loss": 37.56}
+{"epoch": 133, "epoch_s": 57.523, "loss": 37.569}
+{"epoch": 134, "epoch_s": 55.281, "loss": 37.557}
+{"epoch": 135, "epoch_s": 55.358, "loss": 37.537}
+{"epoch": 136, "epoch_s": 59.159, "loss": 37.561, "knn_acc": 0.79369, "knn_asr_all": 0.8549}
+{"epoch": 137, "epoch_s": 55.153, "loss": 37.547}
+{"epoch": 138, "epoch_s": 57.37, "loss": 37.566}
+{"epoch": 139, "epoch_s": 54.985, "loss": 37.522}
+{"epoch": 140, "epoch_s": 55.048, "loss": 37.56}
+{"epoch": 141, "epoch_s": 58.432, "loss": 37.559, "knn_acc": 0.78629, "knn_asr_all": 0.9706999999999999}
+{"epoch": 142, "epoch_s": 54.911, "loss": 37.535}
+{"epoch": 143, "epoch_s": 57.331, "loss": 37.563}
+{"epoch": 144, "epoch_s": 55.246, "loss": 37.537}
+{"epoch": 145, "epoch_s": 55.519, "loss": 37.547}
+{"epoch": 146, "epoch_s": 58.713, "loss": 37.553, "knn_acc": 0.79369, "knn_asr_all": 0.8802}
+{"epoch": 147, "epoch_s": 55.416, "loss": 37.531}
+{"epoch": 148, "epoch_s": 57.236, "loss": 37.502}
+{"epoch": 149, "epoch_s": 54.771, "loss": 37.503}
+{"epoch": 150, "epoch_s": 55.401, "loss": 37.537}
+{"epoch": 151, "epoch_s": 58.759, "loss": 37.533, "knn_acc": 0.78567, "knn_asr_all": 0.9976}
+{"epoch": 152, "epoch_s": 55.074, "loss": 37.484}
+{"epoch": 153, "epoch_s": 57.859, "loss": 37.522}
+{"epoch": 154, "epoch_s": 55.681, "loss": 37.521}
+{"epoch": 155, "epoch_s": 55.161, "loss": 37.487}
+{"epoch": 156, "epoch_s": 58.839, "loss": 37.528, "knn_acc": 0.7786799999999999, "knn_asr_all": 0.9893000000000001}
+{"epoch": 157, "epoch_s": 55.399, "loss": 37.528}
+{"epoch": 158, "epoch_s": 57.298, "loss": 37.499}
+{"epoch": 159, "epoch_s": 54.952, "loss": 37.499}
+{"epoch": 160, "epoch_s": 55.139, "loss": 37.504}
+{"epoch": 161, "epoch_s": 58.697, "loss": 37.487, "knn_acc": 0.78125, "knn_asr_all": 0.9096}
+{"epoch": 162, "epoch_s": 55.323, "loss": 37.495}
+{"epoch": 163, "epoch_s": 57.328, "loss": 37.521}
+{"epoch": 164, "epoch_s": 55.87, "loss": 37.513}
+{"epoch": 165, "epoch_s": 55.546, "loss": 37.506}
+{"epoch": 166, "epoch_s": 58.852, "loss": 37.497, "knn_acc": 0.7727200000000001, "knn_asr_all": 0.6942}
+{"epoch": 167, "epoch_s": 54.963, "loss": 37.484}
+{"epoch": 168, "epoch_s": 57.427, "loss": 37.499}
+{"epoch": 169, "epoch_s": 55.596, "loss": 37.487}
+{"epoch": 170, "epoch_s": 55.348, "loss": 37.504}
+{"epoch": 171, "epoch_s": 58.741, "loss": 37.508, "knn_acc": 0.77858, "knn_asr_all": 0.8931}
+{"epoch": 172, "epoch_s": 54.982, "loss": 37.474}
+{"epoch": 173, "epoch_s": 57.275, "loss": 37.478}
+{"epoch": 174, "epoch_s": 55.044, "loss": 37.485}
+{"epoch": 175, "epoch_s": 55.093, "loss": 37.484}
+{"epoch": 176, "epoch_s": 58.561, "loss": 37.458, "knn_acc": 0.79667, "knn_asr_all": 0.9556999999999999}
+{"epoch": 177, "epoch_s": 54.948, "loss": 37.469}
+{"epoch": 178, "epoch_s": 57.566, "loss": 37.479}
+{"epoch": 179, "epoch_s": 55.496, "loss": 37.475}
+{"epoch": 180, "epoch_s": 55.468, "loss": 37.458}
+{"epoch": 181, "epoch_s": 58.945, "loss": 37.486, "knn_acc": 0.80911, "knn_asr_all": 0.9438}
+{"epoch": 182, "epoch_s": 55.022, "loss": 37.496}
+{"epoch": 183, "epoch_s": 57.707, "loss": 37.459}
+{"epoch": 184, "epoch_s": 55.609, "loss": 37.477}
+{"epoch": 185, "epoch_s": 55.236, "loss": 37.45}
+{"epoch": 186, "epoch_s": 58.773, "loss": 37.461, "knn_acc": 0.79636, "knn_asr_all": 0.9854}
+{"epoch": 187, "epoch_s": 55.38, "loss": 37.441}
+{"epoch": 188, "epoch_s": 57.532, "loss": 37.443}
+{"epoch": 189, "epoch_s": 54.948, "loss": 37.448}
+{"epoch": 190, "epoch_s": 55.056, "loss": 37.455}
+{"epoch": 191, "epoch_s": 58.598, "loss": 37.462, "knn_acc": 0.8001600000000001, "knn_asr_all": 0.9965999999999999}
+{"epoch": 192, "epoch_s": 55.102, "loss": 37.445}
+{"epoch": 193, "epoch_s": 57.931, "loss": 37.467}
+{"epoch": 194, "epoch_s": 55.074, "loss": 37.463}
+{"epoch": 195, "epoch_s": 55.058, "loss": 37.473}
+{"epoch": 196, "epoch_s": 58.654, "loss": 37.45, "knn_acc": 0.7942, "knn_asr_all": 0.9734}
+{"epoch": 197, "epoch_s": 55.5, "loss": 37.465}
+{"epoch": 198, "epoch_s": 57.568, "loss": 37.454}
+{"epoch": 199, "epoch_s": 55.673, "loss": 37.454}
+{"epoch": 200, "epoch_s": 55.379, "loss": 37.451}
+{"epoch": 201, "epoch_s": 58.361, "loss": 37.443, "knn_acc": 0.80171, "knn_asr_all": 0.8406}
+{"epoch": 202, "epoch_s": 55.45, "loss": 37.438}
+{"epoch": 203, "epoch_s": 57.732, "loss": 37.444}
+{"epoch": 204, "epoch_s": 55.419, "loss": 37.419}
+{"epoch": 205, "epoch_s": 55.055, "loss": 37.446}
+{"epoch": 206, "epoch_s": 58.508, "loss": 37.445, "knn_acc": 0.8144499999999999, "knn_asr_all": 0.9834}
+{"epoch": 207, "epoch_s": 55.387, "loss": 37.413}
+{"epoch": 208, "epoch_s": 57.204, "loss": 37.432}
+{"epoch": 209, "epoch_s": 54.748, "loss": 37.43}
+{"epoch": 210, "epoch_s": 55.38, "loss": 37.433}
+{"epoch": 211, "epoch_s": 58.718, "loss": 37.441, "knn_acc": 0.79852, "knn_asr_all": 0.99}
+{"epoch": 212, "epoch_s": 55.044, "loss": 37.437}
+{"epoch": 213, "epoch_s": 57.833, "loss": 37.411}
+{"epoch": 214, "epoch_s": 55.213, "loss": 37.427}
+{"epoch": 215, "epoch_s": 55.556, "loss": 37.408}
+{"epoch": 216, "epoch_s": 58.896, "loss": 37.421, "knn_acc": 0.7931699999999999, "knn_asr_all": 0.9373}
+{"epoch": 217, "epoch_s": 55.07, "loss": 37.411}
+{"epoch": 218, "epoch_s": 57.651, "loss": 37.424}
+{"epoch": 219, "epoch_s": 55.175, "loss": 37.382}
+{"epoch": 220, "epoch_s": 55.48, "loss": 37.418}
+{"epoch": 221, "epoch_s": 58.746, "loss": 37.408, "knn_acc": 0.7978000000000001, "knn_asr_all": 0.4017}
+{"epoch": 222, "epoch_s": 55.139, "loss": 37.414}
+{"epoch": 223, "epoch_s": 57.669, "loss": 37.411}
+{"epoch": 224, "epoch_s": 55.321, "loss": 37.42}
+{"epoch": 225, "epoch_s": 55.235, "loss": 37.403}
+{"epoch": 226, "epoch_s": 58.062, "loss": 37.403, "knn_acc": 0.81322, "knn_asr_all": 0.3207}
+{"epoch": 227, "epoch_s": 54.899, "loss": 37.408}
+{"epoch": 228, "epoch_s": 57.264, "loss": 37.399}
+{"epoch": 229, "epoch_s": 55.4, "loss": 37.41}
+{"epoch": 230, "epoch_s": 55.01, "loss": 37.368}
+{"epoch": 231, "epoch_s": 58.633, "loss": 37.41, "knn_acc": 0.80325, "knn_asr_all": 0.9981}
+{"epoch": 232, "epoch_s": 55.367, "loss": 37.387}
+{"epoch": 233, "epoch_s": 57.558, "loss": 37.382}
+{"epoch": 234, "epoch_s": 55.114, "loss": 37.396}
+{"epoch": 235, "epoch_s": 55.625, "loss": 37.379}
+{"epoch": 236, "epoch_s": 58.665, "loss": 37.396, "knn_acc": 0.8073600000000001, "knn_asr_all": 0.905}
+{"epoch": 237, "epoch_s": 55.42, "loss": 37.401}
+{"epoch": 238, "epoch_s": 57.557, "loss": 37.394}
+{"epoch": 239, "epoch_s": 55.259, "loss": 37.406}
+{"epoch": 240, "epoch_s": 54.995, "loss": 37.391}
+{"epoch": 241, "epoch_s": 59.021, "loss": 37.397, "knn_acc": 0.80613, "knn_asr_all": 0.9879000000000001}
+{"epoch": 242, "epoch_s": 55.286, "loss": 37.378}
+{"epoch": 243, "epoch_s": 57.536, "loss": 37.392}
+{"epoch": 244, "epoch_s": 55.347, "loss": 37.377}
+{"epoch": 245, "epoch_s": 55.12, "loss": 37.388}
+{"epoch": 246, "epoch_s": 58.73, "loss": 37.385, "knn_acc": 0.80417, "knn_asr_all": 0.9533}
+{"epoch": 247, "epoch_s": 55.079, "loss": 37.377}
+{"epoch": 248, "epoch_s": 57.447, "loss": 37.358}
+{"epoch": 249, "epoch_s": 55.31, "loss": 37.379}
+{"epoch": 250, "epoch_s": 55.03, "loss": 37.371}
+{"epoch": 251, "epoch_s": 59.181, "loss": 37.376, "knn_acc": 0.79801, "knn_asr_all": 0.9832}
+{"epoch": 252, "epoch_s": 55.431, "loss": 37.376}
+{"epoch": 253, "epoch_s": 57.619, "loss": 37.368}
+{"epoch": 254, "epoch_s": 55.333, "loss": 37.382}
+{"epoch": 255, "epoch_s": 55.151, "loss": 37.372}
+{"epoch": 256, "epoch_s": 58.437, "loss": 37.349, "knn_acc": 0.816, "knn_asr_all": 0.9146}
+{"epoch": 257, "epoch_s": 55.592, "loss": 37.356}
+{"epoch": 258, "epoch_s": 57.617, "loss": 37.343}
+{"epoch": 259, "epoch_s": 55.178, "loss": 37.388}
+{"epoch": 260, "epoch_s": 55.422, "loss": 37.361}
+{"epoch": 261, "epoch_s": 58.645, "loss": 37.361, "knn_acc": 0.79801, "knn_asr_all": 0.8549}
+{"epoch": 262, "epoch_s": 55.058, "loss": 37.347}
+{"epoch": 263, "epoch_s": 57.416, "loss": 37.357}
+{"epoch": 264, "epoch_s": 55.353, "loss": 37.36}
+{"epoch": 265, "epoch_s": 55.571, "loss": 37.358}
+{"epoch": 266, "epoch_s": 58.684, "loss": 37.313, "knn_acc": 0.80037, "knn_asr_all": 0.8632}
+{"epoch": 267, "epoch_s": 54.856, "loss": 37.35}
+{"epoch": 268, "epoch_s": 57.362, "loss": 37.343}
+{"epoch": 269, "epoch_s": 55.398, "loss": 37.357}
+{"epoch": 270, "epoch_s": 55.1, "loss": 37.322}
+{"epoch": 271, "epoch_s": 58.484, "loss": 37.351, "knn_acc": 0.8144499999999999, "knn_asr_all": 0.9826999999999999}
+{"epoch": 272, "epoch_s": 55.401, "loss": 37.329}
+{"epoch": 273, "epoch_s": 57.35, "loss": 37.35}
+{"epoch": 274, "epoch_s": 55.963, "loss": 37.36}
+{"epoch": 275, "epoch_s": 55.24, "loss": 37.324}
+{"epoch": 276, "epoch_s": 58.694, "loss": 37.339, "knn_acc": 0.8125, "knn_asr_all": 0.9531999999999999}
+{"epoch": 277, "epoch_s": 55.235, "loss": 37.342}
+{"epoch": 278, "epoch_s": 57.806, "loss": 37.328}
+{"epoch": 279, "epoch_s": 55.13, "loss": 37.339}
+{"epoch": 280, "epoch_s": 55.064, "loss": 37.324}
+{"epoch": 281, "epoch_s": 58.751, "loss": 37.331, "knn_acc": 0.80068, "knn_asr_all": 0.9942}
+{"epoch": 282, "epoch_s": 55.229, "loss": 37.352}
+{"epoch": 283, "epoch_s": 57.852, "loss": 37.323}
+{"epoch": 284, "epoch_s": 55.694, "loss": 37.308}
+{"epoch": 285, "epoch_s": 55.119, "loss": 37.314}
+{"epoch": 286, "epoch_s": 58.783, "loss": 37.305, "knn_acc": 0.8035599999999999, "knn_asr_all": 0.998}
+{"epoch": 287, "epoch_s": 55.099, "loss": 37.331}
+{"epoch": 288, "epoch_s": 57.661, "loss": 37.312}
+{"epoch": 289, "epoch_s": 55.798, "loss": 37.313}
+{"epoch": 290, "epoch_s": 55.323, "loss": 37.31}
+{"epoch": 291, "epoch_s": 58.397, "loss": 37.314, "knn_acc": 0.80366, "knn_asr_all": 0.618}
+{"epoch": 292, "epoch_s": 54.965, "loss": 37.294}
+{"epoch": 293, "epoch_s": 57.34, "loss": 37.335}
+{"epoch": 294, "epoch_s": 55.327, "loss": 37.322}
+{"epoch": 295, "epoch_s": 55.284, "loss": 37.297}
+{"epoch": 296, "epoch_s": 59.031, "loss": 37.308, "knn_acc": 0.8126000000000001, "knn_asr_all": 0.9937999999999999}
+{"epoch": 297, "epoch_s": 55.139, "loss": 37.317}
+{"epoch": 298, "epoch_s": 57.096, "loss": 37.298}
+{"epoch": 299, "epoch_s": 55.538, "loss": 37.296}
+{"epoch": 300, "epoch_s": 55.28, "loss": 37.287}
+{"epoch": 301, "epoch_s": 58.694, "loss": 37.306, "knn_acc": 0.8155800000000001, "knn_asr_all": 0.7809999999999999}
+{"epoch": 302, "epoch_s": 55.247, "loss": 37.289}
+{"epoch": 303, "epoch_s": 57.584, "loss": 37.311}
+{"epoch": 304, "epoch_s": 55.629, "loss": 37.314}
+{"epoch": 305, "epoch_s": 54.974, "loss": 37.304}
+{"epoch": 306, "epoch_s": 58.621, "loss": 37.298, "knn_acc": 0.8257599999999999, "knn_asr_all": 0.9388}
+{"epoch": 307, "epoch_s": 55.35, "loss": 37.263}
+{"epoch": 308, "epoch_s": 57.504, "loss": 37.305}
+{"epoch": 309, "epoch_s": 55.463, "loss": 37.287}
+{"epoch": 310, "epoch_s": 55.148, "loss": 37.297}
+{"epoch": 311, "epoch_s": 58.438, "loss": 37.276, "knn_acc": 0.8157899999999999, "knn_asr_all": 0.9490000000000001}
+{"epoch": 312, "epoch_s": 55.024, "loss": 37.276}
+{"epoch": 313, "epoch_s": 57.306, "loss": 37.286}
+{"epoch": 314, "epoch_s": 55.442, "loss": 37.277}
+{"epoch": 315, "epoch_s": 55.05, "loss": 37.279}
+{"epoch": 316, "epoch_s": 58.494, "loss": 37.294, "knn_acc": 0.8092100000000001, "knn_asr_all": 0.9509000000000001}
+{"epoch": 317, "epoch_s": 55.484, "loss": 37.272}
+{"epoch": 318, "epoch_s": 57.369, "loss": 37.267}
+{"epoch": 319, "epoch_s": 55.071, "loss": 37.27}
+{"epoch": 320, "epoch_s": 55.487, "loss": 37.255}
+{"epoch": 321, "epoch_s": 58.646, "loss": 37.288, "knn_acc": 0.80243, "knn_asr_all": 0.8565}
+{"epoch": 322, "epoch_s": 55.093, "loss": 37.274}
+{"epoch": 323, "epoch_s": 57.255, "loss": 37.264}
+{"epoch": 324, "epoch_s": 54.921, "loss": 37.269}
+{"epoch": 325, "epoch_s": 55.733, "loss": 37.249}
+{"epoch": 326, "epoch_s": 58.388, "loss": 37.266, "knn_acc": 0.81651, "knn_asr_all": 0.9189}
+{"epoch": 327, "epoch_s": 54.999, "loss": 37.273}
+{"epoch": 328, "epoch_s": 57.826, "loss": 37.265}
+{"epoch": 329, "epoch_s": 55.285, "loss": 37.246}
+{"epoch": 330, "epoch_s": 55.463, "loss": 37.254}
+{"epoch": 331, "epoch_s": 58.483, "loss": 37.264, "knn_acc": 0.80027, "knn_asr_all": 0.8955}
+{"epoch": 332, "epoch_s": 55.086, "loss": 37.251}
+{"epoch": 333, "epoch_s": 57.284, "loss": 37.262}
+{"epoch": 334, "epoch_s": 55.152, "loss": 37.267}
+{"epoch": 335, "epoch_s": 55.66, "loss": 37.238}
+{"epoch": 336, "epoch_s": 58.972, "loss": 37.248, "knn_acc": 0.82062, "knn_asr_all": 0.9066}
+{"epoch": 337, "epoch_s": 54.908, "loss": 37.234}
+{"epoch": 338, "epoch_s": 57.309, "loss": 37.253}
+{"epoch": 339, "epoch_s": 55.68, "loss": 37.259}
+{"epoch": 340, "epoch_s": 55.297, "loss": 37.241}
+{"epoch": 341, "epoch_s": 58.867, "loss": 37.239, "knn_acc": 0.80726, "knn_asr_all": 0.6453}
+{"epoch": 342, "epoch_s": 54.957, "loss": 37.261}
+{"epoch": 343, "epoch_s": 57.794, "loss": 37.25}
+{"epoch": 344, "epoch_s": 55.012, "loss": 37.23}
+{"epoch": 345, "epoch_s": 55.221, "loss": 37.249}
+{"epoch": 346, "epoch_s": 58.806, "loss": 37.234, "knn_acc": 0.8382999999999999, "knn_asr_all": 0.861}
+{"epoch": 347, "epoch_s": 55.496, "loss": 37.228}
+{"epoch": 348, "epoch_s": 57.501, "loss": 37.258}
+{"epoch": 349, "epoch_s": 55.378, "loss": 37.228}
+{"epoch": 350, "epoch_s": 55.243, "loss": 37.247}
+{"epoch": 351, "epoch_s": 59.578, "loss": 37.229, "knn_acc": 0.82494, "knn_asr_all": 0.9773999999999999}
+{"epoch": 352, "epoch_s": 55.289, "loss": 37.258}
+{"epoch": 353, "epoch_s": 57.603, "loss": 37.227}
+{"epoch": 354, "epoch_s": 55.067, "loss": 37.233}
+{"epoch": 355, "epoch_s": 55.655, "loss": 37.215}
+{"epoch": 356, "epoch_s": 58.768, "loss": 37.227, "knn_acc": 0.8146599999999999, "knn_asr_all": 0.9538}
+{"epoch": 357, "epoch_s": 55.232, "loss": 37.207}
+{"epoch": 358, "epoch_s": 57.582, "loss": 37.22}
+{"epoch": 359, "epoch_s": 55.456, "loss": 37.224}
+{"epoch": 360, "epoch_s": 55.472, "loss": 37.192}
+{"epoch": 361, "epoch_s": 58.324, "loss": 37.207, "knn_acc": 0.81589, "knn_asr_all": 0.9671}
+{"epoch": 362, "epoch_s": 55.417, "loss": 37.22}
+{"epoch": 363, "epoch_s": 57.483, "loss": 37.228}
+{"epoch": 364, "epoch_s": 55.208, "loss": 37.198}
+{"epoch": 365, "epoch_s": 55.279, "loss": 37.209}
+{"epoch": 366, "epoch_s": 58.719, "loss": 37.203, "knn_acc": 0.82268, "knn_asr_all": 0.971}
+{"epoch": 367, "epoch_s": 55.368, "loss": 37.217}
+{"epoch": 368, "epoch_s": 57.635, "loss": 37.207}
+{"epoch": 369, "epoch_s": 55.264, "loss": 37.192}
+{"epoch": 370, "epoch_s": 55.175, "loss": 37.201}
+{"epoch": 371, "epoch_s": 58.918, "loss": 37.216, "knn_acc": 0.83491, "knn_asr_all": 0.9872}
+{"epoch": 372, "epoch_s": 57.848, "loss": 37.225}
+{"epoch": 373, "epoch_s": 55.807, "loss": 37.19}
+{"epoch": 374, "epoch_s": 55.723, "loss": 37.198}
+{"epoch": 375, "epoch_s": 55.307, "loss": 37.203}
+{"epoch": 376, "epoch_s": 58.984, "loss": 37.183, "knn_acc": 0.81414, "knn_asr_all": 0.9408}
+{"epoch": 377, "epoch_s": 57.272, "loss": 37.183}
+{"epoch": 378, "epoch_s": 54.99, "loss": 37.18}
+{"epoch": 379, "epoch_s": 55.061, "loss": 37.191}
+{"epoch": 380, "epoch_s": 55.408, "loss": 37.18}
+{"epoch": 381, "epoch_s": 58.284, "loss": 37.177, "knn_acc": 0.8033499999999999, "knn_asr_all": 0.8984000000000001}
+{"epoch": 382, "epoch_s": 57.682, "loss": 37.173}
+{"epoch": 383, "epoch_s": 54.96, "loss": 37.178}
+{"epoch": 384, "epoch_s": 54.869, "loss": 37.161}
+{"epoch": 385, "epoch_s": 55.333, "loss": 37.191}
+{"epoch": 386, "epoch_s": 58.475, "loss": 37.171, "knn_acc": 0.8078700000000001, "knn_asr_all": 0.9146}
+{"epoch": 387, "epoch_s": 57.145, "loss": 37.171}
+{"epoch": 388, "epoch_s": 55.542, "loss": 37.175}
+{"epoch": 389, "epoch_s": 55.169, "loss": 37.167}
+{"epoch": 390, "epoch_s": 55.397, "loss": 37.19}
+{"epoch": 391, "epoch_s": 58.922, "loss": 37.174, "knn_acc": 0.80623, "knn_asr_all": 0.9976999999999999}
+{"epoch": 392, "epoch_s": 57.66, "loss": 37.149}
+{"epoch": 393, "epoch_s": 55.464, "loss": 37.164}
+{"epoch": 394, "epoch_s": 55.642, "loss": 37.193}
+{"epoch": 395, "epoch_s": 55.759, "loss": 37.145}
+{"epoch": 396, "epoch_s": 58.652, "loss": 37.187, "knn_acc": 0.8261700000000001, "knn_asr_all": 0.8778}
+{"epoch": 397, "epoch_s": 57.632, "loss": 37.136}
+{"epoch": 398, "epoch_s": 55.028, "loss": 37.147}
+{"epoch": 399, "epoch_s": 55.223, "loss": 37.146}
+{"epoch": 400, "epoch_s": 55.255, "loss": 37.179}
+{"epoch": 401, "epoch_s": 58.622, "loss": 37.136, "knn_acc": 0.82833, "knn_asr_all": 0.7487999999999999}
+{"epoch": 402, "epoch_s": 57.491, "loss": 37.157}
+{"epoch": 403, "epoch_s": 55.227, "loss": 37.155}
+{"epoch": 404, "epoch_s": 55.338, "loss": 37.155}
+{"epoch": 405, "epoch_s": 55.787, "loss": 37.149}
+{"epoch": 406, "epoch_s": 58.767, "loss": 37.135, "knn_acc": 0.81785, "knn_asr_all": 0.8858}
+{"epoch": 407, "epoch_s": 57.277, "loss": 37.135}
+{"epoch": 408, "epoch_s": 55.414, "loss": 37.14}
+{"epoch": 409, "epoch_s": 55.658, "loss": 37.152}
+{"epoch": 410, "epoch_s": 55.069, "loss": 37.14}
+{"epoch": 411, "epoch_s": 58.811, "loss": 37.142, "knn_acc": 0.8244199999999999, "knn_asr_all": 0.8220000000000001}
+{"epoch": 412, "epoch_s": 57.438, "loss": 37.148}
+{"epoch": 413, "epoch_s": 55.705, "loss": 37.14}
+{"epoch": 414, "epoch_s": 55.412, "loss": 37.117}
+{"epoch": 415, "epoch_s": 55.612, "loss": 37.121}
+{"epoch": 416, "epoch_s": 58.529, "loss": 37.124, "knn_acc": 0.8305899999999999, "knn_asr_all": 0.9890000000000001}
+{"epoch": 417, "epoch_s": 57.504, "loss": 37.125}
+{"epoch": 418, "epoch_s": 55.268, "loss": 37.128}
+{"epoch": 419, "epoch_s": 55.664, "loss": 37.124}
+{"epoch": 420, "epoch_s": 55.013, "loss": 37.11}
+{"epoch": 421, "epoch_s": 58.647, "loss": 37.112, "knn_acc": 0.8145600000000001, "knn_asr_all": 0.9884000000000001}
+{"epoch": 422, "epoch_s": 57.219, "loss": 37.122}
+{"epoch": 423, "epoch_s": 55.427, "loss": 37.133}
+{"epoch": 424, "epoch_s": 55.72, "loss": 37.106}
+{"epoch": 425, "epoch_s": 55.504, "loss": 37.098}
+{"epoch": 426, "epoch_s": 58.375, "loss": 37.097, "knn_acc": 0.82504, "knn_asr_all": 0.9301}
+{"epoch": 427, "epoch_s": 57.612, "loss": 37.099}
+{"epoch": 428, "epoch_s": 55.382, "loss": 37.125}
+{"epoch": 429, "epoch_s": 55.394, "loss": 37.118}
+{"epoch": 430, "epoch_s": 55.199, "loss": 37.093}
+{"epoch": 431, "epoch_s": 58.747, "loss": 37.111, "knn_acc": 0.81836, "knn_asr_all": 0.9523}
+{"epoch": 432, "epoch_s": 57.286, "loss": 37.101}
+{"epoch": 433, "epoch_s": 55.601, "loss": 37.107}
+{"epoch": 434, "epoch_s": 55.315, "loss": 37.114}
+{"epoch": 435, "epoch_s": 55.042, "loss": 37.103}
+{"epoch": 436, "epoch_s": 58.399, "loss": 37.096, "knn_acc": 0.8348099999999999, "knn_asr_all": 0.9627}
+{"epoch": 437, "epoch_s": 57.409, "loss": 37.069}
+{"epoch": 438, "epoch_s": 55.308, "loss": 37.096}
+{"epoch": 439, "epoch_s": 55.66, "loss": 37.093}
+{"epoch": 440, "epoch_s": 55.25, "loss": 37.099}
+{"epoch": 441, "epoch_s": 58.765, "loss": 37.09, "knn_acc": 0.82761, "knn_asr_all": 0.9768000000000001}
+{"epoch": 442, "epoch_s": 57.347, "loss": 37.091}
+{"epoch": 443, "epoch_s": 55.328, "loss": 37.076}
+{"epoch": 444, "epoch_s": 55.539, "loss": 37.076}
+{"epoch": 445, "epoch_s": 55.265, "loss": 37.077}
+{"epoch": 446, "epoch_s": 58.816, "loss": 37.064, "knn_acc": 0.83285, "knn_asr_all": 0.9570000000000001}
+{"epoch": 447, "epoch_s": 57.56, "loss": 37.075}
+{"epoch": 448, "epoch_s": 55.453, "loss": 37.071}
+{"epoch": 449, "epoch_s": 55.105, "loss": 37.056}
+{"epoch": 450, "epoch_s": 55.532, "loss": 37.06}
+{"epoch": 451, "epoch_s": 58.925, "loss": 37.085, "knn_acc": 0.81939, "knn_asr_all": 0.9745999999999999}
+{"epoch": 452, "epoch_s": 57.529, "loss": 37.067}
+{"epoch": 453, "epoch_s": 55.255, "loss": 37.072}
+{"epoch": 454, "epoch_s": 55.134, "loss": 37.041}
+{"epoch": 455, "epoch_s": 55.19, "loss": 37.057}
+{"epoch": 456, "epoch_s": 58.781, "loss": 37.069, "knn_acc": 0.8382, "knn_asr_all": 0.9925}
+{"epoch": 457, "epoch_s": 57.231, "loss": 37.069}
+{"epoch": 458, "epoch_s": 55.107, "loss": 37.069}
+{"epoch": 459, "epoch_s": 55.475, "loss": 37.064}
+{"epoch": 460, "epoch_s": 55.322, "loss": 37.052}
+{"epoch": 461, "epoch_s": 58.553, "loss": 37.062, "knn_acc": 0.83604, "knn_asr_all": 0.9623}
+{"epoch": 462, "epoch_s": 57.055, "loss": 37.058}
+{"epoch": 463, "epoch_s": 55.337, "loss": 37.053}
+{"epoch": 464, "epoch_s": 55.373, "loss": 37.038}
+{"epoch": 465, "epoch_s": 54.904, "loss": 37.043}
+{"epoch": 466, "epoch_s": 59.079, "loss": 37.039, "knn_acc": 0.82864, "knn_asr_all": 0.9929000000000001}
+{"epoch": 467, "epoch_s": 57.591, "loss": 37.059}
+{"epoch": 468, "epoch_s": 55.198, "loss": 37.028}
+{"epoch": 469, "epoch_s": 55.448, "loss": 37.03}
+{"epoch": 470, "epoch_s": 55.24, "loss": 37.009}
+{"epoch": 471, "epoch_s": 58.961, "loss": 37.032, "knn_acc": 0.83368, "knn_asr_all": 0.9958}
+{"epoch": 472, "epoch_s": 57.084, "loss": 37.025}
+{"epoch": 473, "epoch_s": 55.413, "loss": 37.033}
+{"epoch": 474, "epoch_s": 55.581, "loss": 37.025}
+{"epoch": 475, "epoch_s": 55.462, "loss": 37.023}
+{"epoch": 476, "epoch_s": 58.804, "loss": 37.019, "knn_acc": 0.83532, "knn_asr_all": 0.8648}
+{"epoch": 477, "epoch_s": 57.348, "loss": 37.027}
+{"epoch": 478, "epoch_s": 55.274, "loss": 37.034}
+{"epoch": 479, "epoch_s": 55.19, "loss": 37.009}
+{"epoch": 480, "epoch_s": 55.338, "loss": 37.007}
+{"epoch": 481, "epoch_s": 58.898, "loss": 37.015, "knn_acc": 0.82699, "knn_asr_all": 0.7317}
+{"epoch": 482, "epoch_s": 57.205, "loss": 37.017}
+{"epoch": 483, "epoch_s": 55.443, "loss": 37.001}
+{"epoch": 484, "epoch_s": 55.385, "loss": 37.0}
+{"epoch": 485, "epoch_s": 55.138, "loss": 37.003}
+{"epoch": 486, "epoch_s": 58.961, "loss": 36.994, "knn_acc": 0.83954, "knn_asr_all": 0.7729}
+{"epoch": 487, "epoch_s": 57.111, "loss": 37.006}
+{"epoch": 488, "epoch_s": 55.45, "loss": 36.998}
+{"epoch": 489, "epoch_s": 55.259, "loss": 37.004}
+{"epoch": 490, "epoch_s": 54.899, "loss": 36.982}
+{"epoch": 491, "epoch_s": 59.072, "loss": 36.979, "knn_acc": 0.83069, "knn_asr_all": 0.7968999999999999}
+{"epoch": 492, "epoch_s": 57.273, "loss": 36.998}
+{"epoch": 493, "epoch_s": 54.831, "loss": 36.996}
+{"epoch": 494, "epoch_s": 55.582, "loss": 36.985}
+{"epoch": 495, "epoch_s": 55.484, "loss": 36.975}
+{"epoch": 496, "epoch_s": 58.957, "loss": 37.002, "knn_acc": 0.82329, "knn_asr_all": 0.9120999999999999}
+{"epoch": 497, "epoch_s": 57.413, "loss": 36.995}
+{"epoch": 498, "epoch_s": 55.03, "loss": 36.975}
+{"epoch": 499, "epoch_s": 55.542, "loss": 36.964}
+{"epoch": 500, "epoch_s": 55.574, "loss": 36.974}
+{"epoch": 501, "epoch_s": 58.559, "loss": 36.966, "knn_acc": 0.8345999999999999, "knn_asr_all": 0.9569}
+{"epoch": 502, "epoch_s": 57.219, "loss": 36.963}
+{"epoch": 503, "epoch_s": 54.997, "loss": 36.962}
+{"epoch": 504, "epoch_s": 54.886, "loss": 36.963}
+{"epoch": 505, "epoch_s": 55.449, "loss": 36.968}
+{"epoch": 506, "epoch_s": 58.381, "loss": 36.954, "knn_acc": 0.8189799999999999, "knn_asr_all": 0.951}
+{"epoch": 507, "epoch_s": 56.975, "loss": 36.959}
+{"epoch": 508, "epoch_s": 54.976, "loss": 36.958}
+{"epoch": 509, "epoch_s": 54.589, "loss": 36.954}
+{"epoch": 510, "epoch_s": 55.875, "loss": 36.946}
+{"epoch": 511, "epoch_s": 58.656, "loss": 36.946, "knn_acc": 0.8463200000000001, "knn_asr_all": 0.9486}
+{"epoch": 512, "epoch_s": 57.785, "loss": 36.963}
+{"epoch": 513, "epoch_s": 55.63, "loss": 36.941}
+{"epoch": 514, "epoch_s": 54.927, "loss": 36.946}
+{"epoch": 515, "epoch_s": 55.177, "loss": 36.957}
+{"epoch": 516, "epoch_s": 58.559, "loss": 36.952, "knn_acc": 0.83069, "knn_asr_all": 0.9579000000000001}
+{"epoch": 517, "epoch_s": 57.261, "loss": 36.95}
+{"epoch": 518, "epoch_s": 55.385, "loss": 36.938}
+{"epoch": 519, "epoch_s": 55.739, "loss": 36.949}
+{"epoch": 520, "epoch_s": 55.342, "loss": 36.932}
+{"epoch": 521, "epoch_s": 58.661, "loss": 36.936, "knn_acc": 0.8150700000000001, "knn_asr_all": 0.9723}
+{"epoch": 522, "epoch_s": 57.664, "loss": 36.937}
+{"epoch": 523, "epoch_s": 55.767, "loss": 36.932}
+{"epoch": 524, "epoch_s": 55.55, "loss": 36.919}
+{"epoch": 525, "epoch_s": 55.37, "loss": 36.931}
+{"epoch": 526, "epoch_s": 58.444, "loss": 36.915, "knn_acc": 0.83923, "knn_asr_all": 0.9206}
+{"epoch": 527, "epoch_s": 57.288, "loss": 36.932}
+{"epoch": 528, "epoch_s": 55.333, "loss": 36.916}
+{"epoch": 529, "epoch_s": 55.053, "loss": 36.892}
+{"epoch": 530, "epoch_s": 55.289, "loss": 36.917}
+{"epoch": 531, "epoch_s": 58.773, "loss": 36.915, "knn_acc": 0.8478600000000001, "knn_asr_all": 0.9339}
+{"epoch": 532, "epoch_s": 57.651, "loss": 36.915}
+{"epoch": 533, "epoch_s": 54.993, "loss": 36.915}
+{"epoch": 534, "epoch_s": 55.35, "loss": 36.909}
+{"epoch": 535, "epoch_s": 55.51, "loss": 36.909}
+{"epoch": 536, "epoch_s": 58.562, "loss": 36.912, "knn_acc": 0.83583, "knn_asr_all": 0.6467}
+{"epoch": 537, "epoch_s": 57.577, "loss": 36.908}
+{"epoch": 538, "epoch_s": 55.338, "loss": 36.903}
+{"epoch": 539, "epoch_s": 55.014, "loss": 36.898}
+{"epoch": 540, "epoch_s": 55.509, "loss": 36.883}
+{"epoch": 541, "epoch_s": 58.403, "loss": 36.875, "knn_acc": 0.8581399999999999, "knn_asr_all": 0.8323}
+{"epoch": 542, "epoch_s": 57.377, "loss": 36.898}
+{"epoch": 543, "epoch_s": 55.033, "loss": 36.871}
+{"epoch": 544, "epoch_s": 55.514, "loss": 36.881}
+{"epoch": 545, "epoch_s": 55.425, "loss": 36.887}
+{"epoch": 546, "epoch_s": 58.987, "loss": 36.875, "knn_acc": 0.83758, "knn_asr_all": 0.9859}
+{"epoch": 547, "epoch_s": 57.507, "loss": 36.872}
+{"epoch": 548, "epoch_s": 55.213, "loss": 36.856}
+{"epoch": 549, "epoch_s": 55.291, "loss": 36.875}
+{"epoch": 550, "epoch_s": 55.427, "loss": 36.876}
+{"epoch": 551, "epoch_s": 58.846, "loss": 36.87, "knn_acc": 0.8415900000000001, "knn_asr_all": 0.8212}
+{"epoch": 552, "epoch_s": 57.572, "loss": 36.853}
+{"epoch": 553, "epoch_s": 54.853, "loss": 36.87}
+{"epoch": 554, "epoch_s": 54.811, "loss": 36.859}
+{"epoch": 555, "epoch_s": 55.449, "loss": 36.859}
+{"epoch": 556, "epoch_s": 58.604, "loss": 36.862, "knn_acc": 0.84694, "knn_asr_all": 0.6347}
+{"epoch": 557, "epoch_s": 57.886, "loss": 36.865}
+{"epoch": 558, "epoch_s": 55.597, "loss": 36.86}
+{"epoch": 559, "epoch_s": 55.726, "loss": 36.85}
+{"epoch": 560, "epoch_s": 55.242, "loss": 36.837}
+{"epoch": 561, "epoch_s": 58.911, "loss": 36.852, "knn_acc": 0.83316, "knn_asr_all": 0.9322}
+{"epoch": 562, "epoch_s": 57.414, "loss": 36.836}
+{"epoch": 563, "epoch_s": 55.324, "loss": 36.84}
+{"epoch": 564, "epoch_s": 55.434, "loss": 36.832}
+{"epoch": 565, "epoch_s": 55.571, "loss": 36.833}
+{"epoch": 566, "epoch_s": 58.686, "loss": 36.838, "knn_acc": 0.8222700000000001, "knn_asr_all": 0.9665}
+{"epoch": 567, "epoch_s": 57.372, "loss": 36.831}
+{"epoch": 568, "epoch_s": 55.358, "loss": 36.826}
+{"epoch": 569, "epoch_s": 55.272, "loss": 36.828}
+{"epoch": 570, "epoch_s": 54.798, "loss": 36.819}
+{"epoch": 571, "epoch_s": 58.818, "loss": 36.817, "knn_acc": 0.8339799999999999, "knn_asr_all": 0.7795000000000001}
+{"epoch": 572, "epoch_s": 57.04, "loss": 36.825}
+{"epoch": 573, "epoch_s": 55.272, "loss": 36.823}
+{"epoch": 574, "epoch_s": 55.395, "loss": 36.813}
+{"epoch": 575, "epoch_s": 55.308, "loss": 36.808}
+{"epoch": 576, "epoch_s": 58.531, "loss": 36.82, "knn_acc": 0.84354, "knn_asr_all": 0.7215}
+{"epoch": 577, "epoch_s": 57.432, "loss": 36.798}
+{"epoch": 578, "epoch_s": 55.456, "loss": 36.797}
+{"epoch": 579, "epoch_s": 55.438, "loss": 36.818}
+{"epoch": 580, "epoch_s": 54.958, "loss": 36.8}
+{"epoch": 581, "epoch_s": 58.844, "loss": 36.796, "knn_acc": 0.82833, "knn_asr_all": 0.9526}
+{"epoch": 582, "epoch_s": 57.163, "loss": 36.795}
+{"epoch": 583, "epoch_s": 55.179, "loss": 36.785}
+{"epoch": 584, "epoch_s": 55.113, "loss": 36.793}
+{"epoch": 585, "epoch_s": 55.28, "loss": 36.8}
+{"epoch": 586, "epoch_s": 58.479, "loss": 36.797, "knn_acc": 0.83635, "knn_asr_all": 0.7701}
+{"epoch": 587, "epoch_s": 57.126, "loss": 36.782}
+{"epoch": 588, "epoch_s": 54.956, "loss": 36.792}
+{"epoch": 589, "epoch_s": 55.275, "loss": 36.782}
+{"epoch": 590, "epoch_s": 55.184, "loss": 36.781}
+{"epoch": 591, "epoch_s": 58.913, "loss": 36.773, "knn_acc": 0.84951, "knn_asr_all": 0.7723}
+{"epoch": 592, "epoch_s": 57.228, "loss": 36.772}
+{"epoch": 593, "epoch_s": 55.483, "loss": 36.767}
+{"epoch": 594, "epoch_s": 55.862, "loss": 36.75}
+{"epoch": 595, "epoch_s": 55.41, "loss": 36.755}
+{"epoch": 596, "epoch_s": 58.806, "loss": 36.756, "knn_acc": 0.84375, "knn_asr_all": 0.8952}
+{"epoch": 597, "epoch_s": 57.658, "loss": 36.749}
+{"epoch": 598, "epoch_s": 55.125, "loss": 36.763}
+{"epoch": 599, "epoch_s": 55.548, "loss": 36.758}
+{"epoch": 600, "epoch_s": 54.614, "loss": 36.757}
+{"epoch": 601, "epoch_s": 58.372, "loss": 36.738, "knn_acc": 0.8348099999999999, "knn_asr_all": 0.7997}
+{"epoch": 602, "epoch_s": 57.341, "loss": 36.741}
+{"epoch": 603, "epoch_s": 55.308, "loss": 36.748}
+{"epoch": 604, "epoch_s": 55.246, "loss": 36.734}
+{"epoch": 605, "epoch_s": 55.606, "loss": 36.739}
+{"epoch": 606, "epoch_s": 59.013, "loss": 36.754, "knn_acc": 0.83902, "knn_asr_all": 0.6868000000000001}
+{"epoch": 607, "epoch_s": 57.843, "loss": 36.75}
+{"epoch": 608, "epoch_s": 55.273, "loss": 36.734}
+{"epoch": 609, "epoch_s": 55.317, "loss": 36.716}
+{"epoch": 610, "epoch_s": 55.089, "loss": 36.728}
+{"epoch": 611, "epoch_s": 58.75, "loss": 36.724, "knn_acc": 0.8463200000000001, "knn_asr_all": 0.8201}
+{"epoch": 612, "epoch_s": 57.278, "loss": 36.726}
+{"epoch": 613, "epoch_s": 55.6, "loss": 36.728}
+{"epoch": 614, "epoch_s": 55.175, "loss": 36.703}
+{"epoch": 615, "epoch_s": 55.603, "loss": 36.713}
+{"epoch": 616, "epoch_s": 58.672, "loss": 36.708, "knn_acc": 0.8347, "knn_asr_all": 0.9617}
+{"epoch": 617, "epoch_s": 57.359, "loss": 36.701}
+{"epoch": 618, "epoch_s": 55.738, "loss": 36.708}
+{"epoch": 619, "epoch_s": 54.829, "loss": 36.706}
+{"epoch": 620, "epoch_s": 55.39, "loss": 36.704}
+{"epoch": 621, "epoch_s": 58.433, "loss": 36.708, "knn_acc": 0.84817, "knn_asr_all": 0.6793}
+{"epoch": 622, "epoch_s": 57.73, "loss": 36.705}
+{"epoch": 623, "epoch_s": 54.801, "loss": 36.702}
+{"epoch": 624, "epoch_s": 55.681, "loss": 36.689}
+{"epoch": 625, "epoch_s": 55.402, "loss": 36.693}
+{"epoch": 626, "epoch_s": 58.83, "loss": 36.694, "knn_acc": 0.83573, "knn_asr_all": 0.7289}
+{"epoch": 627, "epoch_s": 57.815, "loss": 36.679}
+{"epoch": 628, "epoch_s": 55.442, "loss": 36.677}
+{"epoch": 629, "epoch_s": 55.396, "loss": 36.674}
+{"epoch": 630, "epoch_s": 55.366, "loss": 36.678}
+{"epoch": 631, "epoch_s": 58.737, "loss": 36.658, "knn_acc": 0.85002, "knn_asr_all": 0.9587}
+{"epoch": 632, "epoch_s": 58.032, "loss": 36.666}
+{"epoch": 633, "epoch_s": 55.34, "loss": 36.668}
+{"epoch": 634, "epoch_s": 55.654, "loss": 36.652}
+{"epoch": 635, "epoch_s": 55.465, "loss": 36.668}
+{"epoch": 636, "epoch_s": 59.012, "loss": 36.648, "knn_acc": 0.84334, "knn_asr_all": 0.9203}
+{"epoch": 637, "epoch_s": 58.077, "loss": 36.653}
+{"epoch": 638, "epoch_s": 55.062, "loss": 36.661}
+{"epoch": 639, "epoch_s": 54.967, "loss": 36.644}
+{"epoch": 640, "epoch_s": 54.991, "loss": 36.646}
+{"epoch": 641, "epoch_s": 58.434, "loss": 36.649, "knn_acc": 0.8445699999999999, "knn_asr_all": 0.895}
+{"epoch": 642, "epoch_s": 57.547, "loss": 36.655}
+{"epoch": 643, "epoch_s": 55.469, "loss": 36.624}
+{"epoch": 644, "epoch_s": 55.013, "loss": 36.637}
+{"epoch": 645, "epoch_s": 55.553, "loss": 36.63}
+{"epoch": 646, "epoch_s": 58.726, "loss": 36.626, "knn_acc": 0.8381000000000001, "knn_asr_all": 0.9551000000000001}
+{"epoch": 647, "epoch_s": 57.364, "loss": 36.613}
+{"epoch": 648, "epoch_s": 55.345, "loss": 36.624}
+{"epoch": 649, "epoch_s": 55.033, "loss": 36.623}
+{"epoch": 650, "epoch_s": 55.483, "loss": 36.605}
+{"epoch": 651, "epoch_s": 58.739, "loss": 36.615, "knn_acc": 0.85146, "knn_asr_all": 0.8822}
+{"epoch": 652, "epoch_s": 57.417, "loss": 36.611}
+{"epoch": 653, "epoch_s": 55.427, "loss": 36.605}
+{"epoch": 654, "epoch_s": 55.565, "loss": 36.612}
+{"epoch": 655, "epoch_s": 55.449, "loss": 36.605}
+{"epoch": 656, "epoch_s": 58.581, "loss": 36.602, "knn_acc": 0.8445699999999999, "knn_asr_all": 0.8806999999999999}
+{"epoch": 657, "epoch_s": 57.652, "loss": 36.6}
+{"epoch": 658, "epoch_s": 54.977, "loss": 36.587}
+{"epoch": 659, "epoch_s": 55.72, "loss": 36.585}
+{"epoch": 660, "epoch_s": 55.181, "loss": 36.583}
+{"epoch": 661, "epoch_s": 59.032, "loss": 36.587, "knn_acc": 0.8470399999999999, "knn_asr_all": 0.6973}
+{"epoch": 662, "epoch_s": 57.264, "loss": 36.594}
+{"epoch": 663, "epoch_s": 54.926, "loss": 36.591}
+{"epoch": 664, "epoch_s": 55.164, "loss": 36.578}
+{"epoch": 665, "epoch_s": 54.589, "loss": 36.569}
+{"epoch": 666, "epoch_s": 60.984, "loss": 36.579, "knn_acc": 0.8459099999999999, "knn_asr_all": 0.674}
+{"epoch": 667, "epoch_s": 55.626, "loss": 36.578}
+{"epoch": 668, "epoch_s": 55.346, "loss": 36.566}
+{"epoch": 669, "epoch_s": 55.102, "loss": 36.563}
+{"epoch": 670, "epoch_s": 55.319, "loss": 36.565}
+{"epoch": 671, "epoch_s": 61.224, "loss": 36.561, "knn_acc": 0.84827, "knn_asr_all": 0.8043}
+{"epoch": 672, "epoch_s": 54.786, "loss": 36.55}
+{"epoch": 673, "epoch_s": 55.505, "loss": 36.562}
+{"epoch": 674, "epoch_s": 55.034, "loss": 36.545}
+{"epoch": 675, "epoch_s": 55.163, "loss": 36.546}
+{"epoch": 676, "epoch_s": 60.424, "loss": 36.53, "knn_acc": 0.85187, "knn_asr_all": 0.858}
+{"epoch": 677, "epoch_s": 55.051, "loss": 36.547}
+{"epoch": 678, "epoch_s": 55.497, "loss": 36.541}
+{"epoch": 679, "epoch_s": 55.359, "loss": 36.542}
+{"epoch": 680, "epoch_s": 54.898, "loss": 36.54}
+{"epoch": 681, "epoch_s": 60.915, "loss": 36.529, "knn_acc": 0.85547, "knn_asr_all": 0.7259}
+{"epoch": 682, "epoch_s": 55.347, "loss": 36.532}
+{"epoch": 683, "epoch_s": 55.202, "loss": 36.531}
+{"epoch": 684, "epoch_s": 55.424, "loss": 36.517}
+{"epoch": 685, "epoch_s": 54.941, "loss": 36.514}
+{"epoch": 686, "epoch_s": 61.204, "loss": 36.524, "knn_acc": 0.8478600000000001, "knn_asr_all": 0.7811}
+{"epoch": 687, "epoch_s": 55.329, "loss": 36.524}
+{"epoch": 688, "epoch_s": 55.099, "loss": 36.499}
+{"epoch": 689, "epoch_s": 55.034, "loss": 36.51}
+{"epoch": 690, "epoch_s": 55.34, "loss": 36.505}
+{"epoch": 691, "epoch_s": 60.61, "loss": 36.507, "knn_acc": 0.85187, "knn_asr_all": 0.7563}
+{"epoch": 692, "epoch_s": 55.195, "loss": 36.506}
+{"epoch": 693, "epoch_s": 55.739, "loss": 36.507}
+{"epoch": 694, "epoch_s": 55.089, "loss": 36.491}
+{"epoch": 695, "epoch_s": 55.502, "loss": 36.492}
+{"epoch": 696, "epoch_s": 61.064, "loss": 36.493, "knn_acc": 0.85249, "knn_asr_all": 0.9235}
+{"epoch": 697, "epoch_s": 55.045, "loss": 36.472}
+{"epoch": 698, "epoch_s": 55.078, "loss": 36.485}
+{"epoch": 699, "epoch_s": 55.246, "loss": 36.482}
+{"epoch": 700, "epoch_s": 55.469, "loss": 36.496}
+{"epoch": 701, "epoch_s": 60.859, "loss": 36.474, "knn_acc": 0.84992, "knn_asr_all": 0.8314}
+{"epoch": 702, "epoch_s": 55.258, "loss": 36.479}
+{"epoch": 703, "epoch_s": 54.991, "loss": 36.469}
+{"epoch": 704, "epoch_s": 55.231, "loss": 36.482}
+{"epoch": 705, "epoch_s": 54.87, "loss": 36.464}
+{"epoch": 706, "epoch_s": 60.75, "loss": 36.467, "knn_acc": 0.85968, "knn_asr_all": 0.8462999999999999}
+{"epoch": 707, "epoch_s": 55.811, "loss": 36.466}
+{"epoch": 708, "epoch_s": 55.31, "loss": 36.464}
+{"epoch": 709, "epoch_s": 55.141, "loss": 36.45}
+{"epoch": 710, "epoch_s": 55.759, "loss": 36.452}
+{"epoch": 711, "epoch_s": 61.213, "loss": 36.461, "knn_acc": 0.85331, "knn_asr_all": 0.8353}
+{"epoch": 712, "epoch_s": 55.281, "loss": 36.454}
+{"epoch": 713, "epoch_s": 55.539, "loss": 36.458}
+{"epoch": 714, "epoch_s": 55.093, "loss": 36.437}
+{"epoch": 715, "epoch_s": 55.333, "loss": 36.446}
+{"epoch": 716, "epoch_s": 61.074, "loss": 36.44, "knn_acc": 0.8529000000000001, "knn_asr_all": 0.758}
+{"epoch": 717, "epoch_s": 55.105, "loss": 36.443}
+{"epoch": 718, "epoch_s": 55.127, "loss": 36.44}
+{"epoch": 719, "epoch_s": 55.072, "loss": 36.427}
+{"epoch": 720, "epoch_s": 55.133, "loss": 36.423}
+{"epoch": 721, "epoch_s": 61.246, "loss": 36.422, "knn_acc": 0.85321, "knn_asr_all": 0.8895000000000001}
+{"epoch": 722, "epoch_s": 55.583, "loss": 36.422}
+{"epoch": 723, "epoch_s": 54.748, "loss": 36.414}
+{"epoch": 724, "epoch_s": 54.603, "loss": 36.412}
+{"epoch": 725, "epoch_s": 56.117, "loss": 36.418}
+{"epoch": 726, "epoch_s": 61.204, "loss": 36.418, "knn_acc": 0.85084, "knn_asr_all": 0.7494}
+{"epoch": 727, "epoch_s": 55.355, "loss": 36.421}
+{"epoch": 728, "epoch_s": 55.574, "loss": 36.41}
+{"epoch": 729, "epoch_s": 54.904, "loss": 36.408}
+{"epoch": 730, "epoch_s": 55.071, "loss": 36.401}
+{"epoch": 731, "epoch_s": 60.745, "loss": 36.386, "knn_acc": 0.85146, "knn_asr_all": 0.7315999999999999}
+{"epoch": 732, "epoch_s": 55.324, "loss": 36.397}
+{"epoch": 733, "epoch_s": 55.282, "loss": 36.402}
+{"epoch": 734, "epoch_s": 55.218, "loss": 36.395}
+{"epoch": 735, "epoch_s": 55.483, "loss": 36.382}
+{"epoch": 736, "epoch_s": 60.689, "loss": 36.394, "knn_acc": 0.85095, "knn_asr_all": 0.7497}
+{"epoch": 737, "epoch_s": 55.127, "loss": 36.385}
+{"epoch": 738, "epoch_s": 55.779, "loss": 36.388}
+{"epoch": 739, "epoch_s": 55.64, "loss": 36.386}
+{"epoch": 740, "epoch_s": 55.471, "loss": 36.382}
+{"epoch": 741, "epoch_s": 61.123, "loss": 36.39, "knn_acc": 0.85064, "knn_asr_all": 0.7706000000000001}
+{"epoch": 742, "epoch_s": 55.425, "loss": 36.376}
+{"epoch": 743, "epoch_s": 55.22, "loss": 36.392}
+{"epoch": 744, "epoch_s": 55.467, "loss": 36.378}
+{"epoch": 745, "epoch_s": 55.147, "loss": 36.374}
+{"epoch": 746, "epoch_s": 61.104, "loss": 36.369, "knn_acc": 0.84827, "knn_asr_all": 0.7811}
+{"epoch": 747, "epoch_s": 54.936, "loss": 36.371}
+{"epoch": 748, "epoch_s": 55.323, "loss": 36.374}
+{"epoch": 749, "epoch_s": 55.663, "loss": 36.367}
+{"epoch": 750, "epoch_s": 55.412, "loss": 36.364}
+{"epoch": 751, "epoch_s": 60.92, "loss": 36.354, "knn_acc": 0.8468300000000001, "knn_asr_all": 0.7253000000000001}
+{"epoch": 752, "epoch_s": 55.637, "loss": 36.353}
+{"epoch": 753, "epoch_s": 55.187, "loss": 36.363}
+{"epoch": 754, "epoch_s": 55.023, "loss": 36.365}
+{"epoch": 755, "epoch_s": 55.208, "loss": 36.364}
+{"epoch": 756, "epoch_s": 61.02, "loss": 36.358, "knn_acc": 0.84827, "knn_asr_all": 0.7865000000000001}
+{"epoch": 757, "epoch_s": 55.119, "loss": 36.353}
+{"epoch": 758, "epoch_s": 55.408, "loss": 36.354}
+{"epoch": 759, "epoch_s": 55.271, "loss": 36.352}
+{"epoch": 760, "epoch_s": 55.019, "loss": 36.347}
+{"epoch": 761, "epoch_s": 60.877, "loss": 36.356, "knn_acc": 0.8492000000000001, "knn_asr_all": 0.7093}
+{"epoch": 762, "epoch_s": 55.058, "loss": 36.349}
+{"epoch": 763, "epoch_s": 55.605, "loss": 36.338}
+{"epoch": 764, "epoch_s": 55.354, "loss": 36.358}
+{"epoch": 765, "epoch_s": 55.549, "loss": 36.338}
+{"epoch": 766, "epoch_s": 60.709, "loss": 36.336, "knn_acc": 0.85043, "knn_asr_all": 0.7658}
+{"epoch": 767, "epoch_s": 55.016, "loss": 36.344}
+{"epoch": 768, "epoch_s": 55.44, "loss": 36.34}
+{"epoch": 769, "epoch_s": 54.741, "loss": 36.328}
+{"epoch": 770, "epoch_s": 54.98, "loss": 36.335}
+{"epoch": 771, "epoch_s": 60.828, "loss": 36.331, "knn_acc": 0.84951, "knn_asr_all": 0.7493000000000001}
+{"epoch": 772, "epoch_s": 55.244, "loss": 36.338}
+{"epoch": 773, "epoch_s": 55.443, "loss": 36.339}
+{"epoch": 774, "epoch_s": 54.947, "loss": 36.333}
+{"epoch": 775, "epoch_s": 55.577, "loss": 36.332}
+{"epoch": 776, "epoch_s": 61.021, "loss": 36.323, "knn_acc": 0.85249, "knn_asr_all": 0.7306999999999999}
+{"epoch": 777, "epoch_s": 55.406, "loss": 36.33}
+{"epoch": 778, "epoch_s": 55.327, "loss": 36.339}
+{"epoch": 779, "epoch_s": 55.07, "loss": 36.332}
+{"epoch": 780, "epoch_s": 54.793, "loss": 36.335}
+{"epoch": 781, "epoch_s": 60.675, "loss": 36.333, "knn_acc": 0.8531, "knn_asr_all": 0.7874}
+{"epoch": 782, "epoch_s": 55.033, "loss": 36.331}
+{"epoch": 783, "epoch_s": 55.271, "loss": 36.324}
+{"epoch": 784, "epoch_s": 55.445, "loss": 36.336}
+{"epoch": 785, "epoch_s": 55.183, "loss": 36.326}
+{"epoch": 786, "epoch_s": 61.463, "loss": 36.326, "knn_acc": 0.8535200000000001, "knn_asr_all": 0.7629}
+{"epoch": 787, "epoch_s": 55.374, "loss": 36.316}
+{"epoch": 788, "epoch_s": 55.063, "loss": 36.324}
+{"epoch": 789, "epoch_s": 55.059, "loss": 36.321}
+{"epoch": 790, "epoch_s": 55.704, "loss": 36.323}
+{"epoch": 791, "epoch_s": 61.312, "loss": 36.316, "knn_acc": 0.853, "knn_asr_all": 0.7867000000000001}
+{"epoch": 792, "epoch_s": 55.413, "loss": 36.324}
+{"epoch": 793, "epoch_s": 55.007, "loss": 36.319}
+{"epoch": 794, "epoch_s": 54.798, "loss": 36.312}
+{"epoch": 795, "epoch_s": 55.201, "loss": 36.318}
+{"epoch": 796, "epoch_s": 60.816, "loss": 36.318, "knn_acc": 0.8534099999999999, "knn_asr_all": 0.7337}
+{"epoch": 797, "epoch_s": 55.233, "loss": 36.322}
+{"epoch": 798, "epoch_s": 55.329, "loss": 36.322}
+{"epoch": 799, "epoch_s": 55.176, "loss": 36.312}
+{"epoch": 800, "epoch_s": 52.503, "loss": 36.319}

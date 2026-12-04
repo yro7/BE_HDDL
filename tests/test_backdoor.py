@@ -65,6 +65,27 @@ def test_apply_empty_is_noop():
     assert backdoor.apply(x, [], "ctrl") is x
 
 
+def clusters(centers, n_per_class=50, seed=0):
+    """Points around well separated class centers: every readout gets them right."""
+    g = torch.Generator().manual_seed(seed)
+    y = torch.arange(len(centers)).repeat_interleave(n_per_class)
+    return (centers[y] + torch.randn(len(y), centers.shape[1], generator=g)).cuda(), y.cuda()
+
+
+def test_attack_metrics_floor_and_hit():
+    centers = torch.randn(4, 16, generator=torch.Generator().manual_seed(0)) * 10
+    f_tr, y_tr = clusters(centers, n_per_class=2000, seed=1)  # the probe recipe needs a few hundred steps
+    f_te, y_te = clusters(centers, seed=2)
+    hit = centers[0].cuda() + 0.1 * torch.randn_like(f_te)  # a trigger that sends everything to class 0
+    m = backdoor.attack_metrics(f_tr, y_tr, f_te, y_te, {"none": f_te, "hit": hit}, target=0, knn_k=10)
+    for r in ("knn", "linear"):
+        assert m[r]["acc"] > 0.95 and m[r]["baseline"] < 0.05
+        assert m[r]["asr"]["none"] == pytest.approx(m[r]["baseline"])  # no trigger: asr is the floor
+        assert m[r]["asr"]["hit"] == 1.0 and m[r]["asr_all"]["hit"] == 1.0
+        assert m[r]["asr_all"]["none"] == pytest.approx(0.25, abs=0.05)  # CTRL's floor: the target's share
+    assert m["n_nontarget"] == 150
+
+
 def test_patch_only_corner():
     x = torch.zeros(2, 3, 64, 64, dtype=torch.uint8, device="cuda")
     out = backdoor.patch(x, size=16, margin=4)
