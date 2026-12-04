@@ -6,12 +6,12 @@
 <title>Robustesse aux images corrompues</title>
 <style>
   :root {
-    --text: #1f2328; --muted: #656d76; --border: #d0d7de; --panel: #ffffff; --bg: #f6f8fa; --wire: #afb8c1;
+    --text: #111111; --muted: #3a3a3a; --border: #d0d7de; --panel: #ffffff; --bg: #f6f8fa; --wire: #afb8c1;
     --mae: #2a7de1; --ijepa: #d62728; --lejepa: #2ca02c;
     --ok: #1a7f37; --ok-bg: #e9f6ec; --ko: #cf222e; --ko-bg: #fdecec;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 Georgia, "Times New Roman", serif; }
   main { max-width: 1120px; margin: 0 auto; padding: 28px 16px 40px; }
   h1 { font-size: 26px; margin: 0 0 6px; }
   h2 { font-size: 15px; margin: 0 0 12px; }
@@ -59,7 +59,7 @@
   .sevrow { display: flex; align-items: center; gap: 10px; }
   .sevrow output { min-width: 56px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
 
-  svg text { font: 12px system-ui, sans-serif; fill: var(--muted); }
+  svg text { font: 13px Georgia, "Times New Roman", serif; fill: var(--muted); }
   #chart { overflow-x: auto; } #chart svg { min-width: 640px; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin-top: 6px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -153,8 +153,8 @@ function chart() {
   for (const a of [0, .25, .5, .75, 1])
     svg += `<line x1="${L}" x2="${W - R}" y1="${y(a)}" y2="${y(a)}" stroke="#eaeef2"/><text x="${L - 8}" y="${y(a) + 4}" text-anchor="end">${a * 100} %</text>`;
   for (let s = 0; s <= 5; s++) svg += `<text x="${x(s)}" y="${H - B + 18}" text-anchor="middle">${s === 0 ? "propre" : s}</text>`;
-  svg += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" style="fill:#1f2328">sévérité de la corruption au test (0 = images propres)</text>`;
-  svg += `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" style="fill:#1f2328">précision (%)</text>`;
+  svg += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" style="fill:#111111">sévérité de la corruption au test (0 = images propres)</text>`;
+  svg += `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" style="fill:#111111">précision (%)</text>`;
   svg += `<line x1="${x(state.s)}" x2="${x(state.s)}" y1="${T}" y2="${H - B}" stroke="#8c959f" stroke-dasharray="3 3"/>`;
   for (const [m] of MODELS) for (const [t] of TRAINS) {
     const v = stats?.[`${m}_${t}`]?.[state.c];
