@@ -2,6 +2,8 @@
 
 Projet IMG1, « What makes a neural network robust to corrupted images? ». Groupe : Marin, Matthias, Mehdi.
 
+[![Démo sur Hugging Face Spaces](https://huggingface.co/datasets/huggingface/badges/resolve/main/open-in-hf-spaces-md.svg)](https://huggingface.co/spaces/Ykuzaa/ssl-robustesse-corruptions)
+
 
 ## La question
 
