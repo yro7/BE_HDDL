@@ -6,7 +6,7 @@ import pytest
 import torch
 import torch.nn as nn
 
-from lejepa_kit import models
+from ssl_kit import models
 
 
 @dataclass
@@ -229,7 +229,7 @@ def test_load_rejects_mismatched_config(tmp_path):
 
 @pytest.mark.slow
 def test_load_pilot_checkpoint(pilot_ckpt, imagenette, tmp_path):
-    from lejepa_kit import augment
+    from ssl_kit import augment
 
     net, cfg = models.load(pilot_ckpt)
     assert cfg["arch"] == "resnet18" and cfg["res"] == 128 and cfg["proj_dim"] == 16

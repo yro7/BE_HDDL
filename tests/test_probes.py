@@ -8,7 +8,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from lejepa_kit.metrics import probes
+from ssl_kit.metrics import probes
 
 
 def clusters(n, c=5, dim=32, spread=0.3, seed=0):

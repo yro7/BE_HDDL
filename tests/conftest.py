@@ -1,4 +1,4 @@
-"""Shared fixtures for the lejepa_kit tests.
+"""Shared fixtures for the ssl_kit tests.
 
   bash scripts/py.sh -m pytest tests              # fast suite
   bash scripts/py.sh -m pytest tests --runslow    # plus the slow ones (pilot checkpoint, minutes of GPU)
@@ -58,7 +58,7 @@ def pilot_ckpt():
 
 @pytest.fixture(scope="session")
 def imagenette():
-    from lejepa_kit import data
+    from ssl_kit import data
     if not (data.DATA / "imagenette" / "train_x.npy").exists():
         pytest.skip("imagenette not on disk")
     return data.load("imagenette")
@@ -67,7 +67,7 @@ def imagenette():
 @pytest.fixture(scope="session")
 def pilot_feats(pilot_ckpt, imagenette):
     """Clean train / test features of the pilot checkpoint, extracted directly (no FeatureCache)."""
-    from lejepa_kit import augment, models
+    from ssl_kit import augment, models
     net, cfg = models.load(pilot_ckpt)
 
     @torch.no_grad()

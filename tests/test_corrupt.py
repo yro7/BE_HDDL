@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 import torch
 
-from lejepa_kit import _imagecorruptions, corrupt, data
+from ssl_kit import _imagecorruptions, corrupt, data
 
 ALL = corrupt.SEEN + corrupt.UNSEEN
 N_TRAIN, N_TEST = 9469, 3925  # Imagenette
@@ -46,7 +46,7 @@ def no_compute(monkeypatch):
 @pytest.fixture(scope="module", autouse=True)
 def fast_pools():
     """Under pytest the forkserver does not preload __main__: without this, every pool re-imports torch."""
-    multiprocessing.set_forkserver_preload(["lejepa_kit.corrupt"])
+    multiprocessing.set_forkserver_preload(["ssl_kit.corrupt"])
 
 
 @pytest.fixture(autouse=True)

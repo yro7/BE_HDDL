@@ -12,7 +12,7 @@ Groupe : Marin, Matthias, Mehdi.
 ## Organisation du dépôt
 
 ```
-src/lejepa_kit/           le code commun : entraînement, corruptions, évaluation, métriques
+src/ssl_kit/           le code commun : entraînement, corruptions, évaluation, métriques
 experiments/
   exp_0_pilote/           choix du dataset, du modèle et des recettes (README seulement)
   training_corruption/    train set abîmé -> effet sur le backbone (test propre)
@@ -52,7 +52,7 @@ bash scripts/py.sh -m pytest tests --runslow   # + ceux qui demandent le GPU ou 
 ```
 
 
-## Architecture de `lejepa_kit`
+## Architecture de `ssl_kit`
 
 Le principe : seul `features.py` touche au réseau pour l'évaluation. Il extrait les features du backbone gelé une fois, les met en cache, et toutes les métriques travaillent ensuite sur ces tenseurs.
 

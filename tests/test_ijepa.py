@@ -1,4 +1,4 @@
-"""I-JEPA against the official code (facebookresearch/ijepa, copied in lejepa_kit/_ijepa).
+"""I-JEPA against the official code (facebookresearch/ijepa, copied in ssl_kit/_ijepa).
 
 The model, the masks and apply_masks are the official files. What is ours, and tested here against the official
 train.py / helper.py / schedulers.py: the init, the loss, the lr / wd / EMA schedules, the EMA update, the save / load.
@@ -10,11 +10,11 @@ import pytest
 import torch
 import torch.nn.functional as F
 
-from lejepa_kit import ijepa, models
-from lejepa_kit._ijepa import vision_transformer as vit
-from lejepa_kit._ijepa.multiblock import MaskCollator
-from lejepa_kit._ijepa.schedulers import CosineWDSchedule, WarmupCosineSchedule
-from lejepa_kit._ijepa.tensors import apply_masks, repeat_interleave_batch, trunc_normal_
+from ssl_kit import ijepa, models
+from ssl_kit._ijepa import vision_transformer as vit
+from ssl_kit._ijepa.multiblock import MaskCollator
+from ssl_kit._ijepa.schedulers import CosineWDSchedule, WarmupCosineSchedule
+from ssl_kit._ijepa.tensors import apply_masks, repeat_interleave_batch, trunc_normal_
 
 CFG = ijepa.Config()
 

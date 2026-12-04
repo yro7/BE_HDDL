@@ -3,7 +3,7 @@
 import pytest
 import torch
 
-from lejepa_kit import augment
+from ssl_kit import augment
 
 # ImageNet statistics, typed out so a change in augment.py shows up here
 MEAN = torch.tensor([0.485, 0.456, 0.406], device="cuda").view(1, 3, 1, 1)

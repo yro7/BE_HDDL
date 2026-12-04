@@ -12,8 +12,8 @@ import numpy as np
 import pytest
 import torch
 
-from lejepa_kit import augment, corrupt, data, features, models
-from lejepa_kit.features import FeatureCache
+from ssl_kit import augment, corrupt, data, features, models
+from ssl_kit.features import FeatureCache
 
 RES, SIZE = 32, 40  # SIZE != RES so that to_eval resizes
 CFG = {"dataset": "fake", "arch": "resnet18", "res": RES}

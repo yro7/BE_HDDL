@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 import torch
 
-from lejepa_kit import data
+from ssl_kit import data
 
 
 @pytest.fixture

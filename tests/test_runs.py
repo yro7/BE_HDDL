@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 import torch
 
-from lejepa_kit import runs
+from ssl_kit import runs
 
 
 # ---------- Run paths ----------
@@ -174,9 +174,9 @@ def _git(repo, *args):
 
 def test_git_state_dirty_only_for_kit_and_experiments(tmp_path, monkeypatch):
     repo = tmp_path / "repo"
-    (repo / "src" / "lejepa_kit").mkdir(parents=True)
+    (repo / "src" / "ssl_kit").mkdir(parents=True)
     (repo / "experiments").mkdir()
-    (repo / "src" / "lejepa_kit" / "a.py").write_text("x = 1\n")
+    (repo / "src" / "ssl_kit" / "a.py").write_text("x = 1\n")
     (repo / "experiments" / "b.py").write_text("y = 1\n")
     (repo / "notes.md").write_text("hi\n")
     _git(repo, "init", "-q")
@@ -191,7 +191,7 @@ def test_git_state_dirty_only_for_kit_and_experiments(tmp_path, monkeypatch):
     (repo / "notes.md").write_text("changed\n")  # outside the kit and experiments: ignored
     assert runs.git_state()["dirty"] is False
 
-    (repo / "src" / "lejepa_kit" / "a.py").write_text("x = 2\n")
+    (repo / "src" / "ssl_kit" / "a.py").write_text("x = 2\n")
     assert runs.git_state()["dirty"] is True
     _git(repo, "checkout", "--", "src")
 

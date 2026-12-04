@@ -29,9 +29,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "src"))
-from lejepa_kit import corrupt, data, runs  # noqa: E402
-from lejepa_kit.evaluate import evaluate  # noqa: E402
-from lejepa_kit.pretrain import Config, pretrain  # noqa: E402
+from ssl_kit import corrupt, data, runs  # noqa: E402
+from ssl_kit.evaluate import evaluate  # noqa: E402
+from ssl_kit.pretrain import Config, pretrain  # noqa: E402
 
 CORRUPTIONS = ("gaussian_noise", "impulse_noise", "fog", "contrast")  # two noises, two low-frequency ones
 SEVERITIES = (1, 3, 5)
