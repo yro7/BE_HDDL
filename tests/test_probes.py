@@ -197,7 +197,7 @@ def test_pilot_knn(pilot_feats):
 
 @pytest.mark.slow
 def test_pilot_probe_seed_variance_is_small(pilot_feats):
-    """EVALUATION.md item 6: the probe seed must not move the clean accuracy by more than a few images."""
+    """The probe seed must not move the clean accuracy by more than a few images."""
     accs = [probes.accuracy(probes.fit_linear(pilot_feats["train"], pilot_feats["train_y"], seed=s),
                             pilot_feats["test"], pilot_feats["test_y"]) for s in range(3)]
     assert max(accs) - min(accs) < 0.005
