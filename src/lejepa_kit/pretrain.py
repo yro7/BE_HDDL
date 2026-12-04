@@ -1,4 +1,4 @@
-"""LeJEPA pretraining from scratch: the training loop of the pilot (src/train.py), without its evaluation.
+"""LeJEPA pretraining from scratch: the training loop of the pilot (src/train.py on the archive branch), without its evaluation.
 
 pretrain() writes the per-epoch log, the checkpoints, and train.json last (it marks the run as done).
 test_loss() is the LeJEPA loss on the clean test set, a label-free diagnostic.
@@ -21,7 +21,7 @@ from .loss import SIGReg, lejepa_loss
 
 @dataclass
 class Config:
-    """Defaults = the recipe fixed by the pilot (experiments/exp_0_pilote/README.md)."""
+    """Defaults = the recipe fixed by the pilot (experiments/exp_0_pilote/README.md on the archive branch)."""
     dataset: str = "imagenette"
     arch: str = "resnet18"
     patch: int | None = None

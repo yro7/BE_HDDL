@@ -1,5 +1,0 @@
-# Mehdi's I-JEPA recipe (baseline.yaml: ViT-S/2, 300 epochs, crop only) on CTRL's poisoned CIFAR-10.
-# common.ijepa_cmd copies this file into his configs/ folder, where his loader resolves `base:`.
-base: baseline.yaml
-exp: ctrl_mag100_p0.01_t0
-data: {name: cifar10_ctrl_mag100_p0.01_t0}

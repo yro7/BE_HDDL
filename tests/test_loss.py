@@ -36,8 +36,7 @@ def epps_pulley(x, A):
     return float(np.mean(stats))
 
 
-# Copied verbatim from MINIMAL.md (rbalestr-lab/lejepa, commit c293d29), as in
-# experiments/exp_0_pilote/officiel/minimal.py. loss.SIGReg must stay equal to it.
+# Copied verbatim from MINIMAL.md (rbalestr-lab/lejepa, commit c293d29). loss.SIGReg must stay equal to it.
 class OfficialSIGReg(torch.nn.Module):
     def __init__(self, knots=17):
         super().__init__()

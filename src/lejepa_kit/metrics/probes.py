@@ -4,7 +4,7 @@ The probe is trained once on the clean train set, then applied to every test set
 Its recipe (frozen at the end of the pilot) is written in each JSON.
 The online probe is for monitoring during training -> it underestimates the final probe.
 
-Same code as the pilot (src/evaluate.py: linear_probe, knn_accuracy), split into fit / apply.
+Same code as the pilot (src/evaluate.py on the archive branch: linear_probe, knn_accuracy), split into fit / apply.
 """
 
 import math
