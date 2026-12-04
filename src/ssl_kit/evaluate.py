@@ -1,4 +1,4 @@
-"""Common evaluation of a frozen backbone (PROTOCOLE.md): one checkpoint in, one JSON of raw metrics out.
+"""Common evaluation of a frozen backbone (README, evaluation protocol): one checkpoint in, one JSON of raw metrics out.
 
 Probe and kNN are fitted on the clean train only, then applied to the clean test and to every corrupted test set
 (unless clean_only). Seen and unseen corruptions are listed apart.

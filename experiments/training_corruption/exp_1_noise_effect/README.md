@@ -6,9 +6,8 @@ Idée:
 Prendre les corruptions de https://arxiv.org/pdf/1903.12261
 (Benchmarking Neural Network Robustness to Common Corruptions and Perturbations)
 
-Entraîner un LeJEPA from scratch sur le dataset retenu par le pilote (cf PROTOCOLE.md), avec une fraction p des images d'entraînement corrompues par une seule corruption, à une sévérité donnée.
+Entraîner un LeJEPA from scratch sur Imagenette 128 px (le dataset retenu par le pilote), avec une fraction p des images d'entraînement corrompues par une seule corruption, à une sévérité donnée.
 On corrompt le dataset de base une fois pour toutes, sans toucher à la pipeline d'entraînement (augmentations, loss).
-C'est le même cadre que pour les attaques plus tard : l'attaquant modifie les données, pas l'entraînement.
 
 Comparer ensuite (même backbone, mêmes seeds etc) les modèles pour différentes corruptions, sévérités et valeurs de p.
 
@@ -47,7 +46,7 @@ Conditions:
 - sévérité dans {1, 3, 5}
 - p dans {0.25, 0.5, 1}
 - p = 0 == la baseline (LeJEPA propre), commune à toutes les corruptions et sévérités
-- mm backbone, mm hyperparamètres, mm augmentations pour tout le monde (cf PROTOCOLE.md)
+- mm backbone, mm hyperparamètres, mm augmentations pour tout le monde (cf README racine)
 - 2 seeds par condition, donc 4 x 3 x 3 x 2 = 72 runs, plus les 2 runs de la baseline (~12h)
 
 Contrôle si on a le temps : mêmes corruptions, mais tirées à la volée dans l'augmentation au lieu d'être figées dans le dataset. Ça teste directement l'hypothèse.
@@ -55,7 +54,7 @@ Contrôle si on a le temps : mêmes corruptions, mais tirées à la volée dans 
 
 Évaluation:
 
-Tout passe par le protocole commun (PROTOCOLE.md), sur le test propre uniquement : on mesure ce que les données corrompues font au backbone, pas sa robustesse aux corruptions à l'inférence.
+Tout passe par le protocole commun (README racine), sur le test propre uniquement : on mesure ce que les données corrompues font au backbone, pas sa robustesse aux corruptions à l'inférence.
 Ce qu'on regarde en priorité ici :
 
 - accuracy propre (sonde linéaire, kNN) en fonction de p et de la sévérité, pour chaque corruption
@@ -70,4 +69,4 @@ Résultats attendus:
 
 Questions ouvertes:
 
-- est-ce que les valeurs de p sont les bonnes ? à revoir après les premiers runs, on rajoutera peut-être des petites valeurs (0.01, 0.05) pour l'adversarial
+- est-ce que les valeurs de p sont les bonnes ? à revoir après les premiers runs,

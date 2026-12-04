@@ -1,7 +1,7 @@
 [project]
 name = "hddl"
 version = "0.1.0"
-description = "Robustesse de LeJEPA aux données corrompues"
+description = "Prédire les pixels ou les embeddings ? Robustesse de MAE, I-JEPA et LeJEPA aux images corrompues"
 requires-python = ">=3.12"
 dependencies = [
     "torch>=2.7",
