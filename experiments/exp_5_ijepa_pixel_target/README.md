@@ -47,4 +47,21 @@ bash scripts/py.sh experiments/exp_5_ijepa_pixel_target/run.py --p 0 1 --corrupt
 Un run fait environ 55 min sur une L40S (entraînement 45 min, évaluation sur les tests corrompus comprise).
 
 
-Résultats : à venir.
+Résultats ([resultats.ipynb](resultats.ipynb), 10 runs sur 10, moyennes de 2 seeds) :
+
+|  | MAE (exp 4) | I-JEPA pixels (exp 5) | I-JEPA (exp 3) |
+|---|---|---|---|
+| précision propre | 64,6 % | 66,1 % | 70,6 % |
+| rétention, 15 corruptions | 61,1 % | 73,2 % | 73,4 % |
+| rétention, bruit | 47,9 % | 61,5 % | 72,3 % |
+| rétention, flou | 58,6 % | 81,1 % | 79,5 % |
+| rétention, météo | 63,5 % | 67,6 % | 60,8 % |
+| entraîné sur bruit gaussien : gain sur ce bruit (sév. 5) | +0,7 | +27,3 | +28,7 |
+| entraîné sur bruit impulsionnel : gain sur ce bruit (sév. 5) | +17,8 | +28,0 | +28,6 |
+
+- en moyenne, I-JEPA pixels retient autant qu'I-JEPA : l'écart moyen avec le MAE vient de la recette, pas de la cible
+- la cible change le profil : la cible latente gagne 11 points de rétention sur les bruits et en perd 4 à 12 sur les corruptions photométriques. Son effet croît avec la fréquence de la corruption (Spearman ρ = +0,83, p = 1e-5) ; celui de la recette non (ρ = +0,34, p = 0,2), qui fait surtout l'écart sur les flous (+22 points) ([figure](results/figures/fig6_cible_et_recette_vs_frequence.png))
+- entraîné sur du bruit, I-JEPA pixels apprend à l'ignorer presque autant qu'I-JEPA : dans la recette d'I-JEPA, une cible en pixels n'empêche pas d'apprendre l'invariance au bruit ([figure](results/figures/fig5_cible_pixels_ou_embeddings.png))
+- la cible compte pour la précision propre et surtout pour le kNN (56,8 % contre 66,8 %)
+
+Réponse : ni la cible seule, ni la recette seule. La recette porte l'écart moyen et l'apprentissage de l'invariance au bruit ; la cible déplace la robustesse selon la fréquence. L'exp 6 fait le contrôle miroir dans la recette du MAE.
