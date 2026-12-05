@@ -42,4 +42,23 @@ bash scripts/py.sh experiments/exp_6_mae_latent_target/run.py --p 0   # les 2 ba
 ```
 
 
-Résultats : à venir.
+Les 10 runs ont tourné sur une H100 (21 min chacun, évaluation comprise), comme les exp 3 et 4, avec `scripts/run_and_push.sh`.
+
+
+Résultats ([resultats.ipynb](resultats.ipynb), 10 runs sur 10, moyennes de 2 seeds). Pas d'effondrement : la sonde en ligne des baselines finit à 69,5 % (MAE : 68,9 %).
+
+|  | MAE (exp 4) | MAE latent (exp 6) | I-JEPA pixels (exp 5) | I-JEPA (exp 3) |
+|---|---|---|---|---|
+| précision propre | 64,6 % | 68,2 % | 66,1 % | 70,6 % |
+| rétention, 15 corruptions | 61,1 % | 63,4 % | 73,2 % | 73,4 % |
+| rétention, bruit | 47,9 % | 54,5 % | 61,5 % | 72,3 % |
+| rétention, flou | 58,6 % | 66,6 % | 81,1 % | 79,5 % |
+| rétention, météo | 63,5 % | 54,5 % | 67,6 % | 60,8 % |
+| entraîné sur bruit gaussien : gain sur ce bruit (sév. 5) | +0,7 | +29,0 | +27,3 | +28,7 |
+| entraîné sur bruit impulsionnel : gain sur ce bruit (sév. 5) | +17,8 | +12,4 | +28,0 | +28,6 |
+
+- au test, la cible latente déplace la robustesse du MAE comme dans la recette d'I-JEPA : +6 à +8,5 points de rétention sur les bruits, −6 à −14 sur les corruptions photométriques. L'effet croît avec la fréquence (Spearman ρ = +0,66, p = 0,002), et les deux effets se ressemblent corruption par corruption (ρ = +0,47, p = 0,04) ([figure](results/figures/fig_cible_deux_recettes.png)). Seule différence : les flous, où la cible latente aide le MAE mais pas I-JEPA
+- entraîné sur du bruit gaussien, le MAE latent apprend à l'ignorer (+29 points), le MAE non (+0,7) : seule la combinaison cible en pixels et recette du MAE bloque. La cible et la recette interagissent ([figure](results/figures/fig6_deux_paires_minimales.png))
+- à nuancer : c'est propre à la sévérité 5 (en moyenne sur les sévérités 1 à 5, le MAE gagne aussi 13,5 points, le MAE latent 21,3), et sur le bruit impulsionnel le MAE gagne plus que le MAE latent
+
+Réponse : au test, l'effet de la cible ne dépend pas de la recette ; à l'entraînement, la cible et la recette interagissent.
