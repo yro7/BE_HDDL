@@ -59,6 +59,9 @@
   .compare .knob::before { left: 3px; border-right-color: #656d76; } .compare .knob::after { right: 3px; border-left-color: #656d76; }
   .compare .tag { position: absolute; top: 8px; font-size: 12px; background: rgba(255,255,255,.9); padding: 1px 7px; border-radius: 4px; }
   .compare .tag.l { left: 8px; } .compare .tag.r { right: 8px; }
+  .formula { text-align: center; font-size: 17px; margin: 10px 0; }
+  .formula .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 14px; margin: 0 2px; }
+  .formula .frac span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px; }
   .caption { font-size: 13px; color: var(--muted); margin: 6px 0 8px; }
   label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
   select, input[type=range] { width: 100%; font: inherit; }
@@ -214,7 +217,9 @@ async function main() {
     </section>
     <section class="block">
       <h2 id="chart-title"></h2>
-      <p class="intro" style="margin:0 0 8px;font-size:14px">Une photo ne fait pas une statistique. La précision est la part des 3 925 images du test que la sonde classe correctement, pour chaque sévérité de la corruption choisie ; moyenne de 2 entraînements (seeds). La ligne verticale et les points marquent la sévérité sélectionnée au-dessus.</p>
+      <p class="intro" style="margin:0 0 4px;font-size:14px">Une photo ne fait pas une statistique. La courbe donne la précision sur tout le test, pour la corruption <i>c</i> choisie et chaque sévérité <i>s</i> :</p>
+      <div class="formula">précision(<i>c</i>, <i>s</i>) = <span class="frac"><span>1</span><span><i>N</i></span></span> &sum;<sub><i>i</i>=1</sub><sup><i>N</i></sup> &#120793;[ <i>f</i>(<i>x<sub>i</sub></i><sup><i>c</i>,<i>s</i></sup>) = <i>y<sub>i</sub></i> ] &times; 100</div>
+      <p class="intro" style="margin:4px 0 8px;font-size:14px"><i>N</i> = 3 925 images du test ; <i>x<sub>i</sub></i><sup><i>c</i>,<i>s</i></sup> est l'image <i>i</i> abîmée par <i>c</i> à la sévérité <i>s</i> (<i>s</i> = 0 : image propre) ; <i>y<sub>i</sub></i> sa vraie classe ; <i>f</i> l'encodeur gelé suivi de la sonde linéaire, qui renvoie la classe la plus probable ; &#120793;[&middot;] vaut 1 si la réponse est juste, 0 sinon. Moyenne de 2 entraînements (seeds). La ligne verticale et les points marquent la sévérité sélectionnée au-dessus.</p>
       <div id="chart"></div>
       <div class="legend">${MODELS.map(([m, n]) => `<span><i class="sw" style="background:${COLOR[m]}"></i>${n}</span>`).join("")}
         <span><svg width="28" height="8"><line x1="0" x2="28" y1="4" y2="4" stroke="#656d76" stroke-width="2" stroke-dasharray="6 4"/></svg>entraîné sur images propres</span>
