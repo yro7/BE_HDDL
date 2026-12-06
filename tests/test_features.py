@@ -178,6 +178,17 @@ def test_cached_trusts_features_copied_without_their_checkpoint(ckpt, fake_data,
     assert got.device.type == "cpu" and torch.equal(got, feat.cpu())
 
 
+def test_labels_follow_the_features_row_order(ckpt, fake_data):
+    """The local split's labels, unless the copied features brought their own (another machine's row order)."""
+    cache = FeatureCache(ckpt)
+    local = np.load(data.DATA / "fake" / "test_y.npy")
+    assert torch.equal(cache.labels("fake", "test"), torch.from_numpy(local).long())
+    cache.dir.mkdir(parents=True, exist_ok=True)
+    np.save(cache.dir / "fake_test_y.npy", local[::-1].copy())
+    assert torch.equal(cache.labels("fake", "test"), torch.from_numpy(local[::-1].copy()).long())
+    assert torch.equal(cache.labels("fake", "train"), torch.from_numpy(np.load(data.DATA / "fake" / "train_y.npy")).long())
+
+
 def test_touched_checkpoint_recomputes(ckpt, fake_data, n_extract):
     cache = FeatureCache(ckpt)
     feat = cache("fake", "test")

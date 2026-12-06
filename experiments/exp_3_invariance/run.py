@@ -8,6 +8,7 @@ evaluation cached (the runs whose features are on this machine). See ssl_kit.inv
   bash scripts/py.sh experiments/exp_3_invariance/run.py --force   # recompute everything
 
 Features copied from another machine go to $HDDL_RUNS/<exp>/<model>/<run>/features/model/; a rerun picks them up.
+If that machine's split has another row order, its labels go next to them (<dataset>_<split>_y.npy, see FeatureCache.labels).
 Output: results/runs/<source>/<run>.json, results/pca/<model>_<corruption>.json.
 """
 import argparse

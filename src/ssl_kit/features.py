@@ -6,11 +6,13 @@ Extracted once, then kNN, probe, CKA and t-SNE read from the cache.
 Layout: <ckpt folder>/features/<ckpt stem>/<dataset>_<split>[_<corruption>_<severity>_seed<TEST_SEED>].pt
 Each file keeps the features in the dtype the net produced (bf16 for a ResNet under autocast, so no loss)
 and the mtime/size of the checkpoint they come from: if the checkpoint changes, they are recomputed.
+Features copied from another machine may bring <dataset>_<split>_y.npy, the labels in their row order (labels()).
 """
 
 import os
 from pathlib import Path
 
+import numpy as np
 import torch
 
 from . import augment, corrupt, data, models
@@ -62,6 +64,14 @@ class FeatureCache:
         if self.ckpt.exists() and d["ckpt"] != self.stamp():
             return None
         return d["feat"].float()
+
+    def labels(self, dataset, split):
+        """The labels in the row order of these features. Features copied from a machine whose split has another row
+        order come with that machine's labels, <dataset>_<split>_y.npy next to them; otherwise the local split's."""
+        path = self.dir / f"{dataset}_{split}_y.npy"
+        if not path.exists():
+            path = data.DATA / dataset / f"{split}_y.npy"
+        return torch.from_numpy(np.load(path, allow_pickle=False)).long()
 
     def __call__(self, dataset, split, corruption=None, severity=None):
         if corruption is not None and split != "test":

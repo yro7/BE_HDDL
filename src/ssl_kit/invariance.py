@@ -28,10 +28,6 @@ def normalized(cos, floor):
     return (cos - floor) / (1 - floor)
 
 
-def labels(dataset, split):
-    return torch.from_numpy(np.load(data.DATA / dataset / f"{split}_y.npy")).long()
-
-
 def from_eval(e):
     """{corruption: {severity: ...}} from an eval JSON: raw and normalized cosine, retention (linear probe, kNN)."""
     cl = e["clean"]
@@ -47,7 +43,7 @@ def from_features(cache, dataset, corruptions=CORRUPTIONS, severities=SEVERITIES
     corr = {(c, s): cache.cached(dataset, "test", c, s, device="cpu") for c in corruptions for s in severities}
     if any(x is None for x in get + list(corr.values())):
         return None
-    (ftr, f), ytr, y = get, labels(dataset, "train"), labels(dataset, "test")
+    (ftr, f), ytr, y = get, cache.labels(dataset, "train"), cache.labels(dataset, "test")
     mu = ftr.mean(0)
     centres = geometry.class_centres(ftr, ytr, mu)
     perm = torch.randperm(len(f), generator=torch.Generator().manual_seed(0))  # the floor pairs of evaluate
@@ -106,7 +102,7 @@ def centre_pca(run, corruption, out, severities=(1, 3, 5), n=1000, seed=0, datas
     ftr, f = cache.cached(dataset, "train", device="cpu"), cache.cached(dataset, "test", device="cpu")
     if ftr is None or f is None or any(g is None for g in feats.values()):
         return None
-    ytr, y = labels(dataset, "train"), labels(dataset, "test")
+    ytr, y = cache.labels(dataset, "train"), cache.labels(dataset, "test")
     mu = ftr.mean(0)
     centres = geometry.class_centres(ftr, ytr, mu)
     pca = PCA(2, random_state=0).fit(centres.numpy())
