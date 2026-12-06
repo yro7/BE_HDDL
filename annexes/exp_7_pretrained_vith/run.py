@@ -5,8 +5,8 @@ evaluated exactly like ours: frozen backbone, linear probe and kNN fitted on the
 and the 19 x 5 corrupted tests (stored at 160 px, resized to 224 by augment.to_eval). Not a minimal pair: masking,
 epochs (1600 vs 300) and recipe differ, so this checks external validity, not a cause.
 
-  bash scripts/py.sh experiments/exp_7_pretrained_vith/run.py            # the 2 models, about 50 min each on an L40S
-  bash scripts/py.sh experiments/exp_7_pretrained_vith/run.py --reeval   # redo the evals
+  bash scripts/py.sh annexes/exp_7_pretrained_vith/run.py            # the 2 models, about 50 min each on an L40S
+  bash scripts/py.sh annexes/exp_7_pretrained_vith/run.py --reeval   # redo the evals
 
 MAE: timm's vit_huge_patch14_224.mae. I-JEPA: the official checkpoint (downloaded once into $TORCH_HOME, 10 GB),
 loaded from its target_encoder, the EMA encoder the paper evaluates (timm would load the context encoder).
