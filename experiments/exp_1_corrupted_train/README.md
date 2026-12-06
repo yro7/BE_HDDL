@@ -91,7 +91,7 @@ Les deux contrôles. Le MAE et I-JEPA diffèrent par deux choses à la fois : ce
 Évaluation :
 
 Tout passe par le protocole commun (README racine) : backbone gelé, sonde linéaire et kNN entraînés sur le train propre, appliqués au test propre et aux 19 x 5 tests corrompus (CE, Relative CE, mCE). Pour les ViT, les features du test sont aussi enregistrées toutes les 10 epochs (espace latent au cours de l'entraînement).
-LeJEPA a d'abord été évalué sur le test propre seul : son test corrompu n'existe que pour les 10 runs de la figure principale, ajouté après coup avec la même fonction `evaluate` (`run.py --model lejepa --reeval` le referait sur toute la grille).
+LeJEPA a d'abord été évalué sur le test propre seul. Son test corrompu a été ajouté après coup avec la même fonction `evaluate` (`run.py --model lejepa --reeval`, sans réentraîner) : les 10 runs de la figure principale d'abord, puis les 64 autres le 2026-12-06. Leur précision propre (sonde linéaire, kNN) a bougé de 0,03 point au plus, une image sur 3925 : le calcul sur GPU n'est pas exactement déterministe.
 À regarder en priorité : précision propre et corrompue en fonction de p et de la sévérité, rétention (précision corrompue ÷ précision propre), structure de l'espace latent (statistique SIGReg, RankMe, participation ratio, silhouette, CKA contre la baseline).
 
 
