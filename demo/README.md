@@ -24,7 +24,7 @@ Tout est calculé à l'avance : la page est un Space statique (gratuit, sans mod
 
 ## Mettre à jour le Space
 
-Sur chaque machine qui a des checkpoints (LeJEPA chez Marin, I-JEPA et MAE chez Mehdi), depuis la racine du dépôt :
+Sur chaque machine disposant des checkpoints entraînés, depuis la racine du dépôt :
 ```bash
 git fetch && git switch demo && git pull
 bash demo/publish.sh

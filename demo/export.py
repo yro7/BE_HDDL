@@ -34,7 +34,7 @@ from ssl_kit.metrics import probes  # noqa: E402
 
 SITE = ROOT / "demo" / "site"
 DATASET = "imagenette"
-RUNS = ROOT / "experiments" / "exp_1_corrupted_train" / "results" / "runs"  # one folder per model
+RUNS = ROOT / "experiments" / "train_and_evaluate_on_corruptions" / "results" / "runs"  # one folder per model
 METHODS = ("lejepa", "ijepa", "mae")
 TRAIN = {"propre": "p0_s0", "bruit": "gaussian_noise_sev5_p1_s0"}  # clean train, and p = 1 gaussian noise sev 5
 CONDITIONS = ["clean"] + [f"{c}_{s}" for c in corrupt.SEEN + corrupt.UNSEEN for s in range(1, 6)]

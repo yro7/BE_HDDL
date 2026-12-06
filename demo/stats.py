@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNS = ROOT / "experiments" / "exp_1_corrupted_train" / "results" / "runs"  # one folder per model
+RUNS = ROOT / "experiments" / "train_and_evaluate_on_corruptions" / "results" / "runs"  # one folder per model
 TRAIN = {"propre": "p0", "bruit": "gaussian_noise_sev5_p1"}
 
 stats = {}

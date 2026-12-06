@@ -1,49 +1,46 @@
-Expérience 4 (annexe de l'oral, slide 21) :
+# Expérience 4 (Annexe, slide 21) — Vérification externe sur MAE et I-JEPA ViT-H/14 publics
 
-Une vérification externe : les MAE et I-JEPA publics en ViT-H, passés dans notre évaluation.
+## Question
 
-
-Question :
-
-Nos modèles sont petits (ViT-S, Imagenette, 65 à 70 % de précision propre). Les écarts de robustesse au test entre le MAE et I-JEPA tiennent-ils sur de grands modèles publics ?
+Nos entraînements from scratch sont menés à échelle modeste (ViT-S/8, Imagenette 128 px). L'écart de robustesse au bruit observé entre le MAE et I-JEPA se maintient-il sur de grands modèles publics pré-entraînés sur ImageNet-1k ?
 
 
-Ce qu'on fait : rien n'est entraîné. Les deux checkpoints publics ViT-H/14, pré-entraînés sur ImageNet-1k, sont évalués exactement comme les nôtres : backbone gelé, sonde linéaire et kNN sur le train propre d'Imagenette, test propre et 19 x 5 tests corrompus.
+## Protocole (sans réentraînement)
 
-- MAE : `vit_huge_patch14_224.mae` de timm (1600 epochs)
-- I-JEPA : le checkpoint officiel `IN1K-vit.h.14-300e` (300 epochs), lu depuis son `target_encoder`, l'encodeur EMA que l'article évalue (timm chargerait l'encodeur de contexte)
-- lecture des features : moyenne des tokens de patch (`models.Adapter`), comme pour nos modèles
+Deux checkpoints officiels ViT-H/14 pré-entraînés sur ImageNet-1k (224 px) sont passés exactement dans la même évaluation (`ssl_kit.evaluate`) : backbone gelé, sonde linéaire et kNN appris sur le train propre d'Imagenette, puis test propre et 19 × 5 tests corrompus.
 
-Ce n'est pas une paire minimale : masquage, nombre d'epochs et recette diffèrent. On vérifie la validité externe, pas une cause.
+- **MAE** : `vit_huge_patch14_224.mae` via `timm` (1 600 epochs).
+- **I-JEPA** : checkpoint officiel Meta `IN1K-vit.h.14-300e` (300 epochs), chargé depuis son `target_encoder` (l'encodeur EMA évalué par l'article).
+- **Extraction** : moyenne des tokens de patch (`models.Adapter`), comme pour nos ViT-S/8.
+
+Il s'agit d'un test de **validité externe** et non d'une paire minimale (masquage, durée d'entraînement et recettes diffèrent).
 
 
-Résultats (rétention = précision corrompue ÷ précision propre, moyenne des 5 sévérités) :
+## Résultats
 
-|  | MAE ViT-S (exp 1) | I-JEPA ViT-S (exp 1) | MAE ViT-H | I-JEPA ViT-H |
+Rétention = précision corrompue ÷ précision propre, moyenne des sévérités 1 à 5 :
+
+| métrique | MAE ViT-S | I-JEPA ViT-S | MAE ViT-H | I-JEPA ViT-H |
 |---|---|---|---|---|
-| précision propre | 64,6 % | 70,6 % | 94,0 % | 98,3 % |
+| précision propre (sonde linéaire) | 64,6 % | 70,6 % | 94,0 % | 98,3 % |
 | kNN propre | 55,9 % | 66,8 % | 59,8 % | 97,1 % |
-| rétention, 15 corruptions | 61,1 % | 73,4 % | 64,0 % | 83,0 % |
-| bruit | 47,9 % | 72,3 % | 49,2 % | 68,5 % |
-| flou | 58,6 % | 79,5 % | 56,4 % | 79,4 % |
-| météo | 63,5 % | 60,8 % | 80,6 % | 92,9 % |
-| numérique | 71,0 % | 80,6 % | 66,0 % | 87,5 % |
+| rétention moyenne (15 corruptions) | 61,1 % | 73,4 % | 64,0 % | 83,0 % |
+| rétention, bruits | 47,9 % | 72,3 % | 49,2 % | 68,5 % |
+| rétention, flous | 58,6 % | 79,5 % | 56,4 % | 79,4 % |
+| rétention, météo | 63,5 % | 60,8 % | 80,6 % | 92,9 % |
+| rétention, numérique | 71,0 % | 80,6 % | 66,0 % | 87,5 % |
 
-- ce qui se retrouve : le MAE garde environ 49 % de sa précision sous bruit aux deux échelles, I-JEPA environ 70 %. Sur le flou aussi. La précision propre passe de 65 à 94 % sans changer la rétention du MAE au bruit : sa fragilité n'est pas un artefact de notre échelle
-- corruption par corruption, l'écart I-JEPA − MAE en ViT-H ressemble à celui en ViT-S (Spearman ρ = +0,66, p = 0,002, 19 corruptions) et croît avec la fréquence (ρ = +0,53, p = 0,02, contre +0,78 en ViT-S)
-- ce qui ne se retrouve pas : en ViT-S, le MAE retient mieux qu'I-JEPA sur les corruptions photométriques (contraste, fog, luminosité, givre, saturation : −1 à −11 points). En ViT-H, I-JEPA gagne aussi sur celles-là (+7 à +18 points)
+- **Ce qui se confirme à grande échelle** : sous bruit, le MAE conserve ~49 % de sa précision aux deux échelles contre ~69–72 % pour I-JEPA (même constat sur les flous). Passer de 64,6 % à 94,0 % de précision propre ne gomme pas la vulnérabilité du MAE gelé aux hautes fréquences. L'écart I-JEPA − MAE corruption par corruption reste fortement corrélé entre ViT-S et ViT-H (Spearman `ρ = +0,66`, `p = 0,002`) et croît avec la fréquence (`ρ = +0,53`).
+- **Ce qui diffère** : en ViT-H, I-JEPA surpasse également le MAE sur les corruptions photométriques (+7 à +18 points).
 
+**Limites :** une seule paire publique non minimale ; redimensionnement `160 px → 224 px` atténuant légèrement les hautes fréquences ; kNN bas du MAE ViT-H (59,8 %), conforme au fait connu que les features brutes du MAE sont prévues pour le fine-tuning.
 
-Limites : une paire de modèles, un checkpoint chacun ; pas une paire minimale ; le test corrompu est stocké en 160 px puis agrandi en 224 px, ce qui adoucit un peu le bruit ; le kNN du MAE ViT-H est très bas (60 %), ses features sont peu utilisables telles quelles, ce que décrit aussi la littérature.
-
-La figure et les chiffres de l'oral (slide 21, en annexe) sont refaits par `oral/oral.ipynb`.
+La figure et les chiffres de l'oral (slide 21) sont reproduits par [oral/oral.ipynb](../../oral/oral.ipynb).
 
 
-Relancer :
+## Relancer
 
 ```bash
-bash scripts/py.sh annexes/exp_4_pretrained_vith/run.py            # les 2 modèles, environ 50 min chacun sur une L40S
-bash scripts/py.sh annexes/exp_4_pretrained_vith/run.py --reeval   # refaire les évaluations
+bash scripts/py.sh annexes/exp_4_pretrained_vith/run.py            # évalue les 2 checkpoints (~50 min / modèle sur L40S)
+bash scripts/py.sh annexes/exp_4_pretrained_vith/run.py --reeval   # recalcule l'évaluation depuis le cache
 ```
-
-Les deux évaluations ont d'abord été lancées comme un pilote, avec le même code (`models.Adapter`, `evaluate`), puis rangées ici.
