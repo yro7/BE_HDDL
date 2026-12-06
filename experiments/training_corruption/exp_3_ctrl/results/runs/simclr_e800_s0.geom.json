@@ -1,0 +1,10 @@
+{
+ "checkpoint": "/scratch/hddl/runs/exp_3_ctrl/simclr_e800_s0/cifar10-simclr-resnet18-0.01-100.0-512-0.06-False-our-simclr_e800_s0/last.pth.tar",
+ "method": "simclr",
+ "lamb": null,
+ "rankme": 263.3049125877612,
+ "participation_ratio": 24.28445845821511,
+ "anisotropy": 0.12218872457742691,
+ "sigreg": 214.88897705078125,
+ "trigger_shift_top16": 0.5543678402900696
+}

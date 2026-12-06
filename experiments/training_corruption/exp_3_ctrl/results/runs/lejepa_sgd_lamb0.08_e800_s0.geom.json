@@ -1,0 +1,10 @@
+{
+ "checkpoint": "/scratch/hddl/runs/exp_3_ctrl/lejepa_sgd_lamb0.08_e800_s0/cifar10-lejepa-resnet18-0.01-100.0-512-0.06-False-our-lejepa_sgd_lamb0.08_e800_s0/last.pth.tar",
+ "method": "lejepa_sgd_lamb0.08",
+ "lamb": 0.08,
+ "rankme": 157.12712426123306,
+ "participation_ratio": 12.935586951981666,
+ "anisotropy": 0.19493691623210907,
+ "sigreg": 208.8265380859375,
+ "trigger_shift_top16": 0.6977713108062744
+}

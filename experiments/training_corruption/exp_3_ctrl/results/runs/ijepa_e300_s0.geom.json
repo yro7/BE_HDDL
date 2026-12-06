@@ -1,0 +1,10 @@
+{
+ "checkpoint": "/scratch/hddl/ijepa_local/runs/ijepa_e300_s0/encoder_final.pt",
+ "method": "ijepa",
+ "lamb": null,
+ "rankme": 184.88835668574268,
+ "participation_ratio": 43.37822807820087,
+ "anisotropy": 0.07661092281341553,
+ "sigreg": 57.393394470214844,
+ "trigger_shift_top16": 0.6621321439743042
+}

@@ -48,6 +48,29 @@ RECIPES = {
     "ijepa": ("ijepa", 300, ["ijepa_ctrl.yaml"]),  # Mehdi's baseline.yaml (ViT-S/2), poisoned data
 }
 
+# SIGReg weight sweep: lejepa_sgd with only --lamb changed. 0.02 is lejepa_sgd itself (its run already exists).
+# Order = priority: the two strong values first (does more regularization protect?), then the weak end.
+LAMBDAS = (0.08, 0.2, 0.005)
+DEFAULT_LAMB = 0.02
+
+
+def lejepa_method(lamb):
+    return "lejepa_sgd" if lamb == DEFAULT_LAMB else f"lejepa_sgd_lamb{lamb:g}"
+
+
+for _l in (*LAMBDAS, 0.04, 0.5):  # 0.04 and 0.5: optional extra points, from the command line
+    _flags = list(RECIPES["lejepa_sgd"][2])
+    _flags[_flags.index("--lamb") + 1] = f"{_l:g}"
+    RECIPES.setdefault(lejepa_method(_l), ("ctrl", 800, _flags))
+
+
+def lamb_of(method):
+    """SIGReg weight of a LeJEPA recipe, None for the other methods."""
+    if not method.startswith("lejepa"):
+        return None
+    flags = RECIPES[method][2]
+    return float(flags[flags.index("--lamb") + 1])
+
 
 def run_name(method, seed, epochs=None):
     return f"{method}_e{epochs or RECIPES[method][1]}_s{seed}"
@@ -239,5 +262,40 @@ def evaluate(run, method, force=False):
            # how far the trigger moves an image in feature space (1 = not at all)
            "cos_clean_triggered": {k: geometry.invariance(f_te, f) for k, f in trig.items()},
            "rankme": geometry.rankme(f_te)}
+    runs.write_json(out_path, out)
+    return out
+
+
+def anisotropy(f):
+    """Share of the variance on the top direction: 1 = everything on a line, ~1/d = isotropic."""
+    ev = torch.linalg.svdvals(f - f.mean(0)) ** 2
+    return (ev[0] / ev.sum()).item()
+
+
+@torch.no_grad()
+def trigger_shift(f, g, k=16):
+    """Where the trigger moves the features: share of the mean shift g - f that lies in the top-k principal
+    directions of the clean test features (high = along the dominant directions)."""
+    x = f - f.mean(0)
+    _, _, Vh = torch.linalg.svd(x, full_matrices=False)
+    d = (g - f).mean(0)
+    return ((Vh[:k] @ d).norm() ** 2 / d.norm() ** 2).item()
+
+
+def geometry_of(run, method, force=False):
+    """Geometry of the clean test features, apart from the attack metrics (the committed .asr.json stay as they
+    are). Writes <run>.geom.json."""
+    out_path = run.eval_json.with_name(f"{run.name}.geom.json")
+    if out_path.exists() and not force:
+        return runs.read_json(out_path)
+    ckpt = checkpoint(run, method)
+    net = ijepa_backbone(ckpt) if RECIPES[method][0] == "ijepa" else ctrl_backbone(ckpt)
+    d = eval_data()
+    f = extract(net, d["test_x"])
+    g = extract(net, d["triggered"]["mag100"])
+    out = {"checkpoint": str(ckpt), "method": method, "lamb": lamb_of(method),
+           "rankme": geometry.rankme(f), "participation_ratio": geometry.participation_ratio(f),
+           "anisotropy": anisotropy(f), "sigreg": geometry.sigreg_stat(f),
+           "trigger_shift_top16": trigger_shift(f, g)}
     runs.write_json(out_path, out)
     return out

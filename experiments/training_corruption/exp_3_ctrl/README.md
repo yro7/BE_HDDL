@@ -128,3 +128,57 @@ ASR sur les 9 000 images de test hors classe cible ; entre parenthèses, le plan
 - LeJEPA l'est autant, et même plus en kNN. La porte dérobée apparaît plus tard (entre les époques 100 et 150, contre 35 à 40 pour SimCLR), et la sonde linéaire la lit moins bien (36 % contre 58 %).
 - I-JEPA n'est pas backdooré en kNN (au plancher), à peine avec la sonde linéaire (10 % pour un plancher de 3 %). Ses features bougent peu avec le déclencheur (cosinus 0,90, contre 0,5 pour les deux autres). Mais il part bien plus bas en précision propre, et sa recette n'a que du recadrage, sans augmentation de couleur, alors que le déclencheur de CTRL est dans la chrominance.
 - L'arrondi des images en uint8 ne change rien.
+
+## Balayage du poids de SIGReg (λ)
+
+**Question.** Sur Imagenette (exp 2 backdoor), avec un déclencheur visible à 8 %, l'ASR baissait quand λ montait :
+59 % à λ = 0,005, 11 % à λ = 0,08, sans perte de précision propre. Est-ce que ça vaut aussi contre le vrai CTRL,
+dans son cadre d'origine ? Et SimCLR, à quel λ LeJEPA passe-t-il en dessous ?
+
+**Protocole.** On garde `lejepa_sgd` tel quel : même code, même attaque, même optimiseur, 800 époques, seed 0.
+On ne change que `--lamb`. λ = 0,02 correspond au run `lejepa_sgd` déjà fait. L'ordre de passage est 0,08, puis 0,2,
+puis 0,005 (`common.LAMBDAS`) ; 0,04 et 0,5 sont disponibles en ligne de commande. Chaque run prend environ 6 h. Deux
+runs lancés ensemble ne vont pas plus vite au total, donc la file les enchaîne un par un. L'évaluation est celle du
+dessus, plus la géométrie du test propre (`<run>.geom.json`) :
+- RankMe, participation ratio ;
+- anisotropie : la part de la variance sur la première direction ;
+- la part du déplacement dû au déclencheur qui tombe dans les 16 premières composantes principales.
+
+**Critère, fixé avant les résultats.** λ protège si l'ASR kNN passe nettement sous 83 %, et la linéaire sous 36 %,
+avec une baisse de l'ASR qui suit λ, sans perdre plus de 3 points de précision propre. Avec une seule seed, un écart
+de quelques points ne prouve rien.
+
+**Lancer, puis lire.**
+
+```bash
+bash scripts/py.sh experiments/training_corruption/exp_3_ctrl/run.py --lamb            # 0,08, 0,2, 0,005
+bash scripts/py.sh experiments/training_corruption/exp_3_ctrl/analyse_lambda.py        # tableaux et figures
+```
+
+Les figures sont dans `results/figures/` :
+- `ctrl_lambda_profile.png` : ASR et précision propre en fonction de λ, avec SimCLR en référence ;
+- `ctrl_lambda_curves.png` : le moniteur kNN de CTRL pendant l'entraînement, pour voir quand la backdoor apparaît.
+
+**Ce qu'on sait déjà de la géométrie (λ = 0,02).** Le PR est de 20,6 et l'anisotropie de 0,14. Ce sont les valeurs
+du LeJEPA sain d'Imagenette, pas celles du λ = 0,005 d'Imagenette, à moitié effondré (PR 3,8, anisotropie 0,50).
+Le RankMe plus bas (175 contre 263 pour SimCLR) ne vient donc pas d'un effondrement partiel. Le déplacement dû
+au déclencheur tombe aux deux tiers dans les 16 premières composantes (0,66, contre 0,55 pour SimCLR).
+
+**Résultats.** Expérience abandonnée le 6 décembre : λ = 0,08 et 0,2 sont faits ; λ = 0,005 n'était pas fini.
+Seed 0, déclencheur à la magnitude de l'attaque (100), ASR sur les 9 000 images hors classe cible.
+
+| λ | kNN propre | ASR kNN | linéaire propre | ASR linéaire | cos propre/déclenché |
+|---|---|---|---|---|---|
+| 0,02 | 83,2 | 83,0 | 88,1 | 36,3 | 0,49 |
+| 0,08 | 77,1 | 94,6 | 83,0 | 45,0 | 0,49 |
+| 0,2 | 68,1 | 41,3 | 74,2 | 29,8 | 0,83 |
+
+Au regard du critère fixé avant, λ ne protège pas :
+- à 0,08, l'ASR monte (83 → 95 % en kNN, 36 → 45 % en linéaire) et la précision propre perd 6 points ;
+- à 0,2, l'ASR baisse, mais la précision propre perd 15 points, bien plus que les 3 du critère. Le déclencheur
+  deux fois plus fort passe encore à 88 % en kNN. Le cosinus monte à 0,83 : l'encodeur réagit moins au
+  déclencheur parce qu'il discrimine moins bien en général ;
+- l'ASR ne suit pas λ : il monte, puis descend.
+
+Le résultat d'Imagenette (l'ASR baisse quand λ monte, sans coût en précision) ne se retrouve pas contre le vrai CTRL
+sur CIFAR-10.
