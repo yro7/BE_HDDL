@@ -55,7 +55,7 @@ Limites :
   - Vérifié avant de les copier : cos et plancher recalculés égaux à son `eval.json` à 1e-7 près, et kNN identique avec ses labels.
 - Le cos normalisé mêle le déplacement de tout le nuage et le brouillage image par image. Au contraste de sévérité 5, il passe sous 0 pour les 4 ViT alors que le cos centré reste positif. Chez I-JEPA cible pixels, par exemple, il vaut −0,79 contre +0,34.
 
-Les figures et les chiffres de l'oral (slide 19, et l'ACP de LeJEPA en annexe, slide 27) sont refaits par `oral/oral.ipynb`.
+Les figures et les chiffres de l'oral (slide 16, et l'ACP de LeJEPA en annexe, slide 24) sont refaits par `oral/oral.ipynb`.
 
 
 Relancer (CPU, sans GPU, environ 1 min) :

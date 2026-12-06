@@ -1,4 +1,4 @@
-"""Precomputes everything the demo page shows: the images and what the 6 models answer.
+f"""Precomputes everything the demo page shows: the images and what the 6 models answer.
 
 To run on a machine that has the checkpoints and Imagenette (GPU), from the root of the repo:
   bash scripts/py.sh demo/export.py

@@ -30,7 +30,7 @@ Conclusion : dans cette plage, le poids de SIGReg n'explique pas la robustesse d
 
 Limites : deux valeurs de λ, 2 seeds ; λ = 0 n'est pas entraîné ici (sans SIGReg, l'espace s'effondre : voir `annexes/exp_5_backdoor_lambda`, le seul run à λ = 0).
 
-La figure et les chiffres de l'oral (slide 18) sont refaits par `oral/oral.ipynb`.
+La figure et les chiffres de l'oral (slide 15) sont refaits par `oral/oral.ipynb`.
 
 
 Relancer :

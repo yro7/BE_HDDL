@@ -1,4 +1,4 @@
-Expérience 4 (annexe de l'oral, slide 24) :
+Expérience 4 (annexe de l'oral, slide 21) :
 
 Une vérification externe : les MAE et I-JEPA publics en ViT-H, passés dans notre évaluation.
 
@@ -36,7 +36,7 @@ Résultats (rétention = précision corrompue ÷ précision propre, moyenne des 
 
 Limites : une paire de modèles, un checkpoint chacun ; pas une paire minimale ; le test corrompu est stocké en 160 px puis agrandi en 224 px, ce qui adoucit un peu le bruit ; le kNN du MAE ViT-H est très bas (60 %), ses features sont peu utilisables telles quelles, ce que décrit aussi la littérature.
 
-La figure et les chiffres de l'oral (slide 24, en annexe) sont refaits par `oral/oral.ipynb`.
+La figure et les chiffres de l'oral (slide 21, en annexe) sont refaits par `oral/oral.ipynb`.
 
 
 Relancer :
