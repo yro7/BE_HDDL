@@ -23,11 +23,11 @@ On compare trois méthodes, de la plus « pixels » à la plus « latente », su
 | augmentations | recadrage (0,2 à 1), retournement | recadrage (0,3 à 1) | recadrage, couleur, gris, flou, solarisation, retournement |
 | code | officiel (Meta) | officiel (Meta) | exemple officiel, repris dans le kit |
 | précision propre (sonde linéaire) | 64,6 % | 70,6 % | 87,4 % |
-| expérience | `exp_4_mae_corrupted_train` | `exp_3_ijepa_corrupted_train` | `exp_1_lejepa_corrupted_train`, `exp_2_lejepa_clean_train_5_seeds` |
+| expérience | `exp_4_mae_corrupted_train` | `exp_3_ijepa_corrupted_train` | `exp_1_lejepa_corrupted_train`, `exp_8_lejepa_lambda` (poids de SIGReg) |
 
 Du MAE à I-JEPA, c'est surtout la cible qui change (pixels puis embeddings). D'I-JEPA à LeJEPA, la cible reste latente, mais les augmentations, le régulariseur et l'encodeur changent.
 
-Cadre commun : Imagenette (10 classes d'ImageNet) en 128 px, 200 epochs, batch 256, 2 seeds (5 pour la référence LeJEPA).
+Cadre commun : Imagenette (10 classes d'ImageNet) en 128 px, 200 epochs, batch 256, 2 seeds.
 Deux façons d'abîmer les images :
 - **au test** : le modèle est entraîné sur des images propres, puis évalué sur les 19 corruptions de Hendrycks & Dietterich (2019) à 5 sévérités
 - **à l'entraînement** : une fraction p du train est corrompue (gaussian_noise, impulse_noise, fog, contrast ; sévérités 1, 3, 5 ; p ∈ {0,25 ; 0,5 ; 1}), toujours les mêmes images pour les trois méthodes. Le modèle est ensuite évalué sur le test propre et sur le test corrompu
@@ -61,9 +61,11 @@ Entre le MAE et I-JEPA, la cible change, mais la recette aussi (masquage, décod
 
 5. **Au test, la cible a le même effet dans les deux recettes.** La cible latente gagne 6 à 12 points de rétention sur les bruits et en perd 4 à 14 sur les corruptions photométriques (givre, fog, luminosité). L'effet croît avec la fréquence de la corruption (Spearman ρ = +0,66 dans la recette du MAE, +0,83 dans celle d'I-JEPA), et les deux effets se ressemblent corruption par corruption (ρ = +0,47). En moyenne il est petit (+2,5 et +0,8 points) : gains et pertes se compensent. L'écart moyen entre le MAE et I-JEPA vient de la recette : I-JEPA pixels retient autant qu'I-JEPA (73,2 contre 73,4 %), et c'est la recette qui fait l'écart sur les flous.
 6. **À l'entraînement, la cible et la recette interagissent.** Entraînés sur du bruit gaussien, trois modèles sur quatre gagnent 27 à 29 points sur ce bruit (sévérité 5). Seul le MAE, cible en pixels et recette du MAE, ne gagne rien : changer la cible (MAE latent : +29) ou la recette (I-JEPA pixels : +27) suffit. C'est propre à la sévérité 5 du bruit gaussien : en moyenne sur les sévérités, le MAE gagne aussi 13,5 points, et sur le bruit impulsionnel il gagne plus que le MAE latent (+17,8 contre +12,4).
-7. **Vérification externe sur des modèles publics** ([exp 7](experiments/exp_7_pretrained_vith)). Les MAE et I-JEPA ViT-H/14 pré-entraînés sur ImageNet, passés dans la même évaluation : le MAE garde 49 % de sa précision sous bruit (I-JEPA : 69 %), comme notre petit MAE, malgré 94 % de précision propre. Mais en ViT-H, I-JEPA gagne aussi sur les corruptions photométriques. Ce n'est pas une paire minimale.
+7. **Vérification externe sur des modèles publics** ([exp 7](annexes/exp_7_pretrained_vith)). Les MAE et I-JEPA ViT-H/14 pré-entraînés sur ImageNet, passés dans la même évaluation : le MAE garde 49 % de sa précision sous bruit (I-JEPA : 69 %), comme notre petit MAE, malgré 94 % de précision propre. Mais en ViT-H, I-JEPA gagne aussi sur les corruptions photométriques. Ce n'est pas une paire minimale.
 
-Réponse : ni la cible seule, ni la recette seule. Au test, prédire des embeddings protège des corruptions de haute fréquence (les bruits) et expose aux changements photométriques, quelle que soit la recette. À l'entraînement, la recette d'I-JEPA apprend à ignorer le bruit avec n'importe quelle cible ; dans celle du MAE, la cible latente débloque le bruit gaussien. Pour les corruptions globales (fog, contraste), c'est l'apprentissage par vues augmentées de LeJEPA qui fait la différence.
+8. **Le poids de SIGReg n'explique pas la robustesse de LeJEPA** ([exp 8](experiments/exp_8_lejepa_lambda)). Entraîné avec λ = 0,005, 0,02 ou 0,08, LeJEPA change de géométrie (de 8 à 20 directions effectives), mais sa rétention bouge de 8 points au plus, contre 7 entre deux seeds. Sur un backdoor, en revanche, λ compte : l'attaque réussit 5 fois moins à λ = 0,08 qu'à 0,005 ([exp 9](annexes/exp_9_backdoor_lambda), 1 seed).
+
+Réponse : ni la cible seule, ni la recette seule. Au test, prédire des embeddings protège des corruptions de haute fréquence (les bruits) et expose aux changements photométriques, quelle que soit la recette. À l'entraînement, la recette d'I-JEPA apprend à ignorer le bruit avec n'importe quelle cible ; dans celle du MAE, la cible latente débloque le bruit gaussien. Pour les corruptions globales (fog, contraste), c'est LeJEPA qui fait la différence, et pas par le poids de SIGReg : restent ses vues augmentées et son backbone, non isolés.
 
 Limites :
 - les paires minimales sont à notre échelle (ViT-S, Imagenette) ; en ViT-H, une seule paire publique, qui n'est pas minimale
@@ -91,15 +93,19 @@ Règles fixées avant de regarder : une seule chose change à la fois ; des cour
 ## Organisation du dépôt
 
 ```
+oral/oral.ipynb                      l'oral, slide par slide : chaque figure et chaque chiffre, refaits depuis les résultats
 src/ssl_kit/                         le code commun : données, corruptions, entraînement des 3 méthodes, évaluation, métriques
-experiments/
+experiments/                         les expériences du corps de l'oral
   exp_1_lejepa_corrupted_train/      LeJEPA, une fraction p du train corrompue (grille des corruptions)
-  exp_2_lejepa_clean_train_5_seeds/  LeJEPA sur images propres, 5 seeds, tous les checkpoints sur le test corrompu
   exp_3_ijepa_corrupted_train/       I-JEPA, même grille que l'exp 1
   exp_4_mae_corrupted_train/         MAE, même grille ; son notebook compare les trois méthodes
   exp_5_ijepa_pixel_target/          contrôle : I-JEPA avec une cible en pixels
   exp_6_mae_latent_target/           contrôle miroir : MAE avec une cible latente ; son notebook lit les deux paires
+  exp_8_lejepa_lambda/               LeJEPA, poids λ de SIGReg
+annexes/                             les expériences des annexes de l'oral
   exp_7_pretrained_vith/             vérification externe : MAE et I-JEPA ViT-H publics, même évaluation
+  exp_9_backdoor_lambda/             un backdoor sous LeJEPA selon λ (code de la branche archive)
+demo/                                la démo en ligne (Hugging Face Spaces)
 scripts/                             env.sh (chemins), py.sh (lance un script avec le bon environnement), prepare_data.py,
                                      run_and_push.sh (lance une exp en arrière-plan et pousse ses résultats dans git)
 tests/                               tests unitaires du kit (pytest)
@@ -107,12 +113,12 @@ rapport/                             rapport LaTeX
 BIBLIOGRAPHY.md                      les papiers des trois méthodes et du benchmark de corruptions
 ```
 
-Ordre de lecture : ce README, puis [exp_4_mae_corrupted_train/resultats.ipynb](experiments/exp_4_mae_corrupted_train/resultats.ipynb) pour la comparaison des trois méthodes, puis le détail de chaque méthode (exp 3, exp 1, exp 2).
-Les numéros suivent l'ordre dans lequel les expériences ont été faites.
+Ordre de lecture : ce README, puis [oral/oral.ipynb](oral/oral.ipynb) (l'oral et ses sources), puis [exp_4_mae_corrupted_train/resultats.ipynb](experiments/exp_4_mae_corrupted_train/resultats.ipynb) pour la comparaison détaillée des trois méthodes, puis le détail de chaque méthode (exp 3, exp 1).
+Les numéros suivent l'ordre dans lequel les expériences ont été faites ; il en manque, car le dépôt ne garde que celles que l'oral utilise. Le notebook de l'oral le vérifie : chaque dossier `experiments/exp_*` sert au corps de l'oral, chaque dossier `annexes/exp_*` à une annexe.
 
-Chaque expérience a un README (question, protocole, commandes), un `run.py` court qui ne fait qu'appeler le kit, un notebook `resultats.ipynb` qui ne lit que les JSON, et un dossier `results/` commité.
+Chaque expérience a un README (question, protocole, résultats, commandes), un `run.py` court qui ne fait qu'appeler le kit et un dossier `results/` commité ; les exp 1 et 3 à 6 ont aussi un notebook `resultats.ipynb` qui ne lit que les JSON. Exception : l'exp 9 garde le code de la branche `archive`, qui ne tourne pas depuis main (voir son README).
 Les checkpoints et les caches vont sur `$HDDL_SCRATCH` (`/scratch/hddl` si le dossier existe, `.scratch/` sinon), jamais dans git.
-Le travail écarté en cours de route (pilote, backdoors, CTRL) est sur la branche `archive`.
+Le travail écarté en cours de route (pilote, backdoors, CTRL, LeJEPA sur 5 seeds) est sur la branche `archive` ou dans l'historique de main.
 
 
 ## Installation
@@ -150,10 +156,17 @@ Le contrôle (10 runs chacun, la baseline et les 4 corruptions à p = 1, sévér
 ```bash
 bash scripts/py.sh experiments/exp_5_ijepa_pixel_target/run.py   # I-JEPA, cible en pixels
 bash scripts/py.sh experiments/exp_6_mae_latent_target/run.py    # MAE, cible latente
-bash scripts/py.sh experiments/exp_7_pretrained_vith/run.py      # ViT-H publics
+bash scripts/py.sh annexes/exp_7_pretrained_vith/run.py         # ViT-H publics
+bash scripts/py.sh experiments/exp_8_lejepa_lambda/run.py --seed 0 1   # LeJEPA, λ = 0,005 et 0,08
 ```
 
 Les notebooks `resultats.ipynb` des exp 5 et 6 refont leurs figures à partir des JSON ; celui de l'exp 6 lit les deux paires.
+
+Enfin, l'oral (sans GPU, quelques secondes) : il refait les figures des slides dans `oral/figures/` et vérifie chaque chiffre écrit sur les slides.
+
+```bash
+source scripts/env.sh && $UV_PROJECT_ENVIRONMENT/bin/jupyter nbconvert --to notebook --execute --inplace oral/oral.ipynb
+```
 
 Un run déjà terminé est sauté. Sans option, `run.py` lance toute la grille (72 runs, plus les 2 baselines : `--p 0` pour I-JEPA et le MAE) ; `--p`, `--corruption`, `--severity`, `--seed` la restreignent, `--reeval` refait les évaluations sans réentraîner.
 Ordre de grandeur : 10 min par run LeJEPA sur une L40S, 30 min par run I-JEPA sur une H100 (évaluation sur les 95 tests corrompus comprise).
