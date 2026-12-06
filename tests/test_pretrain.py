@@ -118,13 +118,30 @@ class Brightness(nn.Module):
 def test_config_defaults_are_the_recipe():
     assert asdict(P.Config()) == {
         "dataset": "imagenette", "arch": "resnet18", "patch": None, "res": 128, "epochs": 200, "bs": 256,
-        "V": 4, "lr": 2e-3, "wd": 5e-4, "final_lr_ratio": 0.5, "lamb": 0.02, "proj_dim": 16, "seed": 0,
+        "V": 4, "lr": 2e-3, "wd": 5e-4, "final_lr_ratio": 0.5, "lamb": 0.02, "p_jitter": 0.8, "proj_dim": 16, "seed": 0,
         "eval_every": 10, "save_epochs": (25, 50, 100)}
 
 
 def test_config_asdict_round_trip():
     cfg = P.Config(dataset="cifar10", arch="vit_small", patch=4, res=32, seed=3, save_epochs=(5,))
     assert P.Config(**asdict(cfg)) == cfg
+
+
+def test_pretrain_passes_p_jitter_to_the_training_augment(tmp_path, monkeypatch):
+    seen = {}
+
+    class Built(Exception):
+        pass
+
+    def spy(*args, **kwargs):  # stops pretrain right after the augment is built, before any training
+        seen.update(kwargs)
+        raise Built
+
+    monkeypatch.setattr(P, "GPUAugment", spy)
+    ds = {"train_x": torch.zeros(8, 3, 72, 72, dtype=torch.uint8), "train_y": torch.zeros(8, dtype=torch.long)}
+    with pytest.raises(Built):
+        P.pretrain(P.Config(p_jitter=0, **FAST), ds, runs.Run(tmp_path, "r"))
+    assert seen["p_jitter"] == 0
 
 
 def test_lr_factor_warmup_then_cosine_to_final_ratio():

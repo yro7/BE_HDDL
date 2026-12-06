@@ -33,6 +33,7 @@ class Config:
     wd: float = 5e-4
     final_lr_ratio: float = 0.5
     lamb: float = 0.02
+    p_jitter: float = 0.8  # share of training views with color jitter; the test loss keeps the default
     proj_dim: int = 16
     seed: int = 0
     eval_every: int = 10  # online probe on the clean test every n epochs
@@ -103,7 +104,7 @@ def pretrain(cfg, ds, run, extra=None):
     x, y = ds["train_x"], ds["train_y"]
     N, steps = len(x), len(x) // cfg.bs
     total = steps * cfg.epochs
-    aug = GPUAugment(cfg.res)
+    aug = GPUAugment(cfg.res, p_jitter=cfg.p_jitter)
     net = models.Encoder(cfg.arch, cfg.res, cfg.patch, proj_dim=cfg.proj_dim).cuda()
     probe = nn.Sequential(nn.LayerNorm(512), nn.Linear(512, ds["num_classes"])).cuda()
     sigreg = SIGReg().cuda()
