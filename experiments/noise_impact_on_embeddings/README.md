@@ -1,4 +1,4 @@
-# `noise_impact_on_embeddings` — Invariance géométrique aux corruptions (Synthèse)
+# `noise_impact_on_embeddings` : invariance géométrique aux corruptions (Synthèse)
 
 ## Question
 

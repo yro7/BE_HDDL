@@ -1,4 +1,4 @@
-# `sigreg_and_robustness` — Rôle du poids λ de SIGReg dans LeJEPA (Piste 3)
+# `sigreg_and_robustness` : rôle du poids λ de SIGReg dans LeJEPA (Piste 3)
 
 ## Question
 

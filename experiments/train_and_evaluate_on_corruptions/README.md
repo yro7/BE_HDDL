@@ -1,4 +1,4 @@
-# `train_and_evaluate_on_corruptions` — Train propre, train corrompu et contrôles de cible (Pistes 1 et 2)
+# `train_and_evaluate_on_corruptions` : train propre, train corrompu et contrôles de cible (Pistes 1 et 2)
 
 Ce dossier regroupe l'ensemble des entraînements partageant le même jeu de données, le même tirage de corruptions et la même boucle `run.py` (`--model`) :
 - **sur train propre (`p = 0`)** : les baselines des trois méthodes (`mae`, `ijepa`, `lejepa`) et les deux contrôles échangeant uniquement la cible (`mae_latent`, `ijepa_pixels`), qui alimentent le constat initial et la **Piste 2** ;

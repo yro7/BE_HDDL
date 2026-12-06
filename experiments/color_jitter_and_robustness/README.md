@@ -1,4 +1,4 @@
-# `color_jitter_and_robustness` — Les augmentations de couleur de LeJEPA (Piste 3)
+# `color_jitter_and_robustness` : les augmentations de couleur de LeJEPA (Piste 3)
 
 ## Question
 

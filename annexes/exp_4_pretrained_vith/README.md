@@ -1,4 +1,4 @@
-# Expérience 4 (Annexe, slide 21) — Vérification externe sur MAE et I-JEPA ViT-H/14 publics
+# Expérience 4 (Annexe, slide 21) : vérification externe sur MAE et I-JEPA ViT-H/14 publics
 
 ## Question
 

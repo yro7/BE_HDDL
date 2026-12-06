@@ -7,9 +7,9 @@ Projet IMG1, « What makes a neural network robust to corrupted images? ». Grou
 
 ## La question et les trois méthodes
 
-**Hypothèse de départ :** un modèle auto-supervisé dont la loss porte sur des représentations latentes apprend des features plus robustes au bruit qu'un modèle qui reconstruit des pixels — car reconstruire les pixels force l'encodeur à conserver tout ce qui porte de la variance, bruit compris ([Balestriero & LeCun 2024](https://arxiv.org/abs/2402.11337)), tandis qu'une cible latente privilégie les composantes prédictives face au bruit ([Littwin et al. 2024](https://arxiv.org/abs/2407.03475) ; [Van Assel et al. 2025](https://arxiv.org/abs/2505.12477)).
+**Hypothèse de départ :** un modèle auto-supervisé dont la loss porte sur des représentations latentes apprend des features plus robustes au bruit qu'un modèle qui reconstruit des pixels. En effet, reconstruire les pixels force l'encodeur à conserver tout ce qui porte de la variance, bruit compris ([Balestriero & LeCun 2024](https://arxiv.org/abs/2402.11337)), tandis qu'une cible latente privilégie les composantes prédictives face au bruit ([Littwin et al. 2024](https://arxiv.org/abs/2407.03475) ; [Van Assel et al. 2025](https://arxiv.org/abs/2505.12477)).
 
-On compare trois méthodes auto-supervisées — l'une qui reconstruit des pixels (**MAE**), et deux qui opèrent dans l'espace latent (**I-JEPA** par prédiction de blocs masqués, **LeJEPA** par alignement de vues augmentées et régularisation isotrope SIGReg) :
+On compare trois méthodes auto-supervisées : l'une reconstruit des pixels (**MAE**), et les deux autres opèrent dans l'espace latent (**I-JEPA** par prédiction de blocs masqués, **LeJEPA** par alignement de vues augmentées et régularisation isotrope SIGReg) :
 
 | | MAE | I-JEPA | LeJEPA |
 |---|---|---|---|
@@ -20,7 +20,7 @@ On compare trois méthodes auto-supervisées — l'une qui reconstruit des pixel
 | **précision propre (sonde linéaire)** | 64,6 % | 70,6 % | 87,4 % |
 | **dossiers d'expériences** | [`train_and_evaluate_on_corruptions`](experiments/train_and_evaluate_on_corruptions) (`mae`, `mae_latent`) | [`train_and_evaluate_on_corruptions`](experiments/train_and_evaluate_on_corruptions) (`ijepa`, `ijepa_pixels`) | [`train_and_evaluate_on_corruptions`](experiments/train_and_evaluate_on_corruptions) (`lejepa`), [`sigreg_and_robustness`](experiments/sigreg_and_robustness), [`color_jitter_and_robustness`](experiments/color_jitter_and_robustness) |
 
-> **Cadrage.** Les trois leviers étudiés (train corrompu, cible latente vs pixels, augmentations photométriques) n'expliquent pas 100 % de la robustesse : ce sont des mécanismes partiels, chacun spécifique à une famille de corruptions (bruits ou changements photométriques, sans couvrir les flous ni les corruptions numériques), aux côtés d'autres facteurs comme l'architecture ou la recette — voir la synthèse complète dans [Executive_Summary.pdf](Executive_Summary.pdf).
+> **Cadrage.** Les trois leviers étudiés (train corrompu, cible latente vs pixels, augmentations photométriques) n'expliquent pas 100 % de la robustesse : ce sont des mécanismes partiels, chacun spécifique à une famille de corruptions (bruits ou changements photométriques, sans couvrir les flous ni les corruptions numériques), aux côtés d'autres facteurs comme l'architecture ou la recette. Voir la synthèse complète dans [Executive_Summary.pdf](Executive_Summary.pdf).
 
 
 ## Où trouver quoi
@@ -93,23 +93,23 @@ Recompiler [Executive_Summary.pdf](Executive_Summary.pdf) depuis [rapport/Execut
 Relancer les entraînements et évaluations sur GPU (tout run déjà terminé est automatiquement sauté ; `--reeval` recalcule uniquement l'évaluation) :
 
 ```bash
-# Pistes 1 & 2 — Baselines propres (p = 0) et train corrompu fort (p = 1, sév. 5) des 3 méthodes
+# Pistes 1 & 2 : baselines propres (p = 0) et train corrompu fort (p = 1, sév. 5) des 3 méthodes
 bash scripts/py.sh experiments/train_and_evaluate_on_corruptions/run.py --model mae ijepa lejepa --p 0 1 --severity 5
 
-# Piste 1 — Grille complète en p ∈ {0 ; 0,25 ; 0,5 ; 1} et sévérités {1, 3, 5} pour un modèle donné
+# Piste 1 : grille complète en p ∈ {0 ; 0,25 ; 0,5 ; 1} et sévérités {1, 3, 5} pour un modèle donné
 bash scripts/py.sh experiments/train_and_evaluate_on_corruptions/run.py --model mae
 
-# Piste 2 — Les deux contrôles échangeant la cible (10 runs chacun)
+# Piste 2 : les deux contrôles échangeant la cible (10 runs chacun)
 bash scripts/py.sh experiments/train_and_evaluate_on_corruptions/run.py --model ijepa_pixels mae_latent
 
-# Piste 3 — Poids λ de SIGReg et ablation du ColorJitter sous LeJEPA
+# Piste 3 : poids λ de SIGReg et ablation du ColorJitter sous LeJEPA
 bash scripts/py.sh experiments/sigreg_and_robustness/run.py --seed 0 1
 bash scripts/py.sh experiments/color_jitter_and_robustness/run.py --seed 0 1
 
-# Annexe — Vérification externe sur MAE et I-JEPA ViT-H/14 publics
+# Annexe : vérification externe sur MAE et I-JEPA ViT-H/14 publics
 bash scripts/py.sh annexes/exp_4_pretrained_vith/run.py
 
-# Synthèse — Analyse d'invariance géométrique des embeddings (CPU)
+# Synthèse : analyse d'invariance géométrique des embeddings (CPU)
 bash scripts/py.sh experiments/noise_impact_on_embeddings/run.py
 ```
 

@@ -1,4 +1,4 @@
-# Expérience 5 (Annexe, slide 23) — Poids λ de SIGReg face à un backdoor sous LeJEPA
+# Expérience 5 (Annexe, slide 23) : poids λ de SIGReg face à un backdoor sous LeJEPA
 
 ## Question
 
