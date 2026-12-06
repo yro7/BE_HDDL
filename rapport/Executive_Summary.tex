@@ -13,7 +13,7 @@
 
 \setlist{nosep, leftmargin=*}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{0.4em}
+\setlength{\parskip}{0.28em}
 \newcommand{\pct}{\,\%}
 \newcommand{\lever}[1]{\textbf{\color{couleur_section}#1}}
 
@@ -167,11 +167,11 @@ embedding that moves is not necessarily a less robust one.
 \section{Scope and limits}
 
 \begin{itemize}
-	\item \textbf{Classification only}, through a linear probe on a frozen encoder: no fine-tuning (which MAE is
-	      designed for) and no dense prediction task.
-	\item \textbf{Small scale}: Imagenette (10 classes, 128\,px), 200 epochs from scratch, 2 seeds. The minimal
-	      pairs exist only at this scale.
-	\item \textbf{Synthetic corruptions} (ImageNet-C), not natural distribution shifts.
+	\item \textbf{Partial, corruption-specific levers}: these three mechanisms do not explain all of robustness
+	      (architecture, masking recipe and scale also matter) and leave out families such as blurs and digital corruptions.
+	\item \textbf{Frozen linear classification only}: no fine-tuning (which MAE is designed for) and no dense task.
+	\item \textbf{Small scale and synthetic shifts}: Imagenette (10 classes, 128\,px, 200 epochs, 2 seeds; minimal
+	      pairs at this scale only) and ImageNet-C corruptions rather than natural distribution shifts.
 	\item The ColorJitter ablation removes its four components (brightness, contrast, saturation, hue) at once,
 	      and we did not run the reverse experiment (adding the jitter to I-JEPA).
 \end{itemize}

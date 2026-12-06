@@ -7,7 +7,7 @@ Projet IMG1, « What makes a neural network robust to corrupted images? ». Grou
 
 ## La question et les trois méthodes
 
-**Hypothèse de départ :** un modèle auto-supervisé dont la loss porte sur des représentations latentes apprend des features plus robustes aux corruptions qu'un modèle qui reconstruit des pixels — car reconstruire les pixels force l'encodeur à conserver tout ce qui porte de la variance, bruit compris ([Balestriero & LeCun 2024](https://arxiv.org/abs/2402.11337)), tandis qu'une cible latente privilégie les composantes prédictives face au bruit ([Littwin et al. 2024](https://arxiv.org/abs/2407.03475) ; [Van Assel et al. 2025](https://arxiv.org/abs/2505.12477)).
+**Hypothèse de départ :** un modèle auto-supervisé dont la loss porte sur des représentations latentes apprend des features plus robustes au bruit qu'un modèle qui reconstruit des pixels — car reconstruire les pixels force l'encodeur à conserver tout ce qui porte de la variance, bruit compris ([Balestriero & LeCun 2024](https://arxiv.org/abs/2402.11337)), tandis qu'une cible latente privilégie les composantes prédictives face au bruit ([Littwin et al. 2024](https://arxiv.org/abs/2407.03475) ; [Van Assel et al. 2025](https://arxiv.org/abs/2505.12477)).
 
 On compare trois méthodes auto-supervisées — l'une qui reconstruit des pixels (**MAE**), et deux qui opèrent dans l'espace latent (**I-JEPA** par prédiction de blocs masqués, **LeJEPA** par alignement de vues augmentées et régularisation isotrope SIGReg) :
 
@@ -20,28 +20,13 @@ On compare trois méthodes auto-supervisées — l'une qui reconstruit des pixel
 | **précision propre (sonde linéaire)** | 64,6 % | 70,6 % | 87,4 % |
 | **dossiers d'expériences** | [`train_and_evaluate_on_corruptions`](experiments/train_and_evaluate_on_corruptions) (`mae`, `mae_latent`) | [`train_and_evaluate_on_corruptions`](experiments/train_and_evaluate_on_corruptions) (`ijepa`, `ijepa_pixels`) | [`train_and_evaluate_on_corruptions`](experiments/train_and_evaluate_on_corruptions) (`lejepa`), [`sigreg_and_robustness`](experiments/sigreg_and_robustness), [`color_jitter_and_robustness`](experiments/color_jitter_and_robustness) |
 
-
-## Executive summary
-
-![MAE, I-JEPA et LeJEPA face aux 4 corruptions de la grille](experiments/train_and_evaluate_on_corruptions/results/figures/mae/fig4_mae_ijepa_lejepa_sain_bruite.png)
-
-*Précision de la sonde linéaire selon la sévérité du test (0 = propre). Pointillés : modèle entraîné sur images propres (`p = 0`). Traits pleins : modèle entraîné sur la corruption testée (`p = 1`, sév. 5). En bas : rétention (`précision corrompue / précision propre` du modèle sain). Moyenne de 2 seeds.*
-
-- **Constat au test & Piste 1 — Corrompre le train** → [`experiments/train_and_evaluate_on_corruptions/`](experiments/train_and_evaluate_on_corruptions)
-  Entraînés sur images propres, le MAE garde en moyenne 61 % de sa précision sur les 15 corruptions du benchmark, I-JEPA 73 % et LeJEPA 78 %. Exposer le train à un bruit fort (`p = 1`, sév. 5) apprend à I-JEPA (28 % → 57 %) et LeJEPA (32 % → 76 %) à l'ignorer, mais coûte 6 à 8 points sur images propres ; un bruit léger (sév. 1, `p = 0,5`) offre en revanche +9,5 à +16 points sur test bruité sans perdre plus de 1 point au propre. Sur le brouillard et le contraste, corrompre le train n'aide pratiquement que LeJEPA sur le brouillard.
-- **Piste 2 — Cible en pixels ou cible latente ?** → [`experiments/train_and_evaluate_on_corruptions/`](experiments/train_and_evaluate_on_corruptions) & [`annexes/exp_4_pretrained_vith/`](annexes/exp_4_pretrained_vith)
-  Pour séparer l'effet de la cible de celui de la recette, deux contrôles échangent uniquement la cible à poids initiaux identiques (`mae_latent` et `ijepa_pixels`). Dans les deux recettes, passer en cible latente améliore la rétention aux bruits haute fréquence (+8 points côté MAE, +11 points côté I-JEPA sur bruit gaussien ; Spearman `ρ = +0,66` et `+0,83` avec la fréquence) mais dégrade la tenue aux changements photométriques : l'écart moyen global entre MAE et I-JEPA vient donc autant de la recette que de la cible. Le même écart au bruit se retrouve sur des modèles publics ViT-H/14 pré-entraînés sur ImageNet (49 % vs 69 %).
-- **Piste 3 — Pourquoi LeJEPA tient-il contraste et brouillard ?** → [`experiments/sigreg_and_robustness/`](experiments/sigreg_and_robustness), [`experiments/color_jitter_and_robustness/`](experiments/color_jitter_and_robustness) & [`annexes/exp_5_backdoor_lambda/`](annexes/exp_5_backdoor_lambda)
-  Varier le poids `λ ∈ {0,005 ; 0,02 ; 0,08}` de SIGReg change la dimensionnalité effective de l'espace latent (de 8 à 20 directions), mais pas la rétention aux corruptions communes (94–95 % sur le contraste), tout en divisant par 5 la réussite d'un backdoor. En revanche, retirer le `ColorJitter` des vues d'entraînement fait chuter la rétention de LeJEPA au contraste de 95 % à 41 % et au brouillard de 79 % à 48 % (au niveau d'I-JEPA) : ce sont bien ses augmentations photométriques, et ni SIGReg ni le ResNet-18 seul, qui expliquent cette tenue.
-- **Synthèse — Le mécanisme géométrique** → [`experiments/noise_impact_on_embeddings/`](experiments/noise_impact_on_embeddings)
-  Une fois retiré le plancher d'anisotropie propre à chaque architecture (`cos(f(x), f(y))` de 0,36 chez LeJEPA à 0,80 chez MAE entre deux images sans rapport), le cosinus corrigé entre une image propre et sa version corrompue prédit le classement de rétention des 5 modèles dans **99 % des 95 conditions** (Spearman moyen `ρ = +0,75`, contre `+0,27` en brut).
-
-**Limites principales :** entraînements from scratch sur Imagenette 128 px (200 epochs, 2 seeds) ; différence d'architecture entre LeJEPA (ResNet-18) et MAE / I-JEPA (ViT-S/8) ; évaluation par sonde linéaire sur backbone gelé uniquement (sans fine-tuning).
+> **Cadrage.** Les trois leviers étudiés (train corrompu, cible latente vs pixels, augmentations photométriques) n'expliquent pas 100 % de la robustesse : ce sont des mécanismes partiels, chacun spécifique à une famille de corruptions (bruits ou changements photométriques, sans couvrir les flous ni les corruptions numériques), aux côtés d'autres facteurs comme l'architecture ou la recette — voir la synthèse complète dans [Executive_Summary.pdf](Executive_Summary.pdf).
 
 
 ## Où trouver quoi
 
 ```text
+Executive_Summary.pdf                        synthèse écrite du projet (résultats, figures et limites)
 oral/oral.ipynb                              soutenance complète : régénère chaque figure et vérifie les 157 chiffres des slides
 src/ssl_kit/                                 code commun : données, corruptions, entraînements, évaluation, métriques
 experiments/                                 expériences du corps de la soutenance
@@ -54,14 +39,15 @@ annexes/                                     expériences complémentaires prés
   exp_4_pretrained_vith/                     Piste 2 (validité externe) : MAE et I-JEPA ViT-H/14 publics
   exp_5_backdoor_lambda/                     Piste 3 (annexe) : dose-réponse de λ face à un backdoor sous LeJEPA
 demo/                                        démo interactive statique déployée sur Hugging Face Spaces
-rapport/                                     sources LaTeX du rapport écrit
+rapport/                                     sources LaTeX (Executive_Summary.tex)
 scripts/                                     env.sh, py.sh, prepare_data.py, run_and_push.sh
 tests/                                       suite de tests unitaires pytest (CPU rapides + GPU --runslow)
 BIBLIOGRAPHY.md                              références principales du projet
 ```
 
+- **Pour lire la synthèse écrite** : ouvrir [Executive_Summary.pdf](Executive_Summary.pdf).
 - **Pour reproduire et vérifier la soutenance en quelques secondes (sans GPU)** : ouvrir [oral/oral.ipynb](oral/oral.ipynb).
-- **Pour le détail d'une expérience (tableaux complets, protocole exact, notebooks d'analyse pour le rapport)** : ouvrir le `README.md` du dossier correspondant dans `experiments/` ou `annexes/`.
+- **Pour le détail d'une expérience (tableaux complets, protocole exact, notebooks d'analyse)** : ouvrir le `README.md` du dossier correspondant dans `experiments/` ou `annexes/`.
 - **Les résultats légers (`train.json`, `log.jsonl`, `eval.json`) sont versionnés dans git** ; les checkpoints et caches de features vont sur `$HDDL_SCRATCH` (`/scratch/hddl` ou `.scratch/`). Les pistes exploratoires écartées sont sur la branche `archive`.
 
 
@@ -90,12 +76,18 @@ bash scripts/py.sh -m pytest tests --runslow   # inclut les tests GPU / checkpoi
 ```
 
 
-## Reproduire les expériences et l'oral
+## Reproduire l'oral, l'Executive Summary et les expériences
 
 Régénérer toutes les figures des slides et exécuter les 157 vérifications numériques de l'oral depuis les JSON versionnés (CPU, quelques secondes) :
 
 ```bash
 source scripts/env.sh && "$UV_PROJECT_ENVIRONMENT/bin/jupyter" nbconvert --to notebook --execute --inplace oral/oral.ipynb
+```
+
+Recompiler [Executive_Summary.pdf](Executive_Summary.pdf) depuis [rapport/Executive_Summary.tex](rapport/Executive_Summary.tex) (avec `tectonic` 0.17 installé dans `/scratch/hddl/tools/bin/`, sans toucher à `name.cls` ; environ 6 s, aucun fichier auxiliaire laissé dans le dépôt) :
+
+```bash
+/scratch/hddl/tools/bin/tectonic -X compile --outdir . rapport/Executive_Summary.tex
 ```
 
 Relancer les entraînements et évaluations sur GPU (tout run déjà terminé est automatiquement sauté ; `--reeval` recalcule uniquement l'évaluation) :
