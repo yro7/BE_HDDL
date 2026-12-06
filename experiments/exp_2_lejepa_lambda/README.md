@@ -1,14 +1,14 @@
-Expérience 8 :
+Expérience 2 :
 
 Le poids λ de SIGReg dans LeJEPA. Est-ce lui qui rend LeJEPA robuste au contraste et au brouillard ?
 
 
 Question :
 
-Entraîné sur images propres, LeJEPA garde 86 % de sa précision au contraste de sévérité 5, contre 21 à 22 % pour le MAE et I-JEPA (exp 1, 3, 4). LeJEPA se distingue par SIGReg, qui régularise l'espace latent. Si c'est SIGReg qui fait la robustesse, elle doit bouger quand on change son poids λ.
+Entraîné sur images propres, LeJEPA garde 86 % de sa précision au contraste de sévérité 5, contre 21 à 22 % pour le MAE et I-JEPA (exp 1). LeJEPA se distingue par SIGReg, qui régularise l'espace latent. Si c'est SIGReg qui fait la robustesse, elle doit bouger quand on change son poids λ.
 
 
-Ce qu'on fait : la recette de l'exp 1 (LeJEPA, ResNet-18, Imagenette 128 px, 200 epochs, 2 seeds), seul λ change : 0,005 et 0,08, de part et d'autre du défaut 0,02, que l'exp 1 a déjà entraîné (`p0_s<seed>`). Deux trains pour chaque λ : le train propre, et le train entièrement corrompu par le bruit gaussien de sévérité 5 (p = 1, mêmes images que l'exp 1). Puis l'évaluation commune, test corrompu compris.
+Ce qu'on fait : la recette de l'exp 1 (LeJEPA, ResNet-18, Imagenette 128 px, 200 epochs, 2 seeds), seul λ change : 0,005 et 0,08, de part et d'autre du défaut 0,02, que l'exp 1 a déjà entraîné (`lejepa/p0_s<seed>`). Deux trains pour chaque λ : le train propre, et le train entièrement corrompu par le bruit gaussien de sévérité 5 (p = 1, mêmes images que l'exp 1). Puis l'évaluation commune, test corrompu compris.
 
 
 Résultats (sonde linéaire, moyenne de 2 seeds ; rétention = précision corrompue ÷ précision propre, moyenne des sévérités 1 à 5 ; PR : participation ratio des features sur le test propre) :
@@ -28,7 +28,7 @@ Résultats (sonde linéaire, moyenne de 2 seeds ; rétention = précision corrom
 
 Conclusion : dans cette plage, le poids de SIGReg n'explique pas la robustesse de LeJEPA au contraste et au brouillard. Restent le backbone (ResNet-18 contre ViT-S/8) et les augmentations de couleur, non isolés.
 
-Limites : deux valeurs de λ, 2 seeds ; λ = 0 n'est pas entraîné ici (sans SIGReg, l'espace s'effondre : voir `annexes/exp_9_backdoor_lambda`, le seul run à λ = 0).
+Limites : deux valeurs de λ, 2 seeds ; λ = 0 n'est pas entraîné ici (sans SIGReg, l'espace s'effondre : voir `annexes/exp_4_backdoor_lambda`, le seul run à λ = 0).
 
 La figure et les chiffres de l'oral (slide 18) sont refaits par `oral/oral.ipynb`.
 
@@ -36,7 +36,7 @@ La figure et les chiffres de l'oral (slide 18) sont refaits par `oral/oral.ipynb
 Relancer :
 
 ```bash
-bash scripts/py.sh experiments/exp_8_lejepa_lambda/run.py --seed 0 1   # 8 runs, environ 22 min chacun sur une L40S
+bash scripts/py.sh experiments/exp_2_lejepa_lambda/run.py --seed 0 1   # 8 runs, environ 22 min chacun sur une L40S
 ```
 
 Les runs ont d'abord été lancés comme un pilote, avec ce code, au commit `fdc0cca` de main (écrit dans chaque `train.json`), puis rangés ici.

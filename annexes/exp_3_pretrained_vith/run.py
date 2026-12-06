@@ -1,16 +1,16 @@
-"""Exp 7: the public MAE and I-JEPA ViT-H/14 (ImageNet-1k), frozen, through our evaluation. An external check.
+"""Exp 3: the public MAE and I-JEPA ViT-H/14 (ImageNet-1k), frozen, through our evaluation. An external check.
 
 Do the robustness gaps at test time seen with our small ViT-S hold for large public models? Both checkpoints are
 evaluated exactly like ours: frozen backbone, linear probe and kNN fitted on the clean Imagenette train, clean test
 and the 19 x 5 corrupted tests (stored at 160 px, resized to 224 by augment.to_eval). Not a minimal pair: masking,
 epochs (1600 vs 300) and recipe differ, so this checks external validity, not a cause.
 
-  bash scripts/py.sh annexes/exp_7_pretrained_vith/run.py            # the 2 models, about 50 min each on an L40S
-  bash scripts/py.sh annexes/exp_7_pretrained_vith/run.py --reeval   # redo the evals
+  bash scripts/py.sh annexes/exp_3_pretrained_vith/run.py            # the 2 models, about 50 min each on an L40S
+  bash scripts/py.sh annexes/exp_3_pretrained_vith/run.py --reeval   # redo the evals
 
 MAE: timm's vit_huge_patch14_224.mae. I-JEPA: the official checkpoint (downloaded once into $TORCH_HOME, 10 GB),
 loaded from its target_encoder, the EMA encoder the paper evaluates (timm would load the context encoder).
-Output in results/runs/; checkpoint stubs and feature cache in $HDDL_RUNS/exp_7_pretrained_vith/<run>/.
+Output in results/runs/; checkpoint stubs and feature cache in $HDDL_RUNS/exp_3_pretrained_vith/<run>/.
 """
 
 import argparse

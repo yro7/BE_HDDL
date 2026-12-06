@@ -1,4 +1,4 @@
-Expérience 7 :
+Expérience 3 (annexe de l'oral, slide 23) :
 
 Une vérification externe : les MAE et I-JEPA publics en ViT-H, passés dans notre évaluation.
 
@@ -19,7 +19,7 @@ Ce n'est pas une paire minimale : masquage, nombre d'epochs et recette diffèren
 
 Résultats (rétention = précision corrompue ÷ précision propre, moyenne des 5 sévérités) :
 
-|  | MAE ViT-S (exp 4) | I-JEPA ViT-S (exp 3) | MAE ViT-H | I-JEPA ViT-H |
+|  | MAE ViT-S (exp 1) | I-JEPA ViT-S (exp 1) | MAE ViT-H | I-JEPA ViT-H |
 |---|---|---|---|---|
 | précision propre | 64,6 % | 70,6 % | 94,0 % | 98,3 % |
 | kNN propre | 55,9 % | 66,8 % | 59,8 % | 97,1 % |
@@ -42,8 +42,8 @@ La figure et les chiffres de l'oral (slide 23, en annexe) sont refaits par `oral
 Relancer :
 
 ```bash
-bash scripts/py.sh annexes/exp_7_pretrained_vith/run.py            # les 2 modèles, environ 50 min chacun sur une L40S
-bash scripts/py.sh annexes/exp_7_pretrained_vith/run.py --reeval   # refaire les évaluations
+bash scripts/py.sh annexes/exp_3_pretrained_vith/run.py            # les 2 modèles, environ 50 min chacun sur une L40S
+bash scripts/py.sh annexes/exp_3_pretrained_vith/run.py --reeval   # refaire les évaluations
 ```
 
 Les deux évaluations ont d'abord été lancées comme un pilote, avec le même code (`models.Adapter`, `evaluate`), puis rangées ici.

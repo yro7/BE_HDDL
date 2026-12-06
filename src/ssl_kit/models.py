@@ -61,7 +61,7 @@ class Adapter(nn.Module):
     """A pretrained ViT from timm behind the common contract, for evaluation only (frozen, never trained here).
 
     name: the timm model. weights, key: a checkpoint file and the entry to load from it, for the checkpoints timm
-    reads differently from their paper (I-JEPA: timm loads the context encoder, the paper and our exp 3 evaluate
+    reads differently from their paper (I-JEPA: timm loads the context encoder, the paper and our exp 1 evaluate
     the EMA one, "target_encoder"). Else timm's own pretrained weights.
     feat = mean of the patch tokens after the last norm, the read-out of our MAE and I-JEPA.
     Inputs: the ImageNet normalization of augment.to_eval, checked against the model's pretrained config.

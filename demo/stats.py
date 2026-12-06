@@ -7,14 +7,13 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXP = {"lejepa": "exp_1_lejepa_corrupted_train", "ijepa": "exp_3_ijepa_corrupted_train",
-       "mae": "exp_4_mae_corrupted_train"}
+RUNS = ROOT / "experiments" / "exp_1_corrupted_train" / "results" / "runs"  # one folder per model
 TRAIN = {"propre": "p0", "bruit": "gaussian_noise_sev5_p1"}
 
 stats = {}
-for m, exp in EXP.items():
+for m in ("lejepa", "ijepa", "mae"):
     for t, run in TRAIN.items():
-        evs = [json.loads((ROOT / "experiments" / exp / "results" / "runs" / f"{run}_s{s}.eval.json").read_text())
+        evs = [json.loads((RUNS / m / f"{run}_s{s}.eval.json").read_text())
                for s in (0, 1)]
         stats[f"{m}_{t}"] = {
             c: [round(sum(e["clean"]["linear"] if k == 0 else e["corrupted"][c][str(k)]["linear"] for e in evs) / 2, 4)

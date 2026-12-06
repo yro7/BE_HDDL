@@ -1,13 +1,13 @@
-"""Exp 8: the SIGReg weight lambda of LeJEPA. Does it set LeJEPA's robustness to a corrupted test?
+"""Exp 2: the SIGReg weight lambda of LeJEPA. Does it set LeJEPA's robustness to a corrupted test?
 
 Exp 1 recipe (LeJEPA, ResNet-18, Imagenette 128 px, 200 epochs) with only lambda changed: 0.005 and 0.08, around
-the default 0.02 that exp 1 already trained (its p0_s<seed>). Two trains each: the clean one, and the one with
+the default 0.02 that exp 1 already trained (its lejepa/p0_s<seed>). Two trains each: the clean one, and the one with
 gaussian noise at severity 5 on every image (p = 1). Then the common evaluation, corrupted test included.
 
-  bash scripts/py.sh experiments/exp_8_lejepa_lambda/run.py --seed 0 1   # 8 runs, about 22 min each on an L40S
+  bash scripts/py.sh experiments/exp_2_lejepa_lambda/run.py --seed 0 1   # 8 runs, about 22 min each on an L40S
 
 Output in results/runs/: <run>.train.json, <run>.log.jsonl, <run>.eval.json.
-Checkpoints and feature cache: $HDDL_RUNS/exp_8_lejepa_lambda/ (ephemeral).
+Checkpoints and feature cache: $HDDL_RUNS/exp_2_lejepa_lambda/ (ephemeral).
 """
 import argparse
 import sys

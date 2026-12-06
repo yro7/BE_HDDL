@@ -1,4 +1,4 @@
-Expérience 9 (annexe de l'oral, slide 25) :
+Expérience 4 (annexe de l'oral, slide 25) :
 
 Le poids λ de SIGReg face à un backdoor. Une dose-réponse, tirée du travail exploratoire sur les backdoors.
 

@@ -34,8 +34,8 @@ from ssl_kit.metrics import probes  # noqa: E402
 
 SITE = ROOT / "demo" / "site"
 DATASET = "imagenette"
-EXP = {"lejepa": "exp_1_lejepa_corrupted_train", "ijepa": "exp_3_ijepa_corrupted_train",
-       "mae": "exp_4_mae_corrupted_train"}
+RUNS = ROOT / "experiments" / "exp_1_corrupted_train" / "results" / "runs"  # one folder per model
+METHODS = ("lejepa", "ijepa", "mae")
 TRAIN = {"propre": "p0_s0", "bruit": "gaussian_noise_sev5_p1_s0"}  # clean train, and p = 1 gaussian noise sev 5
 CONDITIONS = ["clean"] + [f"{c}_{s}" for c in corrupt.SEEN + corrupt.UNSEEN for s in range(1, 6)]
 
@@ -76,7 +76,7 @@ def load_images(site):
 
 def export_model(key, ckpt, imgs, n_gallery):
     method, train = key.split("_")
-    ev = runs.read_json(ROOT / "experiments" / EXP[method] / "results" / "runs" / f"{TRAIN[train]}.eval.json")
+    ev = runs.read_json(RUNS / method / f"{TRAIN[train]}.eval.json")
     ckpt = Path(ckpt or ev["checkpoint"])
     if not ckpt.exists():
         print(f"{key}: {ckpt} introuvable, sauté")
@@ -104,6 +104,6 @@ if __name__ == "__main__":
     a = ap.parse_args()
     paths = dict(s.split("=", 1) for s in a.ckpt)
     imgs = load_images(Path(a.images)) if a.images else make_images()
-    for method in EXP:
+    for method in METHODS:
         for train in TRAIN:
             export_model(f"{method}_{train}", paths.get(f"{method}_{train}"), imgs, len(imgs) // len(CONDITIONS))

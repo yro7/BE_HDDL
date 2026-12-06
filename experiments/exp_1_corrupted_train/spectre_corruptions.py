@@ -1,10 +1,10 @@
-"""Frequency content of each of the 19 x 5 test corruptions, for the per-corruption analysis of resultats.ipynb.
+"""Frequency content of each of the 19 x 5 test corruptions, for the per-corruption analysis of resultats_mae.ipynb.
 
 On a fixed subset of 512 clean test images and their corrupted versions (the same cached test sets as the evaluation),
 at the stored resolution: mean radial frequency of the perturbation, share of its power above 0.25 cycle per pixel,
 and its RMS. Writes results/spectre_corruptions.json. CPU only, a few minutes.
 
-  bash scripts/py.sh experiments/exp_4_mae_corrupted_train/spectre_corruptions.py
+  bash scripts/py.sh experiments/exp_1_corrupted_train/spectre_corruptions.py
 """
 
 import json
