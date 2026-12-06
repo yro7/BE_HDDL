@@ -1,4 +1,4 @@
-Expérience 3 (annexe de l'oral, slide 23) :
+Expérience 4 (annexe de l'oral, slide 24) :
 
 Une vérification externe : les MAE et I-JEPA publics en ViT-H, passés dans notre évaluation.
 
@@ -36,14 +36,14 @@ Résultats (rétention = précision corrompue ÷ précision propre, moyenne des 
 
 Limites : une paire de modèles, un checkpoint chacun ; pas une paire minimale ; le test corrompu est stocké en 160 px puis agrandi en 224 px, ce qui adoucit un peu le bruit ; le kNN du MAE ViT-H est très bas (60 %), ses features sont peu utilisables telles quelles, ce que décrit aussi la littérature.
 
-La figure et les chiffres de l'oral (slide 23, en annexe) sont refaits par `oral/oral.ipynb`.
+La figure et les chiffres de l'oral (slide 24, en annexe) sont refaits par `oral/oral.ipynb`.
 
 
 Relancer :
 
 ```bash
-bash scripts/py.sh annexes/exp_3_pretrained_vith/run.py            # les 2 modèles, environ 50 min chacun sur une L40S
-bash scripts/py.sh annexes/exp_3_pretrained_vith/run.py --reeval   # refaire les évaluations
+bash scripts/py.sh annexes/exp_4_pretrained_vith/run.py            # les 2 modèles, environ 50 min chacun sur une L40S
+bash scripts/py.sh annexes/exp_4_pretrained_vith/run.py --reeval   # refaire les évaluations
 ```
 
 Les deux évaluations ont d'abord été lancées comme un pilote, avec le même code (`models.Adapter`, `evaluate`), puis rangées ici.

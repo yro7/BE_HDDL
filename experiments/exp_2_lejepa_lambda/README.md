@@ -28,7 +28,7 @@ Résultats (sonde linéaire, moyenne de 2 seeds ; rétention = précision corrom
 
 Conclusion : dans cette plage, le poids de SIGReg n'explique pas la robustesse de LeJEPA au contraste et au brouillard. Restent le backbone (ResNet-18 contre ViT-S/8) et les augmentations de couleur, non isolés.
 
-Limites : deux valeurs de λ, 2 seeds ; λ = 0 n'est pas entraîné ici (sans SIGReg, l'espace s'effondre : voir `annexes/exp_4_backdoor_lambda`, le seul run à λ = 0).
+Limites : deux valeurs de λ, 2 seeds ; λ = 0 n'est pas entraîné ici (sans SIGReg, l'espace s'effondre : voir `annexes/exp_5_backdoor_lambda`, le seul run à λ = 0).
 
 La figure et les chiffres de l'oral (slide 18) sont refaits par `oral/oral.ipynb`.
 

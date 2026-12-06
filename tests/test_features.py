@@ -159,6 +159,25 @@ def test_hit_returns_same_values_without_extraction(ckpt, fake_corrupt, monkeypa
     assert torch.equal(again("fake", "test", "noise", 3), first[1])
 
 
+def test_cached_never_extracts(ckpt, fake_data, n_extract):
+    cache = FeatureCache(ckpt)
+    assert cache.cached("fake", "test") is None  # a miss returns None
+    feat = cache("fake", "test")
+    assert torch.equal(cache.cached("fake", "test"), feat)
+    st = os.stat(ckpt)
+    os.utime(ckpt, ns=(st.st_atime_ns, st.st_mtime_ns + 10**9))
+    assert cache.cached("fake", "test") is None  # stale
+    assert len(n_extract) == 1
+
+
+def test_cached_trusts_features_copied_without_their_checkpoint(ckpt, fake_data, tmp_path):
+    feat = FeatureCache(ckpt)("fake", "test")
+    elsewhere = tmp_path / "elsewhere" / "model.pt"  # never written: only the features are copied
+    shutil.copytree(ckpt.parent / "features", elsewhere.parent / "features")
+    got = FeatureCache(elsewhere).cached("fake", "test", device="cpu")
+    assert got.device.type == "cpu" and torch.equal(got, feat.cpu())
+
+
 def test_touched_checkpoint_recomputes(ckpt, fake_data, n_extract):
     cache = FeatureCache(ckpt)
     feat = cache("fake", "test")

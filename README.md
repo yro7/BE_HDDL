@@ -61,9 +61,11 @@ Entre le MAE et I-JEPA, la cible change, mais la recette aussi (masquage, décod
 
 5. **Au test, la cible a le même effet dans les deux recettes.** La cible latente gagne 6 à 12 points de rétention sur les bruits et en perd 4 à 14 sur les corruptions photométriques (givre, fog, luminosité). L'effet croît avec la fréquence de la corruption (Spearman ρ = +0,66 dans la recette du MAE, +0,83 dans celle d'I-JEPA), et les deux effets se ressemblent corruption par corruption (ρ = +0,47). En moyenne il est petit (+2,5 et +0,8 points) : gains et pertes se compensent. L'écart moyen entre le MAE et I-JEPA vient de la recette : I-JEPA pixels retient autant qu'I-JEPA (73,2 contre 73,4 %), et c'est la recette qui fait l'écart sur les flous.
 6. **À l'entraînement, la cible et la recette interagissent.** Entraînés sur du bruit gaussien, trois modèles sur quatre gagnent 27 à 29 points sur ce bruit (sévérité 5). Seul le MAE, cible en pixels et recette du MAE, ne gagne rien : changer la cible (MAE latent : +29) ou la recette (I-JEPA pixels : +27) suffit. C'est propre à la sévérité 5 du bruit gaussien : en moyenne sur les sévérités, le MAE gagne aussi 13,5 points, et sur le bruit impulsionnel il gagne plus que le MAE latent (+17,8 contre +12,4).
-7. **Vérification externe sur des modèles publics** ([exp 3](annexes/exp_3_pretrained_vith)). Les MAE et I-JEPA ViT-H/14 pré-entraînés sur ImageNet, passés dans la même évaluation : le MAE garde 49 % de sa précision sous bruit (I-JEPA : 69 %), comme notre petit MAE, malgré 94 % de précision propre. Mais en ViT-H, I-JEPA gagne aussi sur les corruptions photométriques. Ce n'est pas une paire minimale.
+7. **Vérification externe sur des modèles publics** ([exp 4](annexes/exp_4_pretrained_vith)). Les MAE et I-JEPA ViT-H/14 pré-entraînés sur ImageNet, passés dans la même évaluation : le MAE garde 49 % de sa précision sous bruit (I-JEPA : 69 %), comme notre petit MAE, malgré 94 % de précision propre. Mais en ViT-H, I-JEPA gagne aussi sur les corruptions photométriques. Ce n'est pas une paire minimale.
 
-8. **Le poids de SIGReg n'explique pas la robustesse de LeJEPA** ([exp 2](experiments/exp_2_lejepa_lambda)). Entraîné avec λ = 0,005, 0,02 ou 0,08, LeJEPA change de géométrie (de 8 à 20 directions effectives), mais sa rétention bouge de 8 points au plus, contre 7 entre deux seeds. Sur un backdoor, en revanche, λ compte : l'attaque réussit 5 fois moins à λ = 0,08 qu'à 0,005 ([exp 4](annexes/exp_4_backdoor_lambda), 1 seed).
+8. **Le poids de SIGReg n'explique pas la robustesse de LeJEPA** ([exp 2](experiments/exp_2_lejepa_lambda)). Entraîné avec λ = 0,005, 0,02 ou 0,08, LeJEPA change de géométrie (de 8 à 20 directions effectives), mais sa rétention bouge de 8 points au plus, contre 7 entre deux seeds. Sur un backdoor, en revanche, λ compte : l'attaque réussit 5 fois moins à λ = 0,08 qu'à 0,005 ([exp 5](annexes/exp_5_backdoor_lambda), 1 seed).
+
+9. **Un modèle robuste garde l'image corrompue près de sa version propre** ([exp 3](experiments/exp_3_invariance), rien d'entraîné). On compare l'embedding d'une image propre et celui de la même image corrompue. Brut, le cosinus ne compare pas les modèles : tous les embeddings partagent une direction, et deux images sans rapport ont déjà un cosinus de 0,36 (LeJEPA) à 0,80 (MAE). Une fois ce plancher retiré, le classement des 5 modèles par cosinus suit celui par rétention dans 99 % des 95 cas (19 corruptions × 5 sévérités ; Spearman moyen +0,75, contre +0,27 brut). Au bruit gaussien de sévérité 5, l'image bruitée est, chez le MAE, plus loin de sa version propre que deux images sans rapport. Entraîner sur un bruit rend les 5 modèles invariants à ce bruit, mais pas au brouillard ni au contraste.
 
 Réponse : ni la cible seule, ni la recette seule. Au test, prédire des embeddings protège des corruptions de haute fréquence (les bruits) et expose aux changements photométriques, quelle que soit la recette. À l'entraînement, la recette d'I-JEPA apprend à ignorer le bruit avec n'importe quelle cible ; dans celle du MAE, la cible latente débloque le bruit gaussien. Pour les corruptions globales (fog, contraste), c'est LeJEPA qui fait la différence, et pas par le poids de SIGReg : restent ses vues augmentées et son backbone, non isolés.
 
@@ -99,9 +101,11 @@ experiments/                         les expériences du corps de l'oral
   exp_1_corrupted_train/             une fraction p du train corrompue : MAE, I-JEPA, LeJEPA et les deux contrôles de cible,
                                      un seul run.py (--model) ; un notebook par modèle, celui du MAE compare les trois méthodes
   exp_2_lejepa_lambda/               LeJEPA, poids λ de SIGReg
+  exp_3_invariance/                  l'embedding d'une image propre contre celui de la même image corrompue
+                                     (rien d'entraîné : relit les exp 1 et 2)
 annexes/                             les expériences des annexes de l'oral
-  exp_3_pretrained_vith/             vérification externe : MAE et I-JEPA ViT-H publics, même évaluation
-  exp_4_backdoor_lambda/             un backdoor sous LeJEPA selon λ (code de la branche archive)
+  exp_4_pretrained_vith/             vérification externe : MAE et I-JEPA ViT-H publics, même évaluation
+  exp_5_backdoor_lambda/             un backdoor sous LeJEPA selon λ (code de la branche archive)
 demo/                                la démo en ligne (Hugging Face Spaces)
 scripts/                             env.sh (chemins), py.sh (lance un script avec le bon environnement), prepare_data.py,
                                      run_and_push.sh (lance une exp en arrière-plan et pousse ses résultats dans git)
@@ -112,9 +116,9 @@ BIBLIOGRAPHY.md                      les papiers des trois méthodes et du bench
 
 Ordre de lecture : ce README, puis [oral/oral.ipynb](oral/oral.ipynb) (l'oral et ses sources), puis [exp_1_corrupted_train/resultats_mae.ipynb](experiments/exp_1_corrupted_train/resultats_mae.ipynb) pour la comparaison détaillée des trois méthodes, puis le détail de chaque méthode (`resultats_ijepa.ipynb`, `resultats_lejepa.ipynb`).
 Le dépôt ne garde que les expériences que l'oral utilise, et le notebook de l'oral le vérifie : chaque dossier `experiments/exp_*` sert au corps de l'oral, chaque dossier `annexes/exp_*` à une annexe.
-Avant le 2026-12-06, les cinq modèles de l'exp 1 étaient cinq expériences (exp 1, 3, 4, 5, 6 : `lejepa`, `ijepa`, `mae`, `ijepa_pixels`, `mae_latent`), et les exp 2, 3, 4 s'appelaient exp 8, 7, 9. Les JSON de résultats gardent leurs commits et leurs chemins d'origine.
+Avant le 2026-12-06, les cinq modèles de l'exp 1 étaient cinq expériences (exp 1, 3, 4, 5, 6 : `lejepa`, `ijepa`, `mae`, `ijepa_pixels`, `mae_latent`), et les exp 2, 4, 5 s'appelaient exp 8, 7, 9 (puis exp 2, 3, 4, jusqu'à l'ajout de l'exp 3 le même jour). Les JSON de résultats gardent leurs commits et leurs chemins d'origine.
 
-Chaque expérience a un README (question, protocole, résultats, commandes), un `run.py` court qui ne fait qu'appeler le kit et un dossier `results/` commité ; l'exp 1 a aussi un notebook `resultats_<modèle>.ipynb` par modèle, qui ne lit que les JSON. Exception : l'exp 4 garde le code de la branche `archive`, qui ne tourne pas depuis main (voir son README).
+Chaque expérience a un README (question, protocole, résultats, commandes), un `run.py` court qui ne fait qu'appeler le kit et un dossier `results/` commité ; l'exp 1 a aussi un notebook `resultats_<modèle>.ipynb` par modèle, qui ne lit que les JSON. Exception : l'exp 5 garde le code de la branche `archive`, qui ne tourne pas depuis main (voir son README).
 Les checkpoints et les caches vont sur `$HDDL_SCRATCH` (`/scratch/hddl` si le dossier existe, `.scratch/` sinon), jamais dans git.
 Le travail écarté en cours de route (pilote, backdoors, CTRL, LeJEPA sur 5 seeds) est sur la branche `archive` ou dans l'historique de main.
 
@@ -145,12 +149,13 @@ bash scripts/py.sh experiments/exp_1_corrupted_train/run.py --model mae ijepa le
 
 Puis [exp_1_corrupted_train/resultats_mae.ipynb](experiments/exp_1_corrupted_train/resultats_mae.ipynb) refait la figure et les chiffres à partir des JSON. Ses sections sur p = 0,25 et 0,5 demandent la grille complète.
 
-Le contrôle (10 runs chacun, la baseline et les 4 corruptions à p = 1, sévérité 5, 2 seeds), le poids de SIGReg, puis la vérification externe (rien à entraîner) :
+Le contrôle (10 runs chacun, la baseline et les 4 corruptions à p = 1, sévérité 5, 2 seeds), le poids de SIGReg, puis la vérification externe et l'invariance (rien à entraîner) :
 
 ```bash
 bash scripts/py.sh experiments/exp_1_corrupted_train/run.py --model ijepa_pixels mae_latent   # I-JEPA cible en pixels, MAE cible latente
 bash scripts/py.sh experiments/exp_2_lejepa_lambda/run.py --seed 0 1                          # LeJEPA, λ = 0,005 et 0,08
-bash scripts/py.sh annexes/exp_3_pretrained_vith/run.py                                       # ViT-H publics
+bash scripts/py.sh annexes/exp_4_pretrained_vith/run.py                                       # ViT-H publics
+bash scripts/py.sh experiments/exp_3_invariance/run.py                                        # invariance, CPU
 ```
 
 `resultats_ijepa_pixels.ipynb` et `resultats_mae_latent.ipynb` refont les figures du contrôle à partir des JSON ; le second lit les deux paires.
@@ -188,10 +193,11 @@ données ──► corrupt ──► pretrain / ijepa / mae ──► checkpoint
 | `loss.py`, `pretrain.py` | LeJEPA : invariance entre vues + SIGReg (reprise de l'exemple officiel), boucle d'entraînement |
 | `ijepa.py` | I-JEPA, code officiel de Meta dans `_ijepa/` (licence CC BY-NC 4.0) ; option `target="pixels"` (le contrôle `ijepa_pixels` de l'exp 1) |
 | `mae.py` | MAE, code officiel de Meta dans `_mae/` (licence CC BY-NC 4.0) ; option `target="latent"` (le contrôle `mae_latent` de l'exp 1) |
-| `features.py` | extraction des features d'un backbone gelé, cache disque invalidé si le checkpoint change |
+| `features.py` | extraction des features d'un backbone gelé, cache disque invalidé si le checkpoint change ; lecture du cache seul, sans extraire |
 | `evaluate.py` | le protocole ci-dessus : sondes sur le train propre, test propre et 19 × 5 tests corrompus |
 | `metrics/probes.py` | sonde linéaire et kNN ; leur recette est écrite dans chaque JSON |
-| `metrics/geometry.py` | RankMe, participation ratio, statistique SIGReg, invariance, CKA linéaire, silhouette |
+| `metrics/geometry.py` | RankMe, participation ratio, statistique SIGReg, invariance (brute et centrée), image retrouvée, centre de classe le plus proche, CKA linéaire, silhouette |
+| `invariance.py` | l'exp 3 : invariance brute, normalisée par son plancher et centrée, depuis les `eval.json` et le cache de features ; ACP des centres de classe |
 | `metrics/robustness.py` | CE, Relative CE, mCE, Relative mCE |
 | `metrics/spectrum.py` | contenu fréquentiel d'une corruption : fréquence moyenne de la perturbation, part de haute fréquence |
 | `viz.py`, `attention.py` | t-SNE du test ; cartes d'attention du token CLS (ViT) |

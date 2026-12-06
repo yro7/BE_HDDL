@@ -48,16 +48,27 @@ class FeatureCache:
             name += f"_{corruption}_{severity}_seed{corrupt.TEST_SEED}"
         return self.dir / f"{name}.pt"
 
+    def stamp(self):
+        st = os.stat(self.ckpt)
+        return [st.st_mtime_ns, st.st_size]
+
+    def cached(self, dataset, split, corruption=None, severity=None, device="cuda"):
+        """The cached features, or None: never extracts. Without the checkpoint on this machine (features copied from
+        the machine that trained it), the file is trusted as it is."""
+        path = self.path(dataset, split, corruption, severity)
+        if not path.exists():
+            return None
+        d = torch.load(path, map_location=device, weights_only=True)
+        if self.ckpt.exists() and d["ckpt"] != self.stamp():
+            return None
+        return d["feat"].float()
+
     def __call__(self, dataset, split, corruption=None, severity=None):
         if corruption is not None and split != "test":
             raise ValueError(f"corrupted sets only exist for the test split, not {split}")
-        path = self.path(dataset, split, corruption, severity)
-        st = os.stat(self.ckpt)
-        stamp = [st.st_mtime_ns, st.st_size]
-        if path.exists():
-            d = torch.load(path, map_location="cuda", weights_only=True)
-            if d["ckpt"] == stamp:
-                return d["feat"].float()
+        if self.ckpt.exists() and (feat := self.cached(dataset, split, corruption, severity)) is not None:
+            return feat
+        path, stamp = self.path(dataset, split, corruption, severity), self.stamp()
         feat = self.extract(self.images(dataset, split, corruption, severity))
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(path.name + ".tmp")

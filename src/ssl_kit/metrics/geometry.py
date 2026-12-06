@@ -2,7 +2,8 @@
 
 - RankMe: effective rank, to spot a collapse
 - SIGReg statistic on feat (the loss only constrains the n-dim projection)
-- invariance: cos(f(x), f(c(x))) between a clean image and its corrupted version
+- invariance: cos(f(x), f(c(x))) between a clean image and its corrupted version; centred, it compares across backbones
+- retrieval top-1 and nearest class centre: does the corrupted image stay next to its clean version, in its class?
 - linear CKA: how much the representation moves as severity goes up
 - silhouette, in feature space and never in the t-SNE plane
 
@@ -61,6 +62,39 @@ def sigreg_stat(f, seed=0, slices=1024):
 def invariance(f, g):
     """Mean cos(f_i, g_i). On raw ResNet feat (non-negative) two unrelated images already have cos > 0."""
     return F.cosine_similarity(f, g, dim=1).mean().item()
+
+
+@torch.no_grad()
+def centred_invariance(f, g, mu, mu_g=None):
+    """Mean cos(f_i - mu, g_i - mu_g), mu the clean train mean: the invariance once the direction every embedding
+    shares is removed, so two unrelated images sit near 0 on any backbone.
+
+    mu_g = mu by default. mu_g = g.mean(0) also removes a shift common to the whole corrupted set (the cloud moving
+    as a block), and keeps what the corruption scrambles image by image.
+    """
+    return F.cosine_similarity(f - mu, g - (mu if mu_g is None else mu_g), dim=1).mean().item()
+
+
+@torch.no_grad()
+def retrieval_top1(f, g, mu):
+    """Share of the corrupted images g_i whose nearest clean image (centred cosine) is their own clean version f_i."""
+    a, b = F.normalize(f - mu, dim=1), F.normalize(g - mu, dim=1)
+    return ((b @ a.T).argmax(1) == torch.arange(len(f), device=f.device)).float().mean().item()
+
+
+@torch.no_grad()
+def class_centres(f, y, mu):
+    """(C, F): per class, the unit mean of the unit centred features."""
+    u = F.normalize(f - mu, dim=1)
+    return F.normalize(torch.stack([u[y == k].mean(0) for k in range(int(y.max()) + 1)]), dim=1)
+
+
+@torch.no_grad()
+def centre_accuracy(g, y, centres, mu):
+    """Share of the rows of g whose nearest class centre (cosine, after removing mu) is their class.
+
+    mu: the clean train mean, or g.mean(0) to first move a corrupted cloud back onto the clean one."""
+    return ((F.normalize(g - mu, dim=1) @ centres.T).argmax(1) == y).float().mean().item()
 
 
 @torch.no_grad()

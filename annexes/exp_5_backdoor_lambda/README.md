@@ -1,4 +1,4 @@
-Expérience 4 (annexe de l'oral, slide 25) :
+Expérience 5 (annexe de l'oral, slide 26) :
 
 Le poids λ de SIGReg face à un backdoor. Une dose-réponse, tirée du travail exploratoire sur les backdoors.
 
@@ -31,7 +31,7 @@ Résultats (sonde linéaire) :
 
 Limites : 1 seed par λ, une seule classe cible, une seule attaque, jamais optimisée, et un déclencheur visible. Le travail exploratoire complet (déclencheurs furtifs, VICReg, diagnostics spectraux) est sur la branche `archive`, dans `experiments/training_corruption/exp_2_backdoor/`.
 
-La figure et les chiffres de l'oral (slide 25) sont refaits par `oral/oral.ipynb`.
+La figure et les chiffres de l'oral (slide 26) sont refaits par `oral/oral.ipynb`.
 
 
 Provenance du code :

@@ -149,6 +149,38 @@ def test_invariance_near_zero_for_unrelated_centered_vectors(iso):
     assert abs(G.invariance(iso, randn(N, D, seed=8))) < 0.01
 
 
+def test_centred_invariance_removes_the_shared_direction(iso):
+    mu = 10 * randn(1, D, seed=9)  # a direction every embedding shares
+    f, g = iso + mu, randn(N, D, seed=8) + mu
+    assert G.invariance(f, g) > 0.9  # raw: two unrelated sets look alike
+    assert abs(G.centred_invariance(f, g, mu[0])) < 0.01
+    assert G.centred_invariance(f, f, mu[0]) == pytest.approx(1)
+
+
+def test_centred_invariance_own_mean_removes_a_shift_of_the_whole_cloud(iso):
+    g, zero = iso + 5 * randn(1, D, seed=10), torch.zeros(D, device="cuda")
+    assert G.centred_invariance(iso, g, zero) < 0.5
+    assert G.centred_invariance(iso, g, zero, g.mean(0)) == pytest.approx(1, abs=0.01)
+
+
+def test_retrieval_top1(iso):
+    zero = torch.zeros(D, device="cuda")
+    assert G.retrieval_top1(iso, iso + 0.1 * randn(N, D, seed=11), zero) == 1.0
+    assert G.retrieval_top1(iso, randn(N, D, seed=12), zero) < 0.01
+
+
+def test_class_centres_and_centre_accuracy(blobs):
+    f, y = blobs
+    mu = f.mean(0)
+    centres = G.class_centres(f, y, mu)
+    assert centres.shape == (5, f.shape[1])
+    assert torch.allclose(centres.norm(dim=1), torch.ones(5, device="cuda"))
+    assert G.centre_accuracy(f, y, centres, mu) == 1.0
+    shifted = f + 100  # the whole cloud moved: lost around the clean mean, found again around its own
+    assert G.centre_accuracy(shifted, y, centres, mu) < 0.5
+    assert G.centre_accuracy(shifted, y, centres, shifted.mean(0)) == 1.0
+
+
 # cka
 
 def test_cka_with_itself_is_one(iso, aniso):
