@@ -27,7 +27,7 @@ On compare trois méthodes auto-supervisées : l'une reconstruit des pixels (**M
 
 ```text
 Executive_Summary.pdf                        synthèse écrite du projet (résultats, figures et limites)
-oral/oral.ipynb                              soutenance complète : régénère chaque figure et vérifie les 157 chiffres des slides
+oral/oral.ipynb                              soutenance complète : régénère chaque figure et vérifie les 164 chiffres des slides
 src/ssl_kit/                                 code commun : données, corruptions, entraînements, évaluation, métriques
 experiments/                                 expériences du corps de la soutenance
   train_and_evaluate_on_corruptions/         Pistes 1 et 2 : train propre (p = 0) et corrompu (p > 0) pour MAE, I-JEPA,
@@ -37,7 +37,6 @@ experiments/                                 expériences du corps de la soutena
   noise_impact_on_embeddings/                Synthèse : déplacement des embeddings sous corruption (CPU, sans réentraînement)
 annexes/                                     expériences complémentaires présentées en annexe
   exp_4_pretrained_vith/                     Piste 2 (validité externe) : MAE et I-JEPA ViT-H/14 publics
-  exp_5_backdoor_lambda/                     Piste 3 (annexe) : dose-réponse de λ face à un backdoor sous LeJEPA
 demo/                                        démo interactive statique déployée sur Hugging Face Spaces
 rapport/                                     sources LaTeX (Executive_Summary.tex)
 scripts/                                     env.sh, py.sh, prepare_data.py, run_and_push.sh
@@ -78,7 +77,7 @@ bash scripts/py.sh -m pytest tests --runslow   # inclut les tests GPU / checkpoi
 
 ## Reproduire l'oral, l'Executive Summary et les expériences
 
-Régénérer toutes les figures des slides et exécuter les 157 vérifications numériques de l'oral depuis les JSON versionnés (CPU, quelques secondes) :
+Régénérer toutes les figures des slides et exécuter les 164 vérifications numériques de l'oral depuis les JSON versionnés (CPU, quelques secondes) :
 
 ```bash
 source scripts/env.sh && "$UV_PROJECT_ENVIRONMENT/bin/jupyter" nbconvert --to notebook --execute --inplace oral/oral.ipynb

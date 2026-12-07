@@ -1,4 +1,4 @@
-# Expérience 4 (Annexe, slide 21) : vérification externe sur MAE et I-JEPA ViT-H/14 publics
+# Expérience 4 (Annexe, slide 22) : vérification externe sur MAE et I-JEPA ViT-H/14 publics
 
 ## Question
 
@@ -35,7 +35,7 @@ Rétention = précision corrompue ÷ précision propre, moyenne des sévérités
 
 **Limites :** une seule paire publique non minimale ; redimensionnement `160 px → 224 px` atténuant légèrement les hautes fréquences ; kNN bas du MAE ViT-H (59,8 %), conforme au fait connu que les features brutes du MAE sont prévues pour le fine-tuning.
 
-La figure et les chiffres de l'oral (slide 21) sont reproduits par [oral/oral.ipynb](../../oral/oral.ipynb).
+La figure et les chiffres de l'oral (slide 22) sont reproduits par [oral/oral.ipynb](../../oral/oral.ipynb).
 
 
 ## Relancer

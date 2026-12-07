@@ -34,6 +34,8 @@ Rétention = précision corrompue ÷ précision propre du même modèle, sonde l
 
 **Conclusion.** La robustesse de LeJEPA au contraste et au brouillard vient de son ColorJitter : il apprend à ignorer les changements de couleur et de contraste parce que ses vues en contiennent. Ni le poids de SIGReg ni le backbone ne l'expliquent.
 
+La figure et les chiffres de l'oral (slide 16) sont reproduits par [oral/oral.ipynb](../../oral/oral.ipynb).
+
 
 ## Limites
 

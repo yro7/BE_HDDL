@@ -31,7 +31,7 @@ Sonde linéaire, moyenne de 2 seeds (rétention = précision corrompue ÷ préci
 - **La robustesse aux corruptions communes bouge très peu** : 8 points d'écart maximal entre les trois λ à sévérité fixée, contre jusqu'à 7 points entre deux seeds d'un même λ. Sur le contraste, les trois valeurs de λ conservent 94 à 95 % de rétention moyenne.
 - Un λ élevé coûte légèrement en précision propre (−3 points à `λ = 0,08`) sans gain de rétention.
 
-**Conclusion.** Dans la plage stable sans effondrement, le poids λ de SIGReg n'explique pas la résistance de LeJEPA au contraste et au brouillard ; celle-ci provient de son `ColorJitter` ([`color_jitter_and_robustness`](../color_jitter_and_robustness)), tandis que λ protège efficacement contre un empoisonnement par backdoor ([`exp_5_backdoor_lambda`](../../annexes/exp_5_backdoor_lambda)).
+**Conclusion.** Dans la plage stable sans effondrement, le poids λ de SIGReg n'explique pas la résistance de LeJEPA au contraste et au brouillard ; celle-ci provient de son `ColorJitter` ([`color_jitter_and_robustness`](../color_jitter_and_robustness)).
 
 La figure et les chiffres de l'oral (slide 15) sont reproduits par [oral/oral.ipynb](../../oral/oral.ipynb).
 

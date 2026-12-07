@@ -40,7 +40,7 @@ Modèles entraînés sur images propres, évalués sous bruit gaussien de sévé
 - les diagnostics secondaires sur caches de features (`cos centré`, `ACP`) portent sur la `seed 0` pour `ijepa`, `mae` et `mae_latent` ([embeddings archivés sur Hugging Face](https://huggingface.co/datasets/Ykuzaa/be-hddl-embeddings), vérifiés à `1e-7` près contre leurs `eval.json`) ;
 - le cosinus normalisé combine dérive globale du nuage et dispersion intra-classe, ce qui peut lui donner des valeurs négatives lorsque tout le nuage corrompu se translate (ex. contraste fort sur les ViT).
 
-Les figures et vérifications de l'oral (slide 16, et ACP de LeJEPA en annexe slide 24) sont reproduites par [oral/oral.ipynb](../../oral/oral.ipynb), et le détail complet par [resultats.ipynb](resultats.ipynb).
+Les figures et vérifications de l'oral (slide 17, et ACP de LeJEPA en annexe slide 24) sont reproduites par [oral/oral.ipynb](../../oral/oral.ipynb), et le détail complet par [resultats.ipynb](resultats.ipynb).
 
 
 ## Relancer (CPU, ~1 min)
