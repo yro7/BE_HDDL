@@ -68,7 +68,7 @@
 \textbf{In short.} No single design choice makes a self-supervised encoder robust to every corruption. Each
 family of corruptions answers to its own lever: predicting embeddings rather than pixels helps against noise,
 colour augmentations help against photometric changes, and training on a corruption helps mostly against noise.
-The strength of the latent regularisation does not matter. Robustness follows what the pretext task teaches the
+A stronger latent regularisation does not help. Robustness follows what the pretext task teaches the
 encoder to ignore.
 
 \section{Question and framework}
@@ -111,7 +111,7 @@ means hide opposite behaviours from one family to the next.
 	2. Latent target instead of pixels & Retention $+6.6$ (MAE recipe), $+10.8$ (I-JEPA recipe)
 	& $-4$ to $-14$ points (frost, fog, brightness) & $+3.6$ and $+4.5$ points \\
 	3. Colour augmentation (LeJEPA) & Retention $+8$ & Contrast $+54$, fog $+30$ points & $+4$ points \\
-	\textit{Not a lever}: SIGReg weight $\lambda$ & No change beyond seed spread & Contrast retention $94$--$95\pct$ for every $\lambda$
+	\textit{Not a lever}: SIGReg weight $\lambda$ & Slightly worse ($72\to66\pct$) & Contrast flat ($94$--$95\pct$); fog $82\to76\pct$
 	& $-3$ points at the highest $\lambda$ \\
 	\bottomrule
 \end{tabularx}
@@ -143,15 +143,15 @@ targets on both sides, the I-JEPA recipe keeps 22 more points than the MAE recip
 its accuracy under contrast and 79\pct{} under fog, against 38\pct{} and 45\pct{} for I-JEPA. It differs from
 I-JEPA by SIGReg, its ResNet-18 backbone and its colour augmentations. Retraining LeJEPA without ColorJitter,
 everything else unchanged, drops its contrast retention from 95 to 41\pct{} and its fog retention from 79 to
-48\pct, back to I-JEPA's level. Brightness ($99\to79\pct$) and frost ($78\to48\pct$) follow, and the two seeds
+48\pct, back to I-JEPA's level. Brightness ($99\to79\pct$) and frost ($77\to48\pct$) follow, and the two seeds
 differ by at most 5 points. Neither SIGReg nor the backbone protects on its own: this is the largest single-factor
 effect we measured. The jitter also helps elsewhere: without it, LeJEPA loses 8 points of noise retention and 4 of
 clean accuracy.
 
 \lever{Not a lever: the strength of the regularisation.} We expected SIGReg, which shapes the latent space, to
 drive robustness. Varying its weight $\lambda$ from 0.005 to 0.08 changes the geometry (8 to 20 effective
-dimensions) but not retention: 94 to 95\pct{} on contrast for all three values, and gaps of at most 8 points
-between values of $\lambda$, against up to 7 between two seeds. This holds within the range where training is
+dimensions), not contrast retention (94 to 95\pct). A higher $\lambda$ even lowers fog retention ($81.5\to76.2\pct$) and
+noise retention ($72.2\to66.2\pct$), by 5 to 6 points, against 30 for the colour jitter on fog. This holds within the range where training is
 stable, and for this regulariser only.
 
 \section{What corruptions do to the embeddings}
