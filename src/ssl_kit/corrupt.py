@@ -2,7 +2,7 @@
 
 imagecorruptions copied and patched (glass_blur, gaussian_blur and fog crash with numpy 2).
 Draws are made once, with their own seed, and the corrupted images stored on /scratch.
-Two uses: corrupt a fraction p of the train set (exp 1), build the corrupted test sets.
+Two uses: corrupt a fraction p of the train set (train_and_evaluate_on_corruptions), build the corrupted test sets.
 
 Each image is reproducible on its own: np.random is seeded from (split, seed, image index, corruption,
 severity) right before the call, so the result does not depend on how the images are split across workers.

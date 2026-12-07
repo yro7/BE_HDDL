@@ -44,7 +44,7 @@ def tsne(run, corruption=None, severity=None, n=1000, perplexity=30, seed=0, for
     return out
 
 
-# Label order of data/imagenette (sorted synsets); 3 classes in color, the rest in gray, as in the exp 1 t-SNE
+# Label order of data/imagenette (sorted synsets); 3 classes in color, the rest in gray, as in our t-SNE figures
 CLASSES = ("tench", "English springer", "cassette player", "chain saw", "church", "French horn", "garbage truck",
            "gas pump", "golf ball", "parachute")
 HIGHLIGHT = dict(zip((0, 4, 8), ("#257de0", "#f47230", "#00b894")))  # tench, church, golf ball

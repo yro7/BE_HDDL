@@ -1,7 +1,7 @@
 """corrupt.py: draws, the 19 corruptions, per-image seeding, the train and test caches.
 
 Fast tests run on tiny synthetic images with a private cache (tmp_path), never the real one.
-Slow tests only read the real cache on $HDDL_SCRATCH/corrupt (exp 1 must have generated it).
+Slow tests only read the real cache on $HDDL_SCRATCH/corrupt (train_and_evaluate_on_corruptions must have generated it).
 """
 
 import hashlib
@@ -92,7 +92,7 @@ def test_draw_is_deterministic():
 
 
 def test_draw_of_exp1_did_not_move():
-    """Pins an exp 1 draw: a numpy or code change here would silently change the corrupted train set."""
+    """Pins a train draw: a numpy or code change here would silently change the corrupted train set."""
     d = corrupt.draw(N_TRAIN, 0.25, ["gaussian_noise"], seed=0, severities=[3])
     assert d["idx"][:5] == [1, 4, 12, 17, 27]
     assert hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest() == \
@@ -132,7 +132,7 @@ def test_draw_one_corruption_one_severity():
 
 
 def test_draw_same_images_whatever_the_corruption():
-    """Exp 1: at a given p, every (corruption, severity) corrupts the same images."""
+    """At a given p, every (corruption, severity) corrupts the same images."""
     a = corrupt.draw(1000, 0.25, ["fog"], seed=0, severities=[1])
     b = corrupt.draw(1000, 0.25, ["gaussian_noise"], seed=0, severities=[5])
     assert a["idx"] == b["idx"] == corrupt.draw(1000, 0.25, corrupt.SEEN, seed=0)["idx"]
@@ -276,7 +276,7 @@ def test_real_test_set_reads_the_cache(monkeypatch):
 @pytest.mark.parametrize("severity", (1, 3, 5))
 @pytest.mark.parametrize("corruption", ("gaussian_noise", "impulse_noise", "fog", "contrast"))
 def test_real_train_sets_match_their_draws(imagenette, corruption, severity):
-    """The exp 1 train sets, nested across p."""
+    """The corrupted train sets of train_and_evaluate_on_corruptions, nested across p."""
     x = imagenette["train_x"]
     ps, rows = (0.25, 0.5, 1), {}
     for p in ps:

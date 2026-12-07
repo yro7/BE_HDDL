@@ -1,4 +1,4 @@
-# Expérience 4 (Annexe, slide 22) : vérification externe sur MAE et I-JEPA ViT-H/14 publics
+# `exp_4_pretrained_vith` : vérification externe sur MAE et I-JEPA ViT-H/14 publics (Piste 2, annexe)
 
 ## Question
 

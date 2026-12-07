@@ -20,7 +20,12 @@ On compare trois méthodes auto-supervisées : l'une reconstruit des pixels (**M
 | **précision propre (sonde linéaire)** | 64,6 % | 70,6 % | 87,4 % |
 | **dossiers d'expériences** | [`train_and_evaluate_on_corruptions`](experiments/train_and_evaluate_on_corruptions) (`mae`, `mae_latent`) | [`train_and_evaluate_on_corruptions`](experiments/train_and_evaluate_on_corruptions) (`ijepa`, `ijepa_pixels`) | [`train_and_evaluate_on_corruptions`](experiments/train_and_evaluate_on_corruptions) (`lejepa`), [`sigreg_and_robustness`](experiments/sigreg_and_robustness), [`color_jitter_and_robustness`](experiments/color_jitter_and_robustness) |
 
-> **Cadrage.** Les trois leviers étudiés (train corrompu, cible latente vs pixels, augmentations photométriques) n'expliquent pas 100 % de la robustesse : ce sont des mécanismes partiels, chacun spécifique à une famille de corruptions (bruits ou changements photométriques, sans couvrir les flous ni les corruptions numériques), aux côtés d'autres facteurs comme l'architecture ou la recette. Voir la synthèse complète dans [Executive_Summary.pdf](Executive_Summary.pdf).
+**Les trois pistes**, dans l'ordre de l'oral, auxquelles renvoient l'arborescence et les commandes ci-dessous :
+- **Piste 1, entraîner sur des images corrompues** : une part `p` du train reçoit une corruption ; le modèle résiste-t-il mieux à cette corruption au test ? MAE, I-JEPA et LeJEPA ([`train_and_evaluate_on_corruptions`](experiments/train_and_evaluate_on_corruptions), `p > 0`).
+- **Piste 2, prédire des embeddings plutôt que des pixels** : MAE contre I-JEPA, puis deux paires minimales qui n'échangent que la cible (`mae_latent`, `ijepa_pixels`), et une vérification sur les modèles publics ViT-H ([`exp_4_pretrained_vith`](annexes/exp_4_pretrained_vith)).
+- **Piste 3, régulariser l'espace latent** : I-JEPA contre LeJEPA. Le poids λ de SIGReg n'explique pas la robustesse de LeJEPA au contraste et au brouillard ([`sigreg_and_robustness`](experiments/sigreg_and_robustness)) ; ses augmentations de couleur, si ([`color_jitter_and_robustness`](experiments/color_jitter_and_robustness)).
+
+> **Cadrage.** Les trois leviers que ces pistes font ressortir (train corrompu, cible latente plutôt que pixels, augmentations photométriques) n'expliquent pas 100 % de la robustesse : ce sont des mécanismes partiels, chacun spécifique à une famille de corruptions (bruits ou changements photométriques, sans couvrir les flous ni les corruptions numériques), aux côtés d'autres facteurs comme l'architecture ou la recette. Voir la synthèse complète dans [Executive_Summary.pdf](Executive_Summary.pdf).
 
 
 ## Où trouver quoi
@@ -67,10 +72,17 @@ uv sync                                     # installe les dépendances Python
 bash scripts/py.sh scripts/prepare_data.py  # prépare Imagenette -> $HDDL_SCRATCH/data/imagenette/
 ```
 
+**Sans GPU NVIDIA.** `pyproject.toml` prend torch sur l'index CUDA 12.8 de PyTorch, qui ne publie de wheels que pour Linux et Windows : sur Mac, `uv sync` échoue ; sur un PC sans GPU, il installe les wheels CUDA, qui tournent sur CPU. Les entraînements et les tests demandent un GPU (sans CUDA, `pytest` saute tous les tests). Pour relire l'oral, torch n'est pas nécessaire : `oral/oral.ipynb` tourne avec numpy, matplotlib, scipy et jupyter seuls.
+
+```bash
+pip install numpy matplotlib scipy jupyter
+cd oral && jupyter nbconvert --to notebook --execute --inplace oral.ipynb
+```
+
 Lancer la suite de tests :
 
 ```bash
-bash scripts/py.sh -m pytest tests             # tests unitaires rapides (CPU)
+bash scripts/py.sh -m pytest tests             # tests unitaires rapides (GPU NVIDIA requis)
 bash scripts/py.sh -m pytest tests --runslow   # inclut les tests GPU / checkpoints
 ```
 
@@ -83,10 +95,10 @@ Régénérer toutes les figures des slides et exécuter les 164 vérifications n
 source scripts/env.sh && "$UV_PROJECT_ENVIRONMENT/bin/jupyter" nbconvert --to notebook --execute --inplace oral/oral.ipynb
 ```
 
-Recompiler [Executive_Summary.pdf](Executive_Summary.pdf) depuis [rapport/Executive_Summary.tex](rapport/Executive_Summary.tex) (avec `tectonic` 0.17 installé dans `/scratch/hddl/tools/bin/`, sans toucher à `name.cls` ; environ 6 s, aucun fichier auxiliaire laissé dans le dépôt) :
+Recompiler [Executive_Summary.pdf](Executive_Summary.pdf) depuis [rapport/Executive_Summary.tex](rapport/Executive_Summary.tex) (avec [`tectonic`](https://tectonic-typesetting.github.io) 0.17 dans le `PATH`, sans toucher à `name.cls` ; environ 6 s, aucun fichier auxiliaire laissé dans le dépôt ; sur la machine GPU du projet, tectonic est dans `/scratch/hddl/tools/bin/`) :
 
 ```bash
-/scratch/hddl/tools/bin/tectonic -X compile --outdir . rapport/Executive_Summary.tex
+tectonic -X compile --outdir . rapport/Executive_Summary.tex
 ```
 
 Relancer les entraînements et évaluations sur GPU (tout run déjà terminé est automatiquement sauté ; `--reeval` recalcule uniquement l'évaluation) :

@@ -111,7 +111,7 @@ def test_encoder_is_the_size_of_ijepa_encoder():
     assert abs(n_mae - n_ijepa) / n_ijepa < 0.01  # MAE has a cls token and a frozen sin-cos pos_embed, I-JEPA none
 
 
-# latent target (exp 1, mae_latent), on CPU: the mirror of I-JEPA's pixel target
+# latent target (mae_latent), on CPU: the mirror of I-JEPA's pixel target
 
 LAT = mae.Config(target="latent")
 
@@ -203,7 +203,7 @@ def test_save_load_latent_target(tmp_path):
 
 
 def test_checkpoints_without_target_load_as_mae(tmp_path):
-    """The MAE checkpoints of exp 1 predate the target field."""
+    """The MAE checkpoints of train_and_evaluate_on_corruptions predate the target field."""
     from dataclasses import asdict
     cfg = asdict(CFG)
     del cfg["target"], cfg["ema"]

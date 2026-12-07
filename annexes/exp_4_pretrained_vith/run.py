@@ -1,4 +1,4 @@
-"""Exp 4: the public MAE and I-JEPA ViT-H/14 (ImageNet-1k), frozen, through our evaluation. An external check.
+"""The public MAE and I-JEPA ViT-H/14 (ImageNet-1k), frozen, through our evaluation. An external check.
 
 Do the robustness gaps at test time seen with our small ViT-S hold for large public models? Both checkpoints are
 evaluated exactly like ours: frozen backbone, linear probe and kNN fitted on the clean Imagenette train, clean test

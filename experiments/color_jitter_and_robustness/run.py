@@ -1,9 +1,9 @@
 """LeJEPA without color jitter. Do its color augmentations set its robustness to contrast and fog?
 
-Exp 1 recipe for the clean LeJEPA baseline (ResNet-18, Imagenette 128 px, 200 epochs, lambda 0.02) with only the
-share of training views that get color jitter changed: 0 instead of 0.8. Grayscale, blur, solarization, crop and flip
-are unchanged, and so is the evaluation (its test loss keeps the default augment). The reference with jitter is exp 1's
-lejepa/p0_s<seed>.
+The clean LeJEPA recipe of train_and_evaluate_on_corruptions (ResNet-18, Imagenette 128 px, 200 epochs, lambda
+0.02) with only the share of training views that get color jitter changed: 0 instead of 0.8. Grayscale, blur,
+solarization, crop and flip are unchanged, and so is the evaluation (its test loss keeps the default augment). The
+reference with jitter is lejepa/p0_s<seed> of train_and_evaluate_on_corruptions.
 
   bash scripts/py.sh experiments/color_jitter_and_robustness/run.py --seed 0 1   # 2 runs, about 10 min each on an L40S
   bash scripts/py.sh experiments/color_jitter_and_robustness/table.py           # the README table

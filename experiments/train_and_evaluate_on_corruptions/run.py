@@ -1,4 +1,5 @@
-"""Exp 1: self-supervised pretraining from scratch on Imagenette, with part of the train set corrupted.
+"""train_and_evaluate_on_corruptions: self-supervised pretraining from scratch on Imagenette, with part of the train
+set corrupted.
 
 The same loop for every model; --model picks the pretraining:
   lejepa        LeJEPA, ResNet-18, the pilot recipe (ssl_kit.pretrain)
@@ -22,7 +23,7 @@ the two controls only the runs of the main figure, severity 5 and p = 1 (8 runs,
   bash scripts/py.sh experiments/train_and_evaluate_on_corruptions/run.py --model lejepa --reeval          # redo the evals, no retraining
 
 One run takes about 10 min for LeJEPA on an L40S, 25 to 30 min for the ViTs on an H100. Run it detached:
-  setsid nohup bash scripts/py.sh experiments/train_and_evaluate_on_corruptions/run.py --model mae > /scratch/hddl/exp_1_mae.log 2>&1 < /dev/null &
+  setsid nohup bash scripts/py.sh experiments/train_and_evaluate_on_corruptions/run.py --model mae > /scratch/hddl/train_and_evaluate_mae.log 2>&1 < /dev/null &
 
 Output in results/runs/<model>/ (the draws are not saved: corrupt.draw gives them back from DRAW_SEED, a test pins them):
   <run>.train.json   config, git commit, training time, final losses

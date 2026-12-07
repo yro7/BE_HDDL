@@ -5,9 +5,11 @@ import torch
 
 from ssl_kit import augment
 
-# ImageNet statistics, typed out so a change in augment.py shows up here
-MEAN = torch.tensor([0.485, 0.456, 0.406], device="cuda").view(1, 3, 1, 1)
-STD = torch.tensor([0.229, 0.224, 0.225], device="cuda").view(1, 3, 1, 1)
+# ImageNet statistics, typed out so a change in augment.py shows up here. Without CUDA they go to the CPU, so
+# that importing this file works and conftest can skip its tests
+DEV = "cuda" if torch.cuda.is_available() else "cpu"
+MEAN = torch.tensor([0.485, 0.456, 0.406], device=DEV).view(1, 3, 1, 1)
+STD = torch.tensor([0.229, 0.224, 0.225], device=DEV).view(1, 3, 1, 1)
 
 
 def unnormalize(x):

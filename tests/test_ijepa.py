@@ -2,7 +2,7 @@
 
 The model, the masks and apply_masks are the official files. What is ours, and tested here against the official
 train.py / helper.py / schedulers.py: the init, the loss, the lr / wd / EMA schedules, the EMA update, the save / load.
-The pixel-target control (exp 1, ijepa_pixels) is tested against the official MAE patchify and norm_pix_loss target.
+The pixel-target control (ijepa_pixels) is tested against the official MAE patchify and norm_pix_loss target.
 """
 
 import copy
@@ -212,7 +212,7 @@ def test_save_load_pixel_target(tmp_path):
 
 
 def test_checkpoints_without_target_load_as_latent(tmp_path):
-    """The I-JEPA checkpoints of exp 1 predate the target field."""
+    """The I-JEPA checkpoints of train_and_evaluate_on_corruptions predate the target field."""
     cfg = asdict(CFG)
     del cfg["target"]
     torch.save({"config": cfg, "net": ijepa.build(CFG).state_dict()}, tmp_path / "model.pt")

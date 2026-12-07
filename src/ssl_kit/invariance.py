@@ -20,7 +20,7 @@ from . import data, runs
 from .features import FeatureCache
 from .metrics import geometry
 
-CORRUPTIONS = ("gaussian_noise", "impulse_noise", "fog", "contrast")  # the exp 1 grid: the feature metrics only
+CORRUPTIONS = ("gaussian_noise", "impulse_noise", "fog", "contrast")  # the training grid: the feature metrics only
 SEVERITIES = range(1, 6)
 
 

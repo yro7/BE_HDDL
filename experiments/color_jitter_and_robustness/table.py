@@ -9,9 +9,9 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-EXP1 = HERE.parent / "train_and_evaluate_on_corruptions" / "results" / "runs"
-MODELS = {"LeJEPA": EXP1 / "lejepa", "LeJEPA sans jitter": HERE / "results" / "runs" / "lejepa_nojitter",
-          "I-JEPA": EXP1 / "ijepa"}
+BASE = HERE.parent / "train_and_evaluate_on_corruptions" / "results" / "runs"
+MODELS = {"LeJEPA": BASE / "lejepa", "LeJEPA sans jitter": HERE / "results" / "runs" / "lejepa_nojitter",
+          "I-JEPA": BASE / "ijepa"}
 SEEN = ("gaussian_noise", "shot_noise", "impulse_noise", "defocus_blur", "glass_blur", "motion_blur",
         "zoom_blur", "snow", "frost", "fog", "brightness", "contrast", "elastic_transform", "pixelate",
         "jpeg_compression")

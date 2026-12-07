@@ -45,7 +45,7 @@ BRANCH=$(git symbolic-ref --short HEAD)
 GPU=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n 1)
 shopt -s nullglob
 
-evals() { local f=("$EXP"/results/runs/*.eval.json "$EXP"/results/runs/*/*.eval.json); echo ${#f[@]}; }  # */: exp 1, one folder per model
+evals() { local f=("$EXP"/results/runs/*.eval.json "$EXP"/results/runs/*/*.eval.json); echo ${#f[@]}; }  # */: train_and_evaluate_on_corruptions, one folder per model
 
 push() {  # commits what results/ gained, then pushes; a failed push is retried at the next run
     git add -A -- "$EXP/results"
