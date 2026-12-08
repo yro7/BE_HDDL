@@ -121,13 +121,11 @@ accurate on clean images and keeps more of its accuracy under noise (panel 2), e
 the MAE recipe, but less under frost, brightness and fog. Under noise, the target accounts for 7 to 11 of the 24 retention
 points between MAE and I-JEPA; the recipe accounts for the rest.
 
-\lever{Lever 3: augment what should be ignored - works for photometric changes.} LeJEPA keeps 95\pct{} of
-its accuracy under contrast and 79\pct{} under fog, against 38\pct{} and 45\pct{} for I-JEPA. It differs from
-I-JEPA by SIGReg, its ResNet-18 backbone and its colour augmentations. Retraining LeJEPA without ColorJitter,
-everything else unchanged, drops its contrast retention from 95 to 41\pct{} (panel 3) and its fog retention from 79 to
-48\pct, back to I-JEPA's level. Brightness ($99\to79\pct$) and frost ($77\to48\pct$) follow, and the two seeds
-differ by at most 5 points. Neither SIGReg nor the backbone protects on its own: this is the largest change in
-retention we measured. The jitter also helps elsewhere: without it, LeJEPA loses 8 points of noise retention and 4 of
+\lever{Lever 3: augment what should be ignored - works for photometric changes.} LeJEPA is by far the most
+robust model to photometric changes (contrast, fog, brightness, frost), where I-JEPA collapses. This does not come
+from SIGReg or from its backbone, but from its colour augmentations: retrained without ColorJitter, everything else
+unchanged, LeJEPA falls back to I-JEPA's level on all four corruptions (contrast retention from 95 to 41\pct,
+panel 3), for both seeds. It is the largest effect we measured, and the jitter also helps slightly on noise and on
 clean accuracy.
 
 \lever{Not a lever: the strength of the regularisation.} We expected SIGReg, which shapes the latent space, to
