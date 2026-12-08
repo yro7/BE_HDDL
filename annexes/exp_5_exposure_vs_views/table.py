@@ -1,6 +1,7 @@
 """The README table: the 2 x 2 {color jitter, none} x {clean train, frozen contrast at severity 5 on half the train}.
 
-Retention = corrupted linear-probe accuracy / clean accuracy of the same model, mean of severities 1 to 5 unless
+Retention = (corrupted linear-probe accuracy - chance) / (clean accuracy - chance), chance = 10 %, same model,
+mean of severities 1 to 5 unless
 "sévérité 5", as in color_jitter_and_robustness. cos_n = (cos - floor) / (1 - floor): cosine between the embeddings of a clean test image and of its corrupted version,
 rescaled by the cosine of two unrelated images (1: same embedding, 0: as far as an unrelated image).
 Each cell: mean of the 2 seeds, then seed 0 and seed 1.
@@ -10,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+CHANCE = 0.1  # 10 classes, as ssl_kit.metrics.robustness.retention
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parents[1] / "experiments"
 BASE = EXP / "train_and_evaluate_on_corruptions" / "results" / "runs" / "lejepa"
@@ -26,7 +28,7 @@ ROWS = {"précision propre (%)": "clean", "rétention au contraste (%)": "contra
 def stats(pattern, seed):
     e = json.loads(Path(f"{pattern}.eval.json".format(seed)).read_text())
     c0 = e["clean"]["linear"]
-    r = {c: 100 * np.array([e["corrupted"][c][str(s)]["linear"] for s in range(1, 6)]) / c0
+    r = {c: 100 * (np.array([e["corrupted"][c][str(s)]["linear"] for s in range(1, 6)]) - CHANCE) / (c0 - CHANCE)
          for c in ("contrast", "fog")}
     floor = e["clean"]["invariance_floor"]
     return {"clean": 100 * c0, "contrast": r["contrast"].mean(), "contrast5": r["contrast"][4],

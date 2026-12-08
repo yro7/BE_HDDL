@@ -17,13 +17,14 @@ NOISES = ["gaussian_noise", "shot_noise", "impulse_noise"]
 COL = {"MAE": "#257de0", "I-JEPA": "#d62728", "LeJEPA": "#2ca02c"}  # the deck's colours
 INK, GREY = "#191919", "#666666"
 SEV = range(1, 6)
+CHANCE = 0.1  # 10 classes: retention counted above chance, as ssl_kit.metrics.robustness.retention
 
 
 def retention(run_dir, run, corruptions):
-    """Retention (%) at severities 1 to 5 and clean accuracy (%), as in the text: per seed, then the mean of the two."""
+    """Retention above chance (%) at severities 1 to 5 and clean accuracy (%), as in the text: per seed, then the mean of the two."""
     evs = [json.loads((run_dir / f"{run}_s{s}.eval.json").read_text()) for s in (0, 1)]
-    ret = [100 * sum(e["corrupted"][c][str(k)]["linear"] / e["clean"]["linear"] for e in evs for c in corruptions)
-           / (2 * len(corruptions)) for k in SEV]
+    ret = [100 * sum((e["corrupted"][c][str(k)]["linear"] - CHANCE) / (e["clean"]["linear"] - CHANCE)
+                     for e in evs for c in corruptions) / (2 * len(corruptions)) for k in SEV]
     return ret, 100 * sum(e["clean"]["linear"] for e in evs) / 2
 
 

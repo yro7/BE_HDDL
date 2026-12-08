@@ -16,11 +16,21 @@ from .. import corrupt
 
 LEVELS = (1, 2, 3, 4, 5)
 MIN_DROP = 0.02  # mean drop of ref under which the Relative CE is not defined (the ratio would explode)
+CHANCE = 0.1  # 10 Imagenette classes
 
 
 def acc(ev, c=None, s=0, metric="linear"):
     """Accuracy of an eval.json on the test corrupted by c at severity s. s = 0: the clean test."""
     return ev["clean"][metric] if s == 0 else ev["corrupted"][c][str(s)][metric]
+
+
+def retention(a, clean, chance=CHANCE):
+    """Share of the clean accuracy kept under corruption, counted above chance: 1 = all of it, 0 = chance.
+
+    The plain ratio a / clean leaves a model at chance with chance / clean, more for a less accurate model.
+    Works on floats and numpy arrays; a and clean in the same unit as chance.
+    """
+    return (a - chance) / (clean - chance)
 
 
 def ce(ev, ref, c, metric="linear"):

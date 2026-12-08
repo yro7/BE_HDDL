@@ -1,6 +1,7 @@
 """The README table: retention of LeJEPA with and without color jitter, and of I-JEPA, all trained on clean images.
 
-Retention = corrupted linear-probe accuracy / clean accuracy of the same model, mean of severities 1 to 5 unless
+Retention = (corrupted linear-probe accuracy - chance) / (clean accuracy - chance), chance = 10 %, same model,
+mean of severities 1 to 5 unless
 "s5". Each cell: mean of the 2 seeds, then seed 0 and seed 1.
 """
 import json
@@ -8,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+CHANCE = 0.1  # 10 classes, as ssl_kit.metrics.robustness.retention
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent / "train_and_evaluate_on_corruptions" / "results" / "runs"
 MODELS = {"LeJEPA": BASE / "lejepa", "LeJEPA sans jitter": HERE / "results" / "runs" / "lejepa_nojitter",
@@ -23,7 +25,8 @@ ROWS = {"précision propre (%)": "clean", "contraste": "contrast", "brouillard":
 def stats(d, seed):
     e = json.loads((d / f"p0_s{seed}.eval.json").read_text())
     c0 = e["clean"]["linear"]
-    r = {c: 100 * np.array([e["corrupted"][c][str(s)]["linear"] for s in range(1, 6)]) / c0 for c in SEEN}
+    r = {c: 100 * (np.array([e["corrupted"][c][str(s)]["linear"] for s in range(1, 6)]) - CHANCE) / (c0 - CHANCE)
+         for c in SEEN}
     return {"clean": 100 * c0, "contrast": r["contrast"].mean(), "fog": r["fog"].mean(),
             "brightness": r["brightness"].mean(), "frost": r["frost"].mean(),
             "noise": np.mean([r[c].mean() for c in SEEN[:3]]), "all": np.mean([r[c].mean() for c in SEEN]),

@@ -18,7 +18,7 @@ import torch.nn.functional as F
 
 from . import data, runs
 from .features import FeatureCache
-from .metrics import geometry
+from .metrics import geometry, robustness
 
 CORRUPTIONS = ("gaussian_noise", "impulse_noise", "fog", "contrast")  # the training grid: the feature metrics only
 SEVERITIES = range(1, 6)
@@ -29,10 +29,11 @@ def normalized(cos, floor):
 
 
 def from_eval(e):
-    """{corruption: {severity: ...}} from an eval JSON: raw and normalized cosine, retention (linear probe, kNN)."""
+    """{corruption: {severity: ...}} from an eval JSON: raw and normalized cosine, retention above chance (linear probe, kNN)."""
     cl = e["clean"]
     return {c: {s: {"cos": d["invariance"], "cos_norm": normalized(d["invariance"], cl["invariance_floor"]),
-                    "retention": d["linear"] / cl["linear"], "retention_knn": d["knn"] / cl["knn"]}
+                    "retention": robustness.retention(d["linear"], cl["linear"]),
+                    "retention_knn": robustness.retention(d["knn"], cl["knn"])}
                 for s, d in by_sev.items()}
             for c, by_sev in e["corrupted"].items()}
 
