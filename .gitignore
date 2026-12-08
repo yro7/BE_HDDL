@@ -11,6 +11,7 @@
 *.nlo
 *.pdf
 !Executive_Summary.pdf
+!rapport/levers.pdf
 
 # Archive
 *.zip
