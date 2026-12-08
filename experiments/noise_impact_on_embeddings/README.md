@@ -33,14 +33,14 @@ Modèles entraînés sur images propres, évalués sous bruit gaussien de sévé
   - **cosinus brut** : `ρ` moyen **+0,27** (et −0,28 sur les bruits, où il inverse le classement) ;
   - **cosinus centré** (seed 0, 20 conditions) : `ρ` moyen **+0,81**, confirmant le classement `LeJEPA > I-JEPA > MAE`.
 - **Effet de l'entraînement bruité.** Entraîner sur un bruit augmente conjointement l'invariance normalisée et la rétention pour les 5 modèles (LeJEPA sous bruit gaussien : `0,24 → 0,78` en cos normalisé et `0,37 → 0,96` en rétention).
-- **Déplacement global vs mélange des classes (ACP).** Sous bruit gaussien sév. 5 chez LeJEPA, les classes se recouvrent partiellement (`tench` : 86 % → 12 % au bon centroïde), alors qu'elles restent bien séparées sous contraste fort (slide 24 en annexe). Chez les 4 ViT, le contraste écrase toutes les classes dès la sévérité 3.
+- **Déplacement global vs mélange des classes (ACP).** Sous bruit gaussien sév. 5 chez LeJEPA, les classes se recouvrent partiellement (`tench` : 86 % → 12 % au bon centroïde), alors qu'elles restent bien séparées sous contraste fort (slide 27 en annexe). Chez les 4 ViT, le contraste écrase toutes les classes dès la sévérité 3.
 
 **Limites :**
 - 2 seeds pour l'analyse principale sur `eval.json` ;
 - les diagnostics secondaires sur caches de features (`cos centré`, `ACP`) portent sur la `seed 0` pour `ijepa`, `mae` et `mae_latent` ([embeddings archivés sur Hugging Face](https://huggingface.co/datasets/Ykuzaa/be-hddl-embeddings), vérifiés à `1e-7` près contre leurs `eval.json`) ;
 - le cosinus normalisé combine dérive globale du nuage et dispersion intra-classe, ce qui peut lui donner des valeurs négatives lorsque tout le nuage corrompu se translate (ex. contraste fort sur les ViT).
 
-Les figures et vérifications de l'oral (slide 17, et ACP de LeJEPA en annexe slide 24) sont reproduites par [oral/oral.ipynb](../../oral/oral.ipynb), et le détail complet par [resultats.ipynb](resultats.ipynb).
+Les figures et vérifications de l'oral (slide 20, et ACP de LeJEPA en annexe slide 27) sont reproduites par [oral/oral.ipynb](../../oral/oral.ipynb), et le détail complet par [resultats.ipynb](resultats.ipynb).
 
 
 ## Relancer (CPU, ~1 min)

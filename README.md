@@ -32,7 +32,7 @@ On compare trois méthodes auto-supervisées : l'une reconstruit des pixels (**M
 
 ```text
 Executive_Summary.pdf                        synthèse écrite du projet (résultats, figures et limites)
-oral/oral.ipynb                              soutenance complète : régénère chaque figure et vérifie les 164 chiffres des slides
+oral/oral.ipynb                              soutenance : régénère les figures et vérifie les 178 chiffres des slides calculés depuis main
 src/ssl_kit/                                 code commun : données, corruptions, entraînements, évaluation, métriques
 experiments/                                 expériences du corps de la soutenance
   train_and_evaluate_on_corruptions/         Pistes 1 et 2 : train propre (p = 0) et corrompu (p > 0) pour MAE, I-JEPA,
@@ -89,7 +89,7 @@ bash scripts/py.sh -m pytest tests --runslow   # inclut les tests GPU / checkpoi
 
 ## Reproduire l'oral, l'Executive Summary et les expériences
 
-Régénérer toutes les figures des slides et exécuter les 164 vérifications numériques de l'oral depuis les JSON versionnés (CPU, quelques secondes) :
+Régénérer toutes les figures des slides et exécuter les 178 vérifications numériques de l'oral depuis les JSON versionnés (CPU, quelques secondes) :
 
 ```bash
 source scripts/env.sh && "$UV_PROJECT_ENVIRONMENT/bin/jupyter" nbconvert --to notebook --execute --inplace oral/oral.ipynb

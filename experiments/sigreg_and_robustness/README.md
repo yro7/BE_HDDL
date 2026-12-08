@@ -33,7 +33,7 @@ Sonde linéaire, moyenne de 2 seeds (rétention = précision corrompue ÷ préci
 
 **Conclusion.** Dans la plage stable sans effondrement, le poids λ de SIGReg n'explique pas la résistance de LeJEPA au contraste et au brouillard, qui provient de son `ColorJitter` ([`color_jitter_and_robustness`](../color_jitter_and_robustness)) ; un λ élevé dégrade même légèrement le brouillard et le bruit.
 
-La figure et les chiffres de l'oral (slide 15) sont reproduits par [oral/oral.ipynb](../../oral/oral.ipynb).
+La figure et les chiffres de l'oral (slide 18) sont reproduits par [oral/oral.ipynb](../../oral/oral.ipynb).
 
 
 ## Relancer
