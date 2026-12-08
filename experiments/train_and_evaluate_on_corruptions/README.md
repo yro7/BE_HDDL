@@ -59,19 +59,19 @@ Points de précision perdus par LeJEPA sur le test propre par rapport à sa base
 
 ### 2. Effet de la cible vs la recette (Piste 2)
 
-Moyennes sur 2 seeds (rétention = précision corrompue ÷ précision propre, moyenne des sévérités 1 à 5) :
+Moyennes sur 2 seeds (rétention = (précision corrompue − 10 %) ÷ (précision propre − 10 %), 10 % étant le hasard sur 10 classes, moyenne des sévérités 1 à 5) :
 
 | métrique | MAE | MAE latent | I-JEPA pixels | I-JEPA |
 |---|---|---|---|---|
 | précision propre | 64,6 % | 68,2 % | 66,1 % | 70,6 % |
-| rétention moyenne (15 corruptions) | 61,1 % | 63,4 % | 73,2 % | 73,4 % |
-| rétention, bruits | 47,9 % | 54,5 % | 61,5 % | 72,3 % |
-| rétention, flous | 58,6 % | 66,6 % | 81,1 % | 79,5 % |
-| rétention, météo | 63,5 % | 54,5 % | 67,6 % | 60,8 % |
+| rétention moyenne (15 corruptions) | 53,9 % | 57,1 % | 68,5 % | 69,0 % |
+| rétention, bruits | 38,3 % | 46,6 % | 54,7 % | 67,7 % |
+| rétention, flous | 51,0 % | 60,9 % | 77,7 % | 76,1 % |
+| rétention, météo | 56,8 % | 46,7 % | 61,8 % | 54,3 % |
 | train bruit gaussien (sév. 5) : gain sur ce bruit | +0,7 | +29,0 | +27,3 | +28,7 |
 | train bruit impulsionnel (sév. 5) : gain sur ce bruit | +17,8 | +12,4 | +28,0 | +28,6 |
 
-- **Au test (`p = 0`)**, la cible latente protège des corruptions haute fréquence (bruits) et expose aux changements photométriques dans les deux recettes (Spearman avec la fréquence : ρ = +0,66 côté MAE, +0,83 côté I-JEPA ; [figure](results/figures/mae_latent/fig_cible_deux_recettes.png)), tandis que l'écart moyen global entre MAE et I-JEPA vient surtout de la recette (flous : +22 points ; [figure](results/figures/ijepa_pixels/fig6_cible_et_recette_vs_frequence.png)).
+- **Au test (`p = 0`)**, la cible latente protège des corruptions haute fréquence (bruits) et expose aux changements photométriques dans les deux recettes (Spearman avec la fréquence : ρ = +0,66 côté MAE, +0,79 côté I-JEPA ; [figure](results/figures/mae_latent/fig_cible_deux_recettes.png)), tandis que l'écart moyen global entre MAE et I-JEPA vient surtout de la recette (flous : +27 points ; [figure](results/figures/ijepa_pixels/fig6_cible_et_recette_vs_frequence.png)).
 - **À l'entraînement (`p = 1`, sév. 5)**, cible et recette interagissent sur le bruit gaussien : changer uniquement la cible (`mae_latent`) ou la recette (`ijepa_pixels`) suffit à débloquer le gain de +27 à +29 points ([figure](results/figures/mae_latent/fig6_deux_paires_minimales.png)).
 - **Pas d'effondrement** en `mae_latent` : la sonde en ligne finit à 69,5 % (contre 68,9 % pour `mae`).
 

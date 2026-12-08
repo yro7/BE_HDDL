@@ -21,18 +21,18 @@ Modèles entraînés sur images propres, évalués sous bruit gaussien de sévé
 
 | modèle | cos brut | plancher `cos(x, y)` | cos normalisé | cos centré | rétention |
 |---|---|---|---|---|---|
-| LeJEPA | 0,52 | 0,36 | 0,24 | 0,25 | 0,37 |
-| I-JEPA | 0,70 | 0,45 | 0,46 | 0,41* | 0,40 |
-| MAE | 0,72 | 0,80 | −0,42 | 0,19* | 0,27 |
-| I-JEPA cible pixels | 0,88 | 0,74 | 0,55 | 0,46 | 0,38 |
-| MAE cible latente | 0,74 | 0,71 | 0,10 | 0,23* | 0,24 |
+| LeJEPA | 0,52 | 0,36 | 0,24 | 0,25 | 0,29 |
+| I-JEPA | 0,70 | 0,45 | 0,46 | 0,41* | 0,30 |
+| MAE | 0,72 | 0,80 | −0,42 | 0,19* | 0,14 |
+| I-JEPA cible pixels | 0,88 | 0,74 | 0,55 | 0,46 | 0,27 |
+| MAE cible latente | 0,74 | 0,71 | 0,10 | 0,23* | 0,11 |
 
 - **Le cosinus brut trompe.** En raison d'une forte direction moyenne commune aux tokens du ViT, deux images sans rapport ont déjà un cosinus de 0,80 chez le MAE (contre 0,36 sur le ResNet de LeJEPA). Sous bruit gaussien sév. 5, l'image bruitée chez le MAE (`0,72`) tombe plus loin de son original que deux images propres quelconques (`0,80`).
 - **Une fois corrigé du plancher, l'invariance prédit le classement de rétention.** Sur les **95 conditions de test** (19 corruptions × 5 sévérités), la corrélation des rangs de Spearman entre invariance et rétention des 5 modèles vaut :
   - **cosinus normalisé** : `ρ` moyen **+0,75**, positif dans **99 % des cas** ;
-  - **cosinus brut** : `ρ` moyen **+0,27** (et −0,28 sur les bruits, où il inverse le classement) ;
-  - **cosinus centré** (seed 0, 20 conditions) : `ρ` moyen **+0,81**, confirmant le classement `LeJEPA > I-JEPA > MAE`.
-- **Effet de l'entraînement bruité.** Entraîner sur un bruit augmente conjointement l'invariance normalisée et la rétention pour les 5 modèles (LeJEPA sous bruit gaussien : `0,24 → 0,78` en cos normalisé et `0,37 → 0,96` en rétention).
+  - **cosinus brut** : `ρ` moyen **+0,26** (et −0,30 sur les bruits, où il inverse le classement) ;
+  - **cosinus centré** (seed 0, 20 conditions) : `ρ` moyen **+0,77**, confirmant le classement `LeJEPA > I-JEPA > MAE`.
+- **Effet de l'entraînement bruité.** Entraîner sur un bruit augmente conjointement l'invariance normalisée et la rétention pour les 5 modèles (LeJEPA sous bruit gaussien : `0,24 → 0,78` en cos normalisé et `0,29 → 0,95` en rétention).
 - **Déplacement global vs mélange des classes (ACP).** Sous bruit gaussien sév. 5 chez LeJEPA, les classes se recouvrent partiellement (`tench` : 86 % → 12 % au bon centroïde), alors qu'elles restent bien séparées sous contraste fort (slide 27 en annexe). Chez les 4 ViT, le contraste écrase toutes les classes dès la sévérité 3.
 
 **Limites :**

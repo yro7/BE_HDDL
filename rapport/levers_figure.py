@@ -58,7 +58,7 @@ for recipe, pixel, latent in (("MAE", "mae", "mae_latent"), ("I-JEPA", "ijepa_pi
     ax.plot(SEV, retention(RUNS / pixel, "p0", NOISES)[0], ls="--", color=COL[recipe])
     ax.plot(SEV, retention(RUNS / latent, "p0", NOISES)[0], color=COL[recipe])
 ax.annotate("I-JEPA recipe", (2.6, 87), fontsize=7.5, color=INK)
-ax.annotate("MAE recipe", (1.05, 44), fontsize=7.5, color=INK)
+ax.annotate("MAE recipe", (1.05, 37), fontsize=7.5, color=INK)
 ax.plot([], [], ls="--", color=GREY, label="pixel target")
 ax.plot([], [], color=GREY, label="latent target")
 ax.legend(loc="lower left", fontsize=7, handlelength=2.2, borderaxespad=0.2)

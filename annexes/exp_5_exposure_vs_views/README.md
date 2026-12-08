@@ -29,7 +29,7 @@ Les deux runs ont d'abord été faits comme pilote, avec le même code lancé ho
 
 ## Résultats
 
-Rétention = précision corrompue ÷ précision propre du même modèle, avec la sonde linéaire, comme dans [`color_jitter_and_robustness`](../../experiments/color_jitter_and_robustness). Elle est moyennée sur les sévérités 1 à 5, sauf mention contraire.
+Rétention = (précision corrompue − 10 %) ÷ (précision propre − 10 %) du même modèle, 10 % étant le hasard sur 10 classes, avec la sonde linéaire, comme dans [`color_jitter_and_robustness`](../../experiments/color_jitter_and_robustness). Elle est moyennée sur les sévérités 1 à 5, sauf mention contraire.
 
 Le cosinus normalisé vaut (cos − plancher) ÷ (1 − plancher), où le plancher est le cosinus entre deux images sans rapport. Il vaut 1 si l'embedding ne bouge pas, et 0 si l'image corrompue est aussi loin de sa version propre qu'une image quelconque.
 
@@ -38,17 +38,17 @@ Chaque case donne la moyenne des 2 seeds, puis la seed 0 et la seed 1. Le tablea
 | | jitter, train propre | jitter, contraste figé | sans jitter, train propre | sans jitter, contraste figé |
 |---|---|---|---|---|
 | précision propre (%) | 87,4 (87,7 · 87,1) | 83,9 (84,5 · 83,3) | 83,5 (83,6 · 83,5) | 68,0 (67,9 · 68,0) |
-| rétention au contraste (%) | 95,4 (94,7 · 96,1) | 95,6 (95,1 · 96,2) | 41,0 (40,6 · 41,3) | 32,9 (32,0 · 33,9) |
-| rétention au contraste, sévérité 5 (%) | 85,8 (83,2 · 88,5) | 88,7 (86,3 · 91,1) | 16,2 (16,6 · 15,8) | 19,0 (19,0 · 19,0) |
+| rétention au contraste (%) | 94,8 (94,0 · 95,6) | 95,0 (94,4 · 95,6) | 33,0 (32,6 · 33,4) | 21,4 (20,3 · 22,5) |
+| rétention au contraste, sévérité 5 (%) | 84,0 (81,1 · 87,0) | 87,2 (84,5 · 89,9) | 4,8 (5,2 · 4,4) | 5,1 (5,0 · 5,1) |
 | précision au contraste, sévérité 5 (%) | 75,0 (73,0 · 77,1) | 74,4 (73,0 · 75,9) | 13,5 (13,9 · 13,2) | 12,9 (12,9 · 12,9) |
 | cosinus normalisé, contraste sévérité 5 | 0,81 (0,79 · 0,84) | 0,27 (0,24 · 0,29) | 0,00 (−0,03 · 0,02) | −0,47 (−0,51 · −0,42) |
-| rétention au brouillard (%) | 78,8 (77,5 · 80,1) | 79,9 (77,5 · 82,3) | 48,3 (46,0 · 50,7) | 35,8 (34,8 · 36,8) |
+| rétention au brouillard (%) | 76,1 (74,6 · 77,5) | 77,2 (74,5 · 79,9) | 41,3 (38,7 · 43,9) | 24,7 (23,5 · 25,9) |
 
-- **Voir le contraste ne protège pas.** Sans jitter, entraîner sur le contraste figé laisse la précision au contraste de sévérité 5 au niveau du hasard (12,9 % contre 13,5 %), alors que la moitié du train est à ce contraste exact. La rétention moyenne baisse même, de 41 à 33 %.
+- **Voir le contraste ne protège pas.** Sans jitter, entraîner sur le contraste figé laisse la précision au contraste de sévérité 5 au niveau du hasard (12,9 % contre 13,5 %), alors que la moitié du train est à ce contraste exact. La rétention moyenne baisse même, de 33 à 21 %.
 - **L'encodeur sépare les images délavées.** Le cosinus normalisé devient négatif (−0,47) : une image délavée est plus loin de sa version propre que deux images sans rapport. Sans vues qui diffèrent par le contraste, il code le niveau de contraste comme une caractéristique à part entière.
 - **Ça coûte en précision propre** : 83,5 → 68,0 %, contre 87,4 → 83,9 % avec jitter.
-- **Avec jitter, la même exposition ne change presque rien** (95,4 → 95,6 % de rétention).
-- Sur la nouvelle case, les deux seeds s'écartent de 2 points au plus.
+- **Avec jitter, la même exposition ne change presque rien** (94,8 → 95,0 % de rétention).
+- Sur la nouvelle case, les deux seeds s'écartent de 2,4 points au plus.
 
 **Conclusion.** Pour LeJEPA, la robustesse au contraste ne vient pas du fait d'avoir vu des images peu contrastées. Elle vient de vues d'une même image qui diffèrent par la couleur, et que la loss d'invariance force à se rejoindre. Sans ces paires, l'exposition n'aide pas et coûte de la précision propre.
 

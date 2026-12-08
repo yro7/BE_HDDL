@@ -18,20 +18,20 @@ Il s'agit d'un test de **validité externe** et non d'une paire minimale (masqua
 
 ## Résultats
 
-Rétention = précision corrompue ÷ précision propre, moyenne des sévérités 1 à 5 :
+Rétention = (précision corrompue − 10 %) ÷ (précision propre − 10 %), 10 % étant le hasard sur 10 classes, moyenne des sévérités 1 à 5 :
 
 | métrique | MAE ViT-S | I-JEPA ViT-S | MAE ViT-H | I-JEPA ViT-H |
 |---|---|---|---|---|
 | précision propre (sonde linéaire) | 64,6 % | 70,6 % | 94,0 % | 98,3 % |
 | kNN propre | 55,9 % | 66,8 % | 59,8 % | 97,1 % |
-| rétention moyenne (15 corruptions) | 61,1 % | 73,4 % | 64,0 % | 83,0 % |
-| rétention, bruits | 47,9 % | 72,3 % | 49,2 % | 68,5 % |
-| rétention, flous | 58,6 % | 79,5 % | 56,4 % | 79,4 % |
-| rétention, météo | 63,5 % | 60,8 % | 80,6 % | 92,9 % |
-| rétention, numérique | 71,0 % | 80,6 % | 66,0 % | 87,5 % |
+| rétention moyenne (15 corruptions) | 53,9 % | 69,0 % | 59,7 % | 81,1 % |
+| rétention, bruits | 38,3 % | 67,7 % | 43,2 % | 65,0 % |
+| rétention, flous | 51,0 % | 76,1 % | 51,3 % | 77,1 % |
+| rétention, météo | 56,8 % | 54,3 % | 78,3 % | 92,1 % |
+| rétention, numérique | 65,7 % | 77,5 % | 62,0 % | 86,1 % |
 
-- **Ce qui se confirme à grande échelle** : sous bruit, le MAE conserve ~49 % de sa précision aux deux échelles contre ~69–72 % pour I-JEPA (même constat sur les flous). Passer de 64,6 % à 94,0 % de précision propre ne gomme pas la vulnérabilité du MAE gelé aux hautes fréquences. L'écart I-JEPA − MAE corruption par corruption reste fortement corrélé entre ViT-S et ViT-H (Spearman `ρ = +0,66`, `p = 0,002`) et croît avec la fréquence (`ρ = +0,53`).
-- **Ce qui diffère** : en ViT-H, I-JEPA surpasse également le MAE sur les corruptions photométriques (+7 à +18 points).
+- **Ce qui se confirme à grande échelle** : sous bruit, le MAE conserve 38 % (ViT-S) et 43 % (ViT-H) de sa précision au-dessus du hasard, contre 65 à 68 % pour I-JEPA (même constat sur les flous). Passer de 64,6 % à 94,0 % de précision propre ne gomme pas la vulnérabilité du MAE gelé aux hautes fréquences. L'écart I-JEPA − MAE corruption par corruption reste fortement corrélé entre ViT-S et ViT-H (Spearman `ρ = +0,66`, `p = 0,002`) et croît avec la fréquence (`ρ = +0,53`).
+- **Ce qui diffère** : en ViT-H, I-JEPA surpasse également le MAE sur les corruptions photométriques (+8 à +20 points).
 
 **Limites :** une seule paire publique non minimale ; redimensionnement `160 px → 224 px` atténuant légèrement les hautes fréquences ; kNN bas du MAE ViT-H (59,8 %), conforme au fait connu que les features brutes du MAE sont prévues pour le fine-tuning.
 

@@ -86,8 +86,8 @@ robust: what the encoder sees, what it predicts, and how its views are augmented
 loss under corruption comes from the encoder's features. We test on the clean test set and on all 19 ImageNet-C
 corruptions [4] at 5 severities; to train on corrupted images, we use four of them (Gaussian and impulse noise, fog,
 contrast). We report the accuracy (on clean images: MAE 64.6\pct, I-JEPA 70.6\pct, LeJEPA 87.4\pct) and the
-\emph{retention}: accuracy under corruption divided by the same model's clean accuracy, averaged over severities 1
-to 5.
+\emph{retention}: the share of its clean accuracy above chance that a model keeps under corruption,
+$(\mathrm{acc} - 10\pct)/(\mathrm{clean} - 10\pct)$ with chance at 10\pct{} on 10 classes, averaged over severities 1 to 5.
 
 \textbf{Corruption families.} We focus on two families. We call \emph{noise} only the pixel-wise, high-frequency
 corruptions (Gaussian, shot, impulse). \emph{Photometric} corruptions (contrast, fog, brightness, frost) change the
@@ -97,13 +97,13 @@ intensity or colour statistics of the whole image.
 
 \begin{center}
 \includegraphics[width=\textwidth]{levers.pdf}\par\smallskip
-{\footnotesize Retention against severity, mean of 2 seeds; clean accuracy in brackets. Dashed: without the lever;
+{\footnotesize Retention above chance against severity, mean of 2 seeds; clean accuracy in brackets. Dashed: without the lever;
 solid: with it (in panel 2, pixel and latent target of each minimal pair).\par}
 \end{center}
 
 \lever{Lever 1: train on the corruption -- works for noise, rarely for photometric changes.} Exposing the encoder to
 strong Gaussian noise during training teaches I-JEPA and LeJEPA to disregard it almost completely (LeJEPA's retention
-jumps from 37 to 96\pct, panel 1), whereas MAE still fails to recover under Gaussian noise and only improves on
+jumps from 29 to 95\pct, panel 1), whereas MAE still fails to recover under Gaussian noise and only improves on
 impulse noise, because pixel reconstruction forces it to keep modelling the noise itself. This strong-noise
 adaptation comes at a clear cost in clean accuracy (6 to 8 points lost). Adding mild noise to part of the training
 set offers a much better trade-off: all three models gain substantially on noisy images while losing at most one
@@ -118,20 +118,20 @@ their target (masking, decoder, crops). To isolate it, we built two minimal pair
 initial weights; only the loss changes, predicting embeddings instead of pixels (MAE with an EMA target as in
 I-JEPA, I-JEPA with normalised pixels as in MAE). In both recipes and for both seeds, the latent version is more
 accurate on clean images and keeps more of its accuracy under noise (panel 2), except at the highest severities in
-the MAE recipe, but less under frost, brightness and fog. Under noise, the target accounts for 7 to 11 of the 24 retention
+the MAE recipe, but less under frost, brightness and fog. Under noise, the target accounts for 8 to 13 of the 29 retention
 points between MAE and I-JEPA; the recipe accounts for the rest.
 
 \lever{Lever 3: augment what should be ignored - works for photometric changes.} LeJEPA is by far the most
 robust model to photometric changes (contrast, fog, brightness, frost), where I-JEPA collapses. This does not come
 from SIGReg or from its backbone, but from its colour augmentations: retrained without ColorJitter, everything else
-unchanged, LeJEPA falls back to I-JEPA's level on all four corruptions (contrast retention from 95 to 41\pct,
+unchanged, LeJEPA falls back to I-JEPA's level on all four corruptions (contrast retention from 95 to 33\pct,
 panel 3), for both seeds. It is the largest effect we measured, and the jitter also helps slightly on noise and on
 clean accuracy.
 
 \lever{Not a lever: the strength of the regularisation.} We expected SIGReg, which shapes the latent space, to
 drive robustness. Varying its weight $\lambda$ from 0.005 to 0.08 changes the geometry (3 to 12 effective
-dimensions at $\lambda = 0.005$ depending on the seed, 15 to 21 above), not contrast retention (94 to 95\pct). A higher $\lambda$ even lowers fog retention ($81.5\to76.2\pct$) and
-noise retention ($72.2\to66.2\pct$), by 5 to 6 points, against 30.5 for the colour jitter on fog, and costs 3 points of clean accuracy. This holds within the range where training is
+dimensions at $\lambda = 0.005$ depending on the seed, 15 to 21 above), not contrast retention (93 to 95\pct). A higher $\lambda$ even lowers fog retention ($79.1\to73.0\pct$) and
+noise retention ($68.6\to61.7\pct$), by 6 to 7 points, against 34.8 for the colour jitter on fog, and costs 3 points of clean accuracy. This holds within the range where training is
 stable, and for this regulariser only.
 
 \section{What corruptions do to the embeddings}
@@ -139,7 +139,7 @@ stable, and for this regulariser only.
 We measured how far a corruption moves each test embedding, through the cosine between $f(x)$ and $f(c(x))$. Once
 the floor of each model is removed (two unrelated images already reach 0.36 for LeJEPA and 0.80 for MAE, so the raw
 cosine misleads), this cosine ranks the five models (three methods, two controls) like their retention, with a positive agreement in 99\pct{} of
-the 95 conditions (19 corruptions $\times$ 5 severities; mean Spearman $\rho = +0.75$, against $+0.27$ raw). Noise training also
+the 95 conditions (19 corruptions $\times$ 5 severities; mean Spearman $\rho = +0.75$, against $+0.26$ raw). Noise training also
 keeps the embeddings closer (LeJEPA, floor-corrected, Gaussian noise at sev.\,5: $0.24\to0.78$). We read it as a diagnostic, not as a cause: the cosine counts
 displacement in every direction, while the linear head reads only the directions that carry the class, so an
 embedding that moves is not necessarily a less robust one.
