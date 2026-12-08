@@ -101,13 +101,15 @@ intensity or colour statistics of the whole image.
 solid: with it (in panel 2, pixel and latent target of each minimal pair).\par}
 \end{center}
 
-\lever{Lever 1: train on the corruption - works for noise, rarely for photometric changes.} With the whole
-training set noised at severity 5, I-JEPA and LeJEPA learn to ignore Gaussian noise (accuracy at severity 5:
-$28\to57\pct$ and $32\to76\pct$; in retention, LeJEPA keeps 96\pct{} instead of 37\pct, panel 1). MAE gains on impulse noise ($17\to35\pct$) but not on Gaussian noise ($17\to18\pct$). The price is
-6 to 8 points of clean accuracy. Mild noise is almost free: noising some or all of the training set at severity 1 adds 9 to
-16 points on the noisy test for at most 1 clean point lost (half of the training set for LeJEPA and I-JEPA, all of
-it for MAE). The lever does not carry over to photometric corruptions: on fog, only LeJEPA gains ($46\to68\pct$),
-and training on contrast at severity 5 drops the clean accuracy of all three models to 38--42\pct.
+\lever{Lever 1: train on the corruption -- works for noise, rarely for photometric changes.} Exposing the encoder to
+strong Gaussian noise during training teaches I-JEPA and LeJEPA to disregard it almost completely (LeJEPA's retention
+jumps from 37 to 96\pct, panel 1), whereas MAE still fails to recover under Gaussian noise and only improves on
+impulse noise, because pixel reconstruction forces it to keep modelling the noise itself. This strong-noise
+adaptation comes at a clear cost in clean accuracy (6 to 8 points lost). Adding mild noise to part of the training
+set offers a much better trade-off: all three models gain substantially on noisy images while losing at most one
+point on clean ones. However, this strategy rarely transfers to photometric corruptions: under fog, only LeJEPA
+benefits, and training on severe contrast degrades the images so heavily that clean accuracy collapses across all
+three models.
 
 %----------- Page 2 -----------
 \lever{Lever 2: predict embeddings, not pixels - better on noise, worse on photometric changes.} Under
