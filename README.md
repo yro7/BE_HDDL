@@ -23,7 +23,7 @@ On compare trois méthodes auto-supervisées : l'une reconstruit des pixels (**M
 **Les trois pistes**, dans l'ordre de l'oral, auxquelles renvoient l'arborescence et les commandes ci-dessous :
 - **Piste 1, entraîner sur des images corrompues** : une part `p` du train reçoit une corruption ; le modèle résiste-t-il mieux à cette corruption au test ? MAE, I-JEPA et LeJEPA ([`train_and_evaluate_on_corruptions`](experiments/train_and_evaluate_on_corruptions), `p > 0`).
 - **Piste 2, prédire des embeddings plutôt que des pixels** : MAE contre I-JEPA, puis deux paires minimales qui n'échangent que la cible (`mae_latent`, `ijepa_pixels`), et une vérification sur les modèles publics ViT-H ([`exp_4_pretrained_vith`](annexes/exp_4_pretrained_vith)).
-- **Piste 3, régulariser l'espace latent** : I-JEPA contre LeJEPA. Le poids λ de SIGReg n'explique pas la robustesse de LeJEPA au contraste et au brouillard ([`sigreg_and_robustness`](experiments/sigreg_and_robustness)) ; ses augmentations de couleur, si ([`color_jitter_and_robustness`](experiments/color_jitter_and_robustness)).
+- **Piste 3, régulariser l'espace latent** : I-JEPA contre LeJEPA. Le poids λ de SIGReg n'explique pas la robustesse de LeJEPA au contraste et au brouillard ([`sigreg_and_robustness`](experiments/sigreg_and_robustness)) ; ses augmentations de couleur, si ([`color_jitter_and_robustness`](experiments/color_jitter_and_robustness)). Ce qui protège, ce sont des vues qui diffèrent par le contraste, pas le fait d'en voir au train ([`exp_5_exposure_vs_views`](annexes/exp_5_exposure_vs_views)).
 
 > **Cadrage.** Les trois leviers que ces pistes font ressortir (train corrompu, cible latente plutôt que pixels, augmentations photométriques) n'expliquent pas 100 % de la robustesse : ce sont des mécanismes partiels, chacun spécifique à une famille de corruptions (bruits ou changements photométriques, sans couvrir les flous ni les corruptions numériques), aux côtés d'autres facteurs comme l'architecture ou la recette. Voir la synthèse complète dans [Executive_Summary.pdf](Executive_Summary.pdf).
 
@@ -42,6 +42,7 @@ experiments/                                 expériences du corps de la soutena
   noise_impact_on_embeddings/                Synthèse : déplacement des embeddings sous corruption (CPU, sans réentraînement)
 annexes/                                     expériences complémentaires présentées en annexe
   exp_4_pretrained_vith/                     Piste 2 (validité externe) : MAE et I-JEPA ViT-H/14 publics
+  exp_5_exposure_vs_views/                   Piste 3 : voir le contraste au train, sans ColorJitter, ne protège pas
 demo/                                        démo interactive statique déployée sur Hugging Face Spaces
 rapport/                                     sources LaTeX (Executive_Summary.tex)
 scripts/                                     env.sh, py.sh, prepare_data.py, run_and_push.sh
@@ -119,6 +120,9 @@ bash scripts/py.sh experiments/color_jitter_and_robustness/run.py --seed 0 1
 
 # Annexe : vérification externe sur MAE et I-JEPA ViT-H/14 publics
 bash scripts/py.sh annexes/exp_4_pretrained_vith/run.py
+
+# Annexe : LeJEPA sans ColorJitter, la moitié du train au contraste figé
+bash scripts/py.sh annexes/exp_5_exposure_vs_views/run.py --seed 0 1
 
 # Synthèse : analyse d'invariance géométrique des embeddings (CPU)
 bash scripts/py.sh experiments/noise_impact_on_embeddings/run.py
