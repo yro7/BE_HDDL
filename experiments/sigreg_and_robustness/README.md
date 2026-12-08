@@ -27,11 +27,11 @@ Sonde linéaire, moyenne de 2 seeds (rétention = précision corrompue ÷ préci
 | 0,02 (défaut) | bruit gaussien | 79,7 % | 87,4 % | 70,7 % | 98,7 % | 90,2 % | 16,7 |
 | 0,08 | bruit gaussien | 75,7 % | 84,7 % | 66,3 % | 97,2 % | 88,1 % | 15,5 |
 
-- **λ modifie bien la géométrie latente** : le participation ratio passe de 7,8 à 20,1 directions effectives sur le train propre.
-- **La robustesse aux corruptions communes bouge très peu** : 8 points d'écart maximal entre les trois λ à sévérité fixée, contre jusqu'à 7 points entre deux seeds d'un même λ. Sur le contraste, les trois valeurs de λ conservent 94 à 95 % de rétention moyenne.
+- **λ modifie bien la géométrie latente** : sur le train propre, le participation ratio vaut 7,8 directions effectives à `λ = 0,005` (3,4 et 12,1 selon la seed), puis 15 à 21 au-dessus (20,1 en moyenne à 0,02, 16,6 à 0,08).
+- **Le contraste ne bouge pas ; le brouillard et le bruit baissent un peu quand λ augmente.** Au contraste, les trois λ conservent 94 à 95 % de rétention moyenne. De `λ = 0,005` à `0,08`, la rétention au brouillard passe de 81,5 à 76,2 % et celle aux trois bruits de 72,2 à 66,2 % : la baisse se retrouve dans les deux seeds (brouillard −4,0 et −6,7 points, bruits −3,6 et −8,4), alors que deux seeds d'un même λ s'écartent d'au plus 3,9 points sur ces rétentions moyennes. Elle reste modeste : 1,5 point sur la moyenne des 15 corruptions (79,2 → 77,7 %), contre 30,5 points au brouillard pour le `ColorJitter`, et elle n'est pas monotone (en seed 0, elle se fait entièrement entre 0,005 et 0,02). Comparées sévérité par sévérité, les rétentions sont plus bruitées : jusqu'à 8,4 points d'écart entre les λ, mais aussi jusqu'à 11,5 points entre deux seeds d'un même λ.
 - Un λ élevé coûte légèrement en précision propre (−3 points à `λ = 0,08`) sans gain de rétention.
 
-**Conclusion.** Dans la plage stable sans effondrement, le poids λ de SIGReg n'explique pas la résistance de LeJEPA au contraste et au brouillard ; celle-ci provient de son `ColorJitter` ([`color_jitter_and_robustness`](../color_jitter_and_robustness)).
+**Conclusion.** Dans la plage stable sans effondrement, le poids λ de SIGReg n'explique pas la résistance de LeJEPA au contraste et au brouillard, qui provient de son `ColorJitter` ([`color_jitter_and_robustness`](../color_jitter_and_robustness)) ; un λ élevé dégrade même légèrement le brouillard et le bruit.
 
 La figure et les chiffres de l'oral (slide 15) sont reproduits par [oral/oral.ipynb](../../oral/oral.ipynb).
 
